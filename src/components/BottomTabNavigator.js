@@ -22,8 +22,6 @@ const CustomTabBarButton = ({ children, onPress }) => (
             { children}      
         </View>   
     </TouchableOpacity>
-
-
 );
 
 const Tabs = () => (
