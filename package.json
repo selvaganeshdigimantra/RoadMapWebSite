@@ -19,7 +19,8 @@
     "react-native": "0.68.2",
     "react-native-responsive-screen": "^1.4.2",
     "react-native-svg": "9.13.2",
-    "react-native-web": "0.17.7"
+    "react-native-web": "0.17.7",
+    "expo-updates": "~0.13.2"
   },
   "devDependencies": {
     "@babel/core": "^7.12.9",

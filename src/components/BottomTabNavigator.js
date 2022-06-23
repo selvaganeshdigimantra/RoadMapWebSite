@@ -1,7 +1,6 @@
 import { StyleSheet, View, TouchableOpacity } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { widthPercentageToDP as wp } 
-from 'react-native-responsive-screen';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import Home from '../screens/HomeScreen';
 import Profile from '../screens/ProfileScreen';
 import AddRoadmap from '../screens/RoadmapAddScreen';

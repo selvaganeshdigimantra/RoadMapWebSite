@@ -24,7 +24,8 @@
       "adaptiveIcon": {
         "foregroundImage": "",
         "backgroundColor": "#FFFFFF"
-      }
+      },
+      "package": "com.roadmapreact.Roadmap"
     },
     "web": {
       "favicon": "./assets/favicon.png"

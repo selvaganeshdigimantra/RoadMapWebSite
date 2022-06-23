@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import LogoAndSideBarMenuHeader from '../components/Headers/LogoAndSideBarMenuHeader';
 
 function Home() {
   return (
-      <View style={{ marginTop: 500, marginLeft: 100 }}>
-        <Text>Home</Text>
+      <View >
+        <LogoAndSideBarMenuHeader />
       </View>
   );
 }
