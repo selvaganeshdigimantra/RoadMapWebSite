@@ -8,26 +8,28 @@ import SideBarMenuIcon from '../../Icons/SideBarMenuIcon';
 function LogoAndSideBarMenuHeader() {
   return (
     <SafeAreaView>
+      <View style={styles.shadowContainer}>
         <View style={styles.container}>
-            <StatusBar 
-                backgroundColor={Colors.whiteBackground}
-                barStyle="dark-content" 
-            />
-            <View style={styles.contentContainer}>
-                <View style={styles.roadmapLogo}>
-                    <RoadmapLogo 
-                        width={'100%'}
-                        height={'100%'}
-                    />
-                </View>
-                <View style={styles.sideBarMenuIcon}>
-                    <SideBarMenuIcon
-                        width={'100%'}
-                        height={'100%'} 
-                    />
-                </View>
+          <StatusBar 
+            backgroundColor={Colors.whiteBackground}
+            barStyle="dark-content"
+          />
+          <View style={styles.contentContainer}>
+            <View style={styles.roadmapLogo}>
+              <RoadmapLogo 
+                width={'100%'}
+                eight={'100%'}
+              />
             </View>
+            <View style={styles.sideBarMenuIcon}>
+              <SideBarMenuIcon
+                width={'100%'}
+                height={'100%'}
+              />
+            </View>
+          </View>
         </View>
+      </View>
     </SafeAreaView>
   );
 }
@@ -35,6 +37,16 @@ function LogoAndSideBarMenuHeader() {
 export default LogoAndSideBarMenuHeader;
 
 const styles = StyleSheet.create({
+    //TODO - check ShadowOffset height in iPhone, already checked in iPad 
+    shadowContainer: {  
+        shadowColor: Colors.blackForShadowColor,
+        shadowOffset: { width: 0, height: 5 },
+        shadowOpacity: 0.1,
+        backgroundColor: Colors.blackForShadowColor,
+        elevation: 12,
+        shadowRadius: 5,
+        zIndex: 1000
+    },
     container: {
         height: wp('14.4%'),
         width: wp('100%'),

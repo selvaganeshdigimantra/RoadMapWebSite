@@ -25,7 +25,7 @@
         "foregroundImage": "",
         "backgroundColor": "#FFFFFF"
       },
-      "package": "com.roadmapreact.Roadmap"
+      "package": "com.roadmap.Roadmap"
     },
     "web": {
       "favicon": "./assets/favicon.png"

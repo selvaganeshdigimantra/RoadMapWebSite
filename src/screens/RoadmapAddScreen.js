@@ -3,9 +3,9 @@ import { View, Text } from 'react-native';
 
 function AddRoadmap() {
   return (
-      <View style={{ marginTop: 500, marginLeft: 100 }}>
-        <Text>Add Roadmap</Text>
-      </View>
+    <View style={{ marginTop: 500, marginLeft: 100 }}>
+      <Text>Add Roadmap</Text>
+    </View>
     
   );
 }

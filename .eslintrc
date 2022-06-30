@@ -2,6 +2,8 @@
     "extends": "rallycoding",
     "rules": {
         // suppress errors for missing 'import React' in files
-       "react/react-in-jsx-scope": "off"
+       "react/react-in-jsx-scope": "off",
+       //line indentation is 2 spaces
+       "react/jsx-indent" : ["error", 2]
       }
 }

@@ -3,9 +3,9 @@ import { NavigationContainer } from '@react-navigation/native';
 import Tabs from './src/components/BottomTabNavigator';
 
 const App = () => (
-    <NavigationContainer>
-      <Tabs />
-    </NavigationContainer>
+  <NavigationContainer>
+    <Tabs />
+  </NavigationContainer>
 
   );
 
