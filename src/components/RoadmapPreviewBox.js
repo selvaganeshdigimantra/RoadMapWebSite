@@ -1,11 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Platform } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useFonts } from 'expo-font';
 import Colors from '../utils/Colors';
 import UserProfileIcon from '../Icons/UserProfileIcon';
 import IconAndInfoButton from './Buttons/IconAndInfoButton';
-import InsightfulUnfilledIcon from '../Icons/InsightfullUnfIlledIcon';
+import InsightfulUnfilledIcon from '../Icons/InsightfulUnfIlledIcon';
 import InsightfulFilledIcon from '../Icons/InsightfulFilledIcon';
 import CommentIcon from '../Icons/CommentIcon';
 import BookmarkFilledIcon from '../Icons/BookmarkFilledIcon';
@@ -58,28 +58,30 @@ function RoadmapPreviewBox(props) {
             This is story of how I landed the job. I didn't have much full-time work 
             experience but my projects...
           </Text>
-          <Text numberOfLines={1} style={styles.dateAndTimeTextStyle}>Today  
-          <Text style={styles.bulletPointTextStyle}>{'\u2B24'}</Text>  12:30PM  
-          <Text style={styles.bulletPointTextStyle}>{'\u2B24'}</Text>  12 months duration</Text>
+          <Text 
+            numberOfLines={1} style={styles.dateAndTimeTextStyle}
+          >Today  <Text style={styles.bulletPointTextStyle}>{'\u2B24'}</Text>  12:30PM  <Text 
+          style={styles.bulletPointTextStyle}
+          >{'\u2B24'}</Text>  12 months duration</Text>
           <View style={styles.buttonConatiner}>
             <View style={styles.leftSieButtonContainer}>
               <IconAndInfoButton 
-                    number={props.numberOfInsightfuls} 
-                    UnfilledIcon={<InsightfulUnfilledIcon width={'100%'} height={'100%'} />} 
-                    filledIcon={<InsightfulFilledIcon width={'100%'} height={'100%'} />} showNumber
+                number={props.numberOfInsightfuls} 
+                UnfilledIcon={<InsightfulUnfilledIcon width={'100%'} height={'100%'} />} 
+                filledIcon={<InsightfulFilledIcon width={'100%'} height={'100%'} />} showNumber
               />
               <View style={styles.leftSieSecondButtonContainer}>
                 <IconAndInfoButton 
-                    number={props.numberOfComments} 
-                    filledIcon={<CommentIcon width={'100%'} height={'100%'} />} 
-                    UnfilledIcon={<CommentIcon width={'100%'} height={'100%'} />} showNumber 
+                  number={props.numberOfComments} 
+                  filledIcon={<CommentIcon width={'100%'} height={'100%'} />} 
+                  UnfilledIcon={<CommentIcon width={'100%'} height={'100%'} />} showNumber 
                 />
               </View>
             </View>
             <IconAndInfoButton 
-                filledIcon={<BookmarkFilledIcon width={'100%'} height={'100%'} />} 
-                UnfilledIcon={<BookmarkUnfilledIcon width={'100%'} height={'100%'} />} 
-                showNumber={false} 
+              filledIcon={<BookmarkFilledIcon width={'100%'} height={'100%'} />} 
+              UnfilledIcon={<BookmarkUnfilledIcon width={'100%'} height={'100%'} />} 
+              showNumber={false} 
             />
           </View>
         </View>
@@ -103,9 +105,15 @@ const styles = StyleSheet.create({
         marginLeft: wp('6.4%'),
         marginBottom: wp('4.267%'),
         borderRadius: wp('2.67%'),
+        shadowOffset: { width: 0, height: wp('1.9%') },
+        shadowOpacity: 0.1,
+        shadowColor: Colors.blackForShadowColor,
+        shadowRadius: wp('1%'),
         elevation: wp('1.8%'),
         backgroundColor: Colors.whiteBackground,
-        marginTop: wp('0.5%')
+        marginTop: wp('0.5%'),
+        borderTopColor: Colors.blackForShadowColor,
+        borderTopWidth: Platform.OS === 'ios' ? 1 : 0,
     },
     insideContainer: {
         marginRight: wp('4.267%'),
@@ -157,7 +165,7 @@ const styles = StyleSheet.create({
         marginTop: wp('-0.4%')
     },
     bulletPointTextStyle: {
-        fontSize: wp('1.8%'),
+        fontSize: Platform.OS === 'android' ? wp('1.8%') : wp('1.23'),
         color: Colors.grayShadeFontColor
     },
     profileInfo: {

@@ -18,8 +18,11 @@ function IconAndInfoButton(props) {
   }
 
   return (
-    <View style={styles.container}>
-      <TouchableOpacity onPress={() => setPressed(!pressed)}>
+    <TouchableOpacity
+      activeOpacity={1.0} 
+      onPress={() => setPressed(!pressed)}
+    >
+      <View style={styles.container}>
         {pressed ?
           <View style={styles.iconStyle}>
             {props.filledIcon}
@@ -28,13 +31,14 @@ function IconAndInfoButton(props) {
           <View style={styles.iconStyle}>
             {props.UnfilledIcon}
           </View>}
-      </TouchableOpacity>
-      { props.showNumber ?
-        <Text style={styles.numberStyle}>{props.number}</Text>
+      
+        { props.showNumber ?
+          <Text style={styles.numberStyle}>{props.number}</Text>
       :
-        <View style={styles.emptyView} />
+          <View style={styles.emptyView} />
       }
-    </View>
+      </View>
+    </TouchableOpacity>
   );
 }
 

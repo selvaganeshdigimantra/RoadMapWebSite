@@ -18,7 +18,7 @@ const CustomTabBarButton = ({ children, onPress }) => (
     onPress={onPress}
   >
     <View style={styles.plusIconButton} >
-      { children}      
+      {children}      
     </View>   
   </TouchableOpacity>
 );
@@ -26,64 +26,64 @@ const CustomTabBarButton = ({ children, onPress }) => (
 //TODO: We have to revisit plus button shadow 
 const Tabs = () => (
   <Tab.Navigator
-        screenOptions={{
-            tabBarShowLabel: false,
-            headerShown: false,
-            tabBarStyle: styles.tabBarNavigator,
-            }}
+    screenOptions={{
+      tabBarShowLabel: false,
+      headerShown: false,
+      tabBarStyle: styles.tabBarNavigator,
+    }}
   >
     <Tab.Screen
-            name="Home" 
-            component={Home} 
-            options={{
-            tabBarIcon: ({ focused }) => (
-              <View style={styles.homeIcon}>
-                <HomeIcon 
-                    viewBox="0 0 20 20" 
-                    width={'100%'} 
-                    height={'100%'} 
-                    color={focused ? Colors.themeColor : Colors.iconNotTapped}
-                />
-              </View>
-            )
-            }}
+      name="Home" 
+      component={Home} 
+      options={{
+        tabBarIcon: ({ focused }) => (
+          <View style={styles.homeIcon}>
+            <HomeIcon 
+              viewBox="0 0 20 20" 
+              width={'100%'} 
+              height={'100%'} 
+              color={focused ? Colors.themeColor : Colors.iconNotTapped}
+            />
+          </View>
+        )
+    }}
     />
     <Tab.Screen 
-            name="AddRoadmap" 
-            component={AddRoadmap} 
-            options={{
-            tabBarIcon: ({ focused }) => (
-              <View style={styles.plusIconViewBox}>
-                <View style={styles.plusIcon}>
-                  <PlusIcon 
-                    width={'100%'} 
-                    height={'100%'} 
-                    color={focused ? Colors.themeColor : Colors.iconNotTapped}
-                  />
-                </View>
-                <View style={styles.plusIconShadow} />
-              </View>
-            ),
-            tabBarButton: (props) => (
-              <CustomTabBarButton {...props} />
-            )
-            }}
+      name="AddRoadmap" 
+      component={AddRoadmap} 
+      options={{
+        tabBarIcon: ({ focused }) => (
+          <View style={styles.plusIconViewBox}>
+            <View style={styles.plusIcon}>
+              <PlusIcon 
+                width={'100%'} 
+                height={'100%'} 
+                color={focused ? Colors.themeColor : Colors.iconNotTapped}
+              />
+            </View>
+            <View style={styles.plusIconShadow} />
+          </View>
+    ),
+    tabBarButton: (props) => (
+      <CustomTabBarButton {...props} />
+    )
+    }}
     />
     <Tab.Screen 
-            name="Profile" 
-            component={Profile} 
-            options={{
-            tabBarIcon: ({ focused }) => (
-              <View style={styles.profileIcon}>
-                <ProfileIcon 
-                    viewBox="0 0 16 20" 
-                    width={'100%'} 
-                    height={'100%'} 
-                    color={focused ? Colors.themeColor : Colors.iconNotTapped}
-                />
-              </View>
-            )
-            }}
+      name="Profile" 
+      component={Profile} 
+      options={{
+      tabBarIcon: ({ focused }) => (
+        <View style={styles.profileIcon}>
+          <ProfileIcon 
+            viewBox="0 0 16 20" 
+            width={'100%'} 
+            height={'100%'} 
+            color={focused ? Colors.themeColor : Colors.iconNotTapped}
+          />
+        </View>
+    )
+    }}
     />
 
   </Tab.Navigator>
