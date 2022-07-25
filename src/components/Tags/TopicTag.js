@@ -1,25 +1,18 @@
 import React from 'react';
-import { View, StyleSheet, Text, ActivityIndicator } from 'react-native';
-import { useFonts } from 'expo-font';
+import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import Colors from '../../utils/Colors';
 
-//This screen content is temporary as now, will change later
-const BeVietnamProRegularFilePath = require('../Tags/TopicTag');
-
 function TopicTag(props) {
-  const [fontsLoaded] = useFonts({
-    'BeVietnamPro-Regular': BeVietnamProRegularFilePath
-  });
-
-  if (!fontsLoaded) {
-    return (<ActivityIndicator />);
-  } 
-
   return (
-    <View style={styles.container}>
-      <Text style={styles.tagTextStyle}>{props.topicName}</Text>
-    </View>
+    <TouchableOpacity 
+      onPress={() => props.navigation.navigate('TopicScreen', { topicName: props.topicName })} 
+      activeOpacity={1.0} 
+    >
+      <View style={styles.container}>
+        <Text style={styles.tagTextStyle}>{props.topicName}</Text>
+      </View>
+    </TouchableOpacity>
   );
 }
 
@@ -29,16 +22,17 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: wp('1.334%'),
     borderWidth: wp('0.266%'),
-    borderColor: Colors.grayTagBorderColor,
+    borderColor: Colors.greyTagBorderColor,
     alignSelf: 'flex-start',
     padding: wp('2.134%'),
-    marginRight: wp('2.134%')
+    marginRight: wp('2.134%'),
+    height: wp('10%')
     },
     
   tagTextStyle: {
-    fontFamily: 'BeVietnamPro-Regular',
+    fontFamily: 'BeVietnamProRegular',
     fontSize: wp('3.2%'),
-    color: Colors.buttonInfoColor,
+    color: Colors.blackishGreyShadeButtonColor,
     marginLeft: wp('2.134%'),
     marginRight: wp('2.134%')
   }

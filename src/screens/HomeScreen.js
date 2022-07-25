@@ -1,8 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, 
-Text, ActivityIndicator, TextInput, SafeAreaView } from 'react-native';
+  Text, TextInput, SafeAreaView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import { useFonts } from 'expo-font';
 import LogoAndSideBarMenuHeader from '../components/Headers/LogoAndSideBarMenuHeader';
 import RoadmapPreviewBox from '../components/RoadmapPreviewBox';
 import Colors from '../utils/Colors';
@@ -10,25 +9,12 @@ import SearchIcon from '../Icons/SearchIcon';
 import TopicTag from '../components/Tags/TopicTag';
 import BulbIcon from '../Icons/BulbIcon';
 
-const BeVietnamProRegularFilePath = require('../../assets/fonts/BeVietnamPro-Regular.ttf');
-const BeVietnamProSemiBoldFilePath = require('../../assets/fonts/BeVietnamPro-SemiBold.ttf');
-
-function Home() {
-  const [fontsLoaded] = useFonts({
-    'BeVietnamPro-Regular': BeVietnamProRegularFilePath,
-    'BeVietnamPro-SemiBold': BeVietnamProSemiBoldFilePath
-  });
-
-  if (!fontsLoaded) {
-    return (<ActivityIndicator />);
-  } 
-
+function HomeScreen(props) {
   return (
-    
     <View style={styles.container}>
-      <SafeAreaView>
+      <SafeAreaView>      
+        <LogoAndSideBarMenuHeader />
         <ScrollView style={styles.mainScrollView} showsVerticalScrollIndicator={false} >
-          <LogoAndSideBarMenuHeader />
           <Text style={styles.whatAreYouLookingForText}>
             What are you looking for?
           </Text>
@@ -39,7 +25,7 @@ function Home() {
               </View>
               <TextInput 
                 style={styles.searchTextInput} 
-                selectionColor={Colors.grayShadeFontColor} placeholder='Search' 
+                selectionColor={Colors.greyShadeFontColor} placeholder='Search'
               />
             </View>
           </View>
@@ -47,17 +33,17 @@ function Home() {
             <ScrollView 
               style={styles.horizontalScroll} horizontal alwaysBounceHorizontal={false} 
               bounces={false} alwaysBounceVertical={false} showsHorizontalScrollIndicator={false} 
-              overScrollMode="never" 
+              overScrollMode="never"
             >
               <View style={styles.topicsView}>
                 <View style={styles.emptyTopicTagView} />
-                <TopicTag topicName="Engineering" />
-                <TopicTag topicName="Medical" />
-                <TopicTag topicName="Law" />
-                <TopicTag topicName="Banking" />
-                <TopicTag topicName="Design" />
-                <TopicTag topicName="Architecture" />
-                <TopicTag topicName="Teaching" />     
+                <TopicTag topicName="Engineering" navigation={props.navigation} />
+                <TopicTag topicName="Medical" navigation={props.navigation} />
+                <TopicTag topicName="Law" navigation={props.navigation} />
+                <TopicTag topicName="Banking" navigation={props.navigation} />
+                <TopicTag topicName="Design" navigation={props.navigation} />
+                <TopicTag topicName="Architecture" navigation={props.navigation} />
+                <TopicTag topicName="Teaching" navigation={props.navigation} />     
               </View>
             </ScrollView>
           </View>
@@ -65,7 +51,7 @@ function Home() {
             <View style={styles.bulbIconStyle}>
               <BulbIcon width={'100%'} height={'100%'} />
             </View>
-            <Text style={styles.top3MapFromThisWeekText}>Top 3 maps from this week</Text>
+            <Text style={styles.topMapFromThisWeekText}>Top 3 maps from this week</Text>
           </View>
           <View style={styles.top3MapFromThisWeekRoadmaps}>
             <RoadmapPreviewBox numberOfInsightfuls="1.9k" numberOfComments="987" />
@@ -93,21 +79,20 @@ function Home() {
         </ScrollView>
       </SafeAreaView>
     </View>
-    
   );
 }
 
-export default Home;
+export default HomeScreen;
 
 const styles = StyleSheet.create({
   container: {
-      flex: 1,
-      backgroundColor: Colors.whiteBackground,
+    flex: 1,
+    backgroundColor: Colors.whiteBackgroundColor,
   },
   whatAreYouLookingForText: {
     marginTop: wp('6.4%'),
     marginLeft: wp('6.4%'),
-    fontFamily: 'BeVietnamPro-SemiBold',
+    fontFamily: 'BeVietnamProSemiBold',
     fontSize: 20,
     color: Colors.blackShadeFontColor
   },
@@ -117,7 +102,7 @@ const styles = StyleSheet.create({
   searchTextInputInnerView: {
     marginTop: wp('4.267%'),
     height: wp('14.934%'),
-    backgroundColor: Colors.searchBoxBackgroundGrayColor,
+    backgroundColor: Colors.lightGreyBackgroundColor,
     marginLeft: wp('6.4%'),
     marginRight: wp('6.4%'),
     borderRadius: wp('1.334%'),
@@ -132,8 +117,8 @@ const styles = StyleSheet.create({
   searchTextInput: {
     marginLeft: wp('3%'),
     fontSize: wp('4.2667%'),
-    fontFamily: 'BeVietnamPro-Regular',
-    color: Colors.grayShadeFontColor,
+    fontFamily: 'BeVietnamProRegular',
+    color: Colors.greyShadeFontColor,
     width: wp('70%'),
   },
   topicsView: {
@@ -154,8 +139,8 @@ const styles = StyleSheet.create({
     height: wp('10%'),
     marginLeft: wp('6.4%')
   },
-  top3MapFromThisWeekText: {
-    fontFamily: 'BeVietnamPro-SemiBold',
+  topMapFromThisWeekText: {
+    fontFamily: 'BeVietnamProSemiBold',
     fontSize: wp('4.8%'),
     marginLeft: wp('1.067')
   },
@@ -179,13 +164,13 @@ const styles = StyleSheet.create({
   },
   recommendedForYouText: {
     fontSize: wp('4.8%'),
-    fontFamily: 'BeVietnamPro-SemiBold'
+    fontFamily: 'BeVietnamProSemiBold'
 
   },
   seeAll: {
     fontSize: wp('3.734%'),
-    fontFamily: 'BeVietnamPro-SemiBold',
-    color: Colors.blueButtonColor
+    fontFamily: 'BeVietnamProSemiBold',
+    color: Colors.blueLinkButtonColor
   },
   recommendedForYouRoadmaps: {
     marginTop: wp('4.2667%')

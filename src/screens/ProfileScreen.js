@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 
-function Profile() {
+function ProfileScreen() {
   return (
     <View style={{ marginTop: 500, marginLeft: 100 }}>
       <Text>Profile</Text>
@@ -10,4 +10,4 @@ function Profile() {
   );
 }
 
-export default Profile;
+export default ProfileScreen;

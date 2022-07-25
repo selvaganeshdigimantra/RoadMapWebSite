@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 
-function AddRoadmap() {
+function AddRoadmapScreen() {
   return (
     <View style={{ marginTop: 500, marginLeft: 100 }}>
       <Text>Add Roadmap</Text>
@@ -10,4 +10,4 @@ function AddRoadmap() {
   );
 }
 
-export default AddRoadmap;
+export default AddRoadmapScreen;

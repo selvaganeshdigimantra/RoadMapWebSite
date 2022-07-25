@@ -11,14 +11,14 @@ function LogoAndSideBarMenuHeader() {
       <View style={styles.shadowContainer}>
         <View style={styles.container}>
           <StatusBar 
-            backgroundColor={Colors.whiteBackground}
+            backgroundColor={Colors.whiteBackgroundColor}
             barStyle="dark-content"
           />
           <View style={styles.contentContainer}>
             <View style={styles.roadmapLogo}>
               <RoadmapLogo 
                 width={'100%'}
-                eight={'100%'}
+                height={'100%'}
               />
             </View>
             <View style={styles.sideBarMenuIcon}>
@@ -39,10 +39,10 @@ export default LogoAndSideBarMenuHeader;
 const styles = StyleSheet.create({
     //TODO - check ShadowOffset height in iPhone, already checked in iPad 
     shadowContainer: {  
-        shadowColor: Colors.blackForShadowColor,
+        blackShadeShadowColor: Colors.blackShadowColor,
         shadowOffset: { width: 0, height: 5 },
         shadowOpacity: 0.1,
-        backgroundColor: Colors.blackForShadowColor,
+        backgroundColor: Colors.blackShadowColor,
         elevation: 12,
         shadowRadius: 5,
         zIndex: 1000
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     container: {
         height: wp('14.4%'),
         width: wp('100%'),
-        backgroundColor: Colors.whiteBackground,
+        backgroundColor: Colors.whiteBackgroundColor,
         justifyContent: 'center',
     },
     roadmapLogo: {

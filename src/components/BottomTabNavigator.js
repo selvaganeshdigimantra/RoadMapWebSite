@@ -1,13 +1,13 @@
 import { StyleSheet, View, TouchableOpacity } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import Home from '../screens/HomeScreen';
-import Profile from '../screens/ProfileScreen';
-import AddRoadmap from '../screens/RoadmapAddScreen';
 import Colors from '../utils/Colors';
 import HomeIcon from '../Icons/HomeIcon';
 import ProfileIcon from '../Icons/ProfileIcon';
 import PlusIcon from '../Icons/PlusIcon';
+import { HomeStackScreens, ProfileStackScreens, 
+  AddRoadmapStackScreens } from '../utils/StackScreensNavigation';
+
 
 const Tab = createBottomTabNavigator();
 
@@ -24,7 +24,7 @@ const CustomTabBarButton = ({ children, onPress }) => (
 );
 
 //TODO: We have to revisit plus button shadow 
-const Tabs = () => (
+const BottomTabNavigator = () => (
   <Tab.Navigator
     screenOptions={{
       tabBarShowLabel: false,
@@ -34,7 +34,7 @@ const Tabs = () => (
   >
     <Tab.Screen
       name="Home" 
-      component={Home} 
+      component={HomeStackScreens} 
       options={{
         tabBarIcon: ({ focused }) => (
           <View style={styles.homeIcon}>
@@ -42,7 +42,7 @@ const Tabs = () => (
               viewBox="0 0 20 20" 
               width={'100%'} 
               height={'100%'} 
-              color={focused ? Colors.themeColor : Colors.iconNotTapped}
+              color={focused ? Colors.navyBluethemeColor : Colors.greyUntappedColor}
             />
           </View>
         )
@@ -50,7 +50,7 @@ const Tabs = () => (
     />
     <Tab.Screen 
       name="AddRoadmap" 
-      component={AddRoadmap} 
+      component={AddRoadmapStackScreens}
       options={{
         tabBarIcon: ({ focused }) => (
           <View style={styles.plusIconViewBox}>
@@ -58,7 +58,7 @@ const Tabs = () => (
               <PlusIcon 
                 width={'100%'} 
                 height={'100%'} 
-                color={focused ? Colors.themeColor : Colors.iconNotTapped}
+                color={focused ? Colors.navyBluethemeColor : Colors.greyUntappedColor}
               />
             </View>
             <View style={styles.plusIconShadow} />
@@ -71,7 +71,7 @@ const Tabs = () => (
     />
     <Tab.Screen 
       name="Profile" 
-      component={Profile} 
+      component={ProfileStackScreens} 
       options={{
       tabBarIcon: ({ focused }) => (
         <View style={styles.profileIcon}>
@@ -79,7 +79,7 @@ const Tabs = () => (
             viewBox="0 0 16 20" 
             width={'100%'} 
             height={'100%'} 
-            color={focused ? Colors.themeColor : Colors.iconNotTapped}
+            color={focused ? Colors.navyBluethemeColor : Colors.greyUntappedColor}
           />
         </View>
     )
@@ -89,7 +89,7 @@ const Tabs = () => (
   </Tab.Navigator>
 );
 
-export default Tabs;
+export default BottomTabNavigator;
 
 const styles = StyleSheet.create({
     tabBarNavigator: {
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
         marginTop: -wp('25%'),
         marginLeft: wp('5%'), 
         zIndex: 0,
-        backgroundColor: Colors.shadowColor,
+        backgroundColor: Colors.blackShadeShadowColor,
         opacity: 0.2
 
     },

@@ -1,21 +1,10 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Text, ActivityIndicator, TouchableOpacity } from 'react-native';
-import { useFonts } from 'expo-font';
+import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import Colors from '../../utils/Colors';
 
-const BeVietnamProRegularFilePath = require('../../../assets/fonts/BeVietnamPro-Regular.ttf');
-
 function IconAndInfoButton(props) {
-  const [fontsLoaded] = useFonts({
-    'BeVietnamPro-Regular': BeVietnamProRegularFilePath,
-  });
-
   const [pressed, setPressed] = useState(false);
-
-  if (!fontsLoaded) {
-    return (<ActivityIndicator />);
-  }
 
   return (
     <TouchableOpacity
@@ -46,7 +35,7 @@ export default IconAndInfoButton;
 
 const styles = StyleSheet.create({
   container: {
-      borderColor: Colors.grayBorderColor,
+      borderColor: Colors.greyBorderColor,
       borderWidth: wp('0.267%'),
       borderRadius: wp('1.34%'),
       height: wp('10.67%'),
@@ -60,8 +49,8 @@ const styles = StyleSheet.create({
   },
   numberStyle: {
     fontSize: wp('3.734%'),
-    fontFamily: 'BeVietnamPro-Regular',
-    color: Colors.buttonInfoColor,
+    fontFamily: 'BeVietnamProRegular',
+    color: Colors.blackishGreyShadeButtonColor,
     fontWeight: '500',
     marginRight: wp('2.134%'),
     marginLeft: wp('2.134%')

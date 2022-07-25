@@ -1,7 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Platform } from 'react-native';
+import { View, Text, StyleSheet, Platform } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import { useFonts } from 'expo-font';
 import Colors from '../utils/Colors';
 import UserProfileIcon from '../Icons/UserProfileIcon';
 import IconAndInfoButton from './Buttons/IconAndInfoButton';
@@ -11,21 +10,9 @@ import CommentIcon from '../Icons/CommentIcon';
 import BookmarkFilledIcon from '../Icons/BookmarkFilledIcon';
 import BookmarkUnfilledIcon from '../Icons/BookmarkUnfilledIcon';
 
-const BeVietnamProRegularFilePath = require('../../assets/fonts/BeVietnamPro-Regular.ttf');
-const BeVietnamProSemiBoldFilePath = require('../../assets/fonts/BeVietnamPro-SemiBold.ttf');
-
+//TODO : bullet point used in below code should be centered aligned
 function RoadmapPreviewBox(props) {
-    const [fontsLoaded] = useFonts({
-        'BeVietnamPro-Regular': BeVietnamProRegularFilePath,
-        'BeVietnamPro-SemiBold': BeVietnamProSemiBoldFilePath
-    });
-
-    if (!fontsLoaded) {
-        return (<ActivityIndicator />);
-    }
-
   return (
-    
     <View style={styles.outsideContainer}>  
       <View style={styles.container}>
         <View style={styles.insideContainer}>
@@ -57,12 +44,12 @@ function RoadmapPreviewBox(props) {
           >
             This is story of how I landed the job. I didn't have much full-time work 
             experience but my projects...
-          </Text>
+          </Text> 
           <Text 
             numberOfLines={1} style={styles.dateAndTimeTextStyle}
-          >Today  <Text style={styles.bulletPointTextStyle}>{'\u2B24'}</Text>  12:30PM  <Text 
+          >Today <Text style={styles.bulletPointTextStyle}> {'\u2B24'}</Text>  12:30PM <Text 
           style={styles.bulletPointTextStyle}
-          >{'\u2B24'}</Text>  12 months duration</Text>
+          > {'\u2B24'} </Text> 12 months duration</Text>
           <View style={styles.buttonConatiner}>
             <View style={styles.leftSieButtonContainer}>
               <IconAndInfoButton 
@@ -86,9 +73,7 @@ function RoadmapPreviewBox(props) {
           </View>
         </View>
       </View>
-    </View>
-   
-    
+    </View> 
   );
 }
 
@@ -96,94 +81,91 @@ export default RoadmapPreviewBox;
 
 const styles = StyleSheet.create({
     outsideContainer: {
-        backgroundColor: Colors.whiteBackground,
-        zIndex: 20,
+      backgroundColor: Colors.whiteBackgroundColor,
+      zIndex: 20,
     },
     //add shadow in ios , done for android
     container: {
-        marginRight: wp('6.4%'),
-        marginLeft: wp('6.4%'),
-        marginBottom: wp('4.267%'),
-        borderRadius: wp('2.67%'),
-        shadowOffset: { width: 0, height: wp('1.9%') },
-        shadowOpacity: 0.1,
-        shadowColor: Colors.blackForShadowColor,
-        shadowRadius: wp('1%'),
-        elevation: wp('1.8%'),
-        backgroundColor: Colors.whiteBackground,
-        marginTop: wp('0.5%'),
-        borderTopColor: Colors.blackForShadowColor,
-        borderTopWidth: Platform.OS === 'ios' ? 1 : 0,
+      marginRight: wp('6.4%'),
+      marginLeft: wp('6.4%'),
+      marginBottom: wp('4.267%'),
+      borderRadius: wp('2.67%'),
+      shadowOffset: { width: 0, height: wp('1.9%') },
+      shadowOpacity: 0.1,
+      blackShadeShadowColor: Colors.blackShadowColor,
+      shadowRadius: wp('1%'),
+      elevation: wp('1.8%'),
+      backgroundColor: Colors.whiteBackgroundColor,
+      marginTop: wp('0.5%'),
+      borderTopColor: Colors.blackShadowColor,
+      borderTopWidth: Platform.OS === 'ios' ? 1 : 0,
     },
     insideContainer: {
-        marginRight: wp('4.267%'),
-        marginLeft: wp('4.267%'),
-        marginTop: wp('4.267%'),
-        marginBottom: wp('5.34%'),
+      marginRight: wp('4.267%'),
+      marginLeft: wp('4.267%'),
+      marginTop: wp('4.267%'),
+      marginBottom: wp('5.34%'),
     },
     headingTextStyle: {
-        fontSize: wp('4.267%'),
-        textAlign: 'justify',
-        fontFamily: 'BeVietnamPro-SemiBold',
-        color: Colors.themeColor,
-        fontWeight: '600',
-        marginTop: wp('4.267%'),
+      fontSize: wp('4.267%'),
+      textAlign: 'justify',
+      fontFamily: 'BeVietnamProSemiBold',
+      color: Colors.navyBluethemeColor,
+      fontWeight: '600',
+      marginTop: wp('4.267%'),
     },
     descriptionTextStyle: {
-        fontSize: wp('3.734%'),
-        textAlign: 'justify',
-        fontFamily: 'BeVietnamPro-Regular',
-        color: Colors.blackShadeFontColor
+      fontSize: wp('3.734%'),
+      textAlign: 'justify',
+      fontFamily: 'BeVietnamProRegular',
+      color: Colors.blackShadeFontColor
     },
     dateAndTimeTextStyle: {
-        marginTop: wp('2.134%'),
-        fontSize: wp('3.2%'),
-        textAlign: 'justify',
-        color: Colors.grayShadeFontColor,
-        fontFamily: 'BeVietnamPro-Regular'
+      marginTop: wp('2.134%'),
+      fontSize: wp('3.2%'),
+      textAlign: 'justify',
+      color: Colors.greyShadeFontColor,
+      fontFamily: 'BeVietnamProRegular'
     },
     profileContainer: {
-        height: wp('8.534%'),
-        flexDirection: 'row'
-    },
+      height: wp('8.534%'),
+      flexDirection: 'row'
+  },
     userProfileIcon: {
-        width: wp('8.534%'),
-        height: wp('8.534%')
+      width: wp('8.534%'),
+      height: wp('8.534%')
     },
     profileNameTextStyle: {
-        fontSize: wp('3.2%'),
-        fontFamily: 'BeVietnamPro-SemiBold',
-        color: Colors.blackShadeFontColor,
-        fontWeight: '600',
-        marginTop: wp('-0.7%'),
+      fontSize: wp('3.2%'),
+      fontFamily: 'BeVietnamProSemiBold',
+      color: Colors.blackShadeFontColor,
+      fontWeight: '600',
+      marginTop: wp('-0.7%'),
     },
     profileHeadlineTextStyle: {
-        fontSize: wp('3.2%'),
-        fontFamily: 'BeVietnamPro-Regular',
-        fontWeight: '400',
-        color: Colors.grayShadeFontColor,
-        marginTop: wp('-0.4%')
+      fontSize: wp('3.2%'),
+      fontFamily: 'BeVietnamProRegular',
+      fontWeight: '400',
+      color: Colors.greyShadeFontColor,
+      marginTop: wp('-0.4%')
     },
     bulletPointTextStyle: {
-        fontSize: Platform.OS === 'android' ? wp('1.8%') : wp('1.23'),
-        color: Colors.grayShadeFontColor
+      fontSize: Platform.OS === 'android' ? wp('1.8%') : wp('1.23'),
+      color: Colors.greyShadeFontColor
     },
     profileInfo: {
-        marginLeft: wp('2.133%'),
+      marginLeft: wp('2.133%'),
     },
     buttonConatiner: {
-        marginTop: wp('4.267%'),
-        flexDirection: 'row',
-        justifyContent: 'space-between'
-
+      marginTop: wp('4.267%'),
+      flexDirection: 'row',
+      justifyContent: 'space-between'
     },
     leftSieButtonContainer: {
-        flexDirection: 'row'
+      flexDirection: 'row'
     },
     leftSieSecondButtonContainer: {
-        marginLeft: wp('3.2%')
+      marginLeft: wp('3.2%')
     }
-
-
 });
 
