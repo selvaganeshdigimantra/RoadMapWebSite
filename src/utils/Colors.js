@@ -1,8 +1,17 @@
 const Colors = {
-    themeColor: '#03045E',
-    whiteBackground: '#FFFFFF',
-    iconNotTapped: '#CAC9CF',
-    shadowColor: '#03045E33'
+    navyBluethemeColor: '#03045E',
+    whiteBackgroundColor: '#FFFFFF',
+    greyUntappedColor: '#CAC9CF',
+    blackShadeShadowColor: '#03045E33',
+    blackShadowColor: '#000000',
+    blackShadeFontColor: '#18181B',
+    greyShadeFontColor: '#9292A0',
+    greyBorderColor: '#E4E4E7',
+    blackishGreyShadeButtonColor: '#5F5F6D',
+    lightGreyBackgroundColor: '#FAFAFA',
+    greyTagBorderColor: '#E9E8E8',
+    blueLinkButtonColor: '#4285F4',
+    darkGreyFontColor: '#B2B1B9'
 
 };
 export default Colors;
