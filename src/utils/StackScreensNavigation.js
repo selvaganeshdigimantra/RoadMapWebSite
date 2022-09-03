@@ -1,7 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from '../../src/screens/HomeScreen';
 import ProfileScreen from '../../src/screens/ProfileScreen';
-import AddRoadmapScreen from '../../src/screens/RoadmapAddScreen';
+import AddRoadmapScreen from '../screens/AddRoadmapScreen';
 import TopicScreen from '../../src/screens/TopicScreen';
 
 const Stack = createNativeStackNavigator();
@@ -10,8 +10,8 @@ export function HomeStackScreens() {
     return (
       <Stack.Navigator initialRouteName="HomeScreen">
         <Stack.Screen
-          name="HomeScreen" 
-          component={HomeScreen} 
+          name="HomeScreen"
+          component={HomeScreen}
           options={{ headerShown: false }}
         />  
         <Stack.Screen

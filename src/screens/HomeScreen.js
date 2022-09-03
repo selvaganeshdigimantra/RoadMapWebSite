@@ -1,11 +1,11 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, 
-  Text, TextInput, SafeAreaView } from 'react-native';
+  Text, SafeAreaView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import LogoAndSideBarMenuHeader from '../components/Headers/LogoAndSideBarMenuHeader';
-import RoadmapPreviewBox from '../components/RoadmapPreviewBox';
+import RoadmapPreviewBox from '../components/RoadmapPreviewBoxComponent';
 import Colors from '../utils/Colors';
-import SearchIcon from '../Icons/SearchIcon';
+import Search from '../components/SearchComponent';
 import TopicTag from '../components/Tags/TopicTag';
 import BulbIcon from '../Icons/BulbIcon';
 
@@ -18,17 +18,7 @@ function HomeScreen(props) {
           <Text style={styles.whatAreYouLookingForText}>
             What are you looking for?
           </Text>
-          <View style={styles.searchTextInputView}>
-            <View style={styles.searchTextInputInnerView}>
-              <View style={styles.searchIcon}>
-                <SearchIcon width='100%' height='100%' />
-              </View>
-              <TextInput 
-                style={styles.searchTextInput} 
-                selectionColor={Colors.greyShadeFontColor} placeholder='Search'
-              />
-            </View>
-          </View>
+          <Search marginLeft={6.4} marginRight={6.4} marginTop={6.4} placeholder={'Search'} />
           <View style={styles.outerViewHorizontalScroll}>
             <ScrollView 
               style={styles.horizontalScroll} horizontal alwaysBounceHorizontal={false} 
@@ -61,11 +51,11 @@ function HomeScreen(props) {
 
           <View style={styles.recommendedForYouContainer}>
             <Text style={styles.recommendedForYouText}>
-          Recommended for you
-        </Text>
+              Recommended for you
+            </Text>
             <Text style={styles.seeAll}>
-          See all
-        </Text>
+              See all
+            </Text>
           </View>
 
           <View style={styles.recommendedForYouRoadmaps}>
@@ -93,7 +83,7 @@ const styles = StyleSheet.create({
     marginTop: wp('6.4%'),
     marginLeft: wp('6.4%'),
     fontFamily: 'BeVietnamProSemiBold',
-    fontSize: 20,
+    fontSize: wp('5.334%'),
     color: Colors.blackShadeFontColor
   },
   searchTextInputView: {
@@ -142,7 +132,7 @@ const styles = StyleSheet.create({
   topMapFromThisWeekText: {
     fontFamily: 'BeVietnamProSemiBold',
     fontSize: wp('4.8%'),
-    marginLeft: wp('1.067')
+    marginLeft: wp('1.067%')
   },
   emptyTopicTagView: {
     width: wp('6.4%')

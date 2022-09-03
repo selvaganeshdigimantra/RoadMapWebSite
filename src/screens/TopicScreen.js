@@ -5,7 +5,7 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import Colors from '../utils/Colors';
 import TopicScreenHeader from '../components/Headers/TopicScreenHeader';
 import SubtopicTag from '../components/Tags/SubtopicTag';
-import RoadmapPreviewBox from '../components/RoadmapPreviewBox';
+import RoadmapPreviewBox from '../components/RoadmapPreviewBoxComponent';
 
 function TopicScreen(props) {
   const topicName = props.route.params.topicName;

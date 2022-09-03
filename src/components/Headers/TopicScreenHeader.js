@@ -11,8 +11,11 @@ function TopicScreenHeader(props) {
     <SafeAreaView>
       <View style={styles.shadowContainer}>
         <View style={styles.container}>
-          <StatusBar 
+          <StatusBar
+            // translucent 
             backgroundColor={Colors.whiteBackgroundColor}
+            // backgroundColor={'transparent'}
+
             barStyle="dark-content"
           />
           <View style={styles.contentContainer}>
@@ -81,7 +84,7 @@ const styles = StyleSheet.create({
     contentContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        width: wp('100%'),
+        width: wp('100%')
     },
     SortIcon: {
         width: wp('6.4%'),
