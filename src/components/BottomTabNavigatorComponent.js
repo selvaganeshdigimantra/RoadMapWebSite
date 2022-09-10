@@ -4,10 +4,9 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import Colors from '../utils/Colors';
 import HomeIcon from '../Icons/HomeIcon';
 import ProfileIcon from '../Icons/ProfileIcon';
-import PlusIcon from '../Icons/PlusIcon';
+import PlusIcon from '../../assets/Icons/PlusIcon.svg';
 import { HomeStackScreens, ProfileStackScreens, 
   AddRoadmapStackScreens } from '../utils/StackScreensNavigation';
-
 
 const Tab = createBottomTabNavigator();
 
@@ -31,6 +30,7 @@ const BottomTabNavigator = () => (
       headerShown: false,
       tabBarStyle: styles.tabBarNavigator,
     }}
+    backBehavior="history"
   >
     <Tab.Screen
       name="Home" 
@@ -52,6 +52,7 @@ const BottomTabNavigator = () => (
       name="AddRoadmap" 
       component={AddRoadmapStackScreens}
       options={{
+        tabBarStyle: { display: 'none' },
         tabBarIcon: ({ focused }) => (
           <View style={styles.plusIconViewBox}>
             <View style={styles.plusIcon}>

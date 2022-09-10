@@ -7,7 +7,7 @@ import RoadmapPreviewBox from '../components/RoadmapPreviewBoxComponent';
 import Colors from '../utils/Colors';
 import Search from '../components/SearchComponent';
 import TopicTag from '../components/Tags/TopicTag';
-import BulbIcon from '../Icons/BulbIcon';
+import BulbIcon from '../../assets/Icons/BulbIcon.svg';
 
 function HomeScreen(props) {
   return (

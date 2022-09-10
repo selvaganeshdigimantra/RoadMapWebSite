@@ -4,9 +4,9 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useSelector, useDispatch } from 'react-redux';
 import Colors from '../utils/Colors';
 import Search from './SearchComponent';
-import ArrowIcon from '../Icons/ArrowIcon';
+import ArrowIcon from '../../assets/Icons/ArrowIcon.svg';
 import { durationModalVisibleAction } from '../Redux/Actions/AddRoadmapStepsScreen-Actions';
-import CrossIconLighter from '../Icons/CrossIconLighter';
+import CrossIconLighter from '../../assets/Icons/CrossLighterIcon.svg';
 import { roadmapStepsDataLiveUpdaterFunction, 
   deleteRoadmapSteps } from '../utils/AddRoadmapStepsDataUtils';
 

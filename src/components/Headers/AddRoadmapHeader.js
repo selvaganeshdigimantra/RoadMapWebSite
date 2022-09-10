@@ -3,14 +3,14 @@ import { useSelector } from 'react-redux';
 import { View, StyleSheet, StatusBar, SafeAreaView, TouchableOpacity } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import Colors from '../../utils/Colors';
-import BackCrossIcon from '../../Icons/BackScreenCrossIcon';
-
+import BackCrossIcon from '../../../assets/Icons/BackScreenCrossIcon.svg';
 
 function AddRoadmapHeader(props) {
   const isModalVisible = useSelector(state => state.durationModalVisibleReducer);
   const statusBarColor = 
     isModalVisible.durationModal.isVisible ? 'rgba(0,0,0,0.5)' : Colors.whiteBackgroundColor;
   
+  //TODO BackCrossIcon not functioning properly 
   return (
     <SafeAreaView >
       {StatusBar.setBackgroundColor(statusBarColor, true) }
@@ -20,14 +20,14 @@ function AddRoadmapHeader(props) {
       <View style={styles.shadowContainer}>
         <View style={styles.container}>
           <View style={styles.contentContainer}>
-            <TouchableOpacity onPress={() => props.navigation.goBack()} activeOpacity={1.0}>
-              <View style={styles.crossIcon}>
+            <TouchableOpacity onPress={() => props.navigation.navigate('HomeScreen')} >
+              <View style={styles.crossIcon} >
                 <BackCrossIcon
                   width={'100%'}
                   height={'100%'}
-                />
+                />  
               </View>
-            </TouchableOpacity>        
+            </TouchableOpacity>
           </View>
         </View>
       </View>
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     crossIcon: {
         width: wp('6.4'),
         height: wp('6.4%'),
-        marginLeft: wp('6.4%'),
+        marginLeft: wp('6.4%')
     },
     contentContainer: {
         flexDirection: 'row',

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, TextInput } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import SearchIcon from '../Icons/SearchIcon';
+import SearchIcon from '../../assets/Icons/SearchIcon.svg';
 import Colors from '../utils/Colors';
 
 function Search(props) {

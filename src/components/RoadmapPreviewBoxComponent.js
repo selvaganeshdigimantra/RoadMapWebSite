@@ -2,13 +2,13 @@ import React from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import Colors from '../utils/Colors';
-import UserProfileIcon from '../Icons/UserProfileIcon';
+import UserProfileIcon from '../../assets/Icons/UserProfileIcon.svg';
 import IconAndInfoButton from './Buttons/IconAndInfoButton';
-import InsightfulUnfilledIcon from '../Icons/InsightfulUnfIlledIcon';
-import InsightfulFilledIcon from '../Icons/InsightfulFilledIcon';
-import CommentIcon from '../Icons/CommentIcon';
-import BookmarkFilledIcon from '../Icons/BookmarkFilledIcon';
-import BookmarkUnfilledIcon from '../Icons/BookmarkUnfilledIcon';
+import InsightfulUnfilledIcon from '../../assets/Icons/InsightfulUnfilledIcon.svg';
+import InsightfulFilledIcon from '../../assets/Icons/InsightfulFilledIcon.svg';
+import CommentIcon from '../../assets/Icons/CommentIcon.svg';
+import BookmarkFilledIcon from '../../assets/Icons/BookmarkFilledIcon.svg';
+import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
 
 //TODO : bullet point used in below code should be centered aligned
 function RoadmapPreviewBox(props) {

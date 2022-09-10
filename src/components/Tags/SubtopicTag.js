@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import Colors from '../../utils/Colors';
-import CrossIcon from '../../Icons/CrossIcon';
+import CrossIcon from '../../../assets/Icons/CrossIcon.svg';
 
 function SubtopicTag(props) {
   const [pressed, setPressed] = useState(false);

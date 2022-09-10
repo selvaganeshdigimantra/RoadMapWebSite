@@ -4,10 +4,10 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { BottomSheetModal, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { useDispatch, useSelector } from 'react-redux';
 import Colors from '../../utils/Colors';
-import ModalDragRectangle from '../../Icons/ModalDragRectangle';
-import CrossIconLighter from '../../Icons/CrossIconLighter';
+import ModalDragRectangle from '../../../assets/Icons/ModalDragRectangleIcon.svg';
+import CrossIconLighter from '../../../assets/Icons/CrossLighterIcon.svg';
+import ThinLineIcon from '../../../assets/Icons/ThinLineIcon.svg';
 import { durationModalVisibleAction } from '../../Redux/Actions/AddRoadmapStepsScreen-Actions';
-import ThinLineIcon from '../../Icons/ThinLineIcon';
 import { roadmapStepsDataLiveUpdaterFunction, 
   updateRoadmapStepComponentArrayFromDataArray } from '../../utils/AddRoadmapStepsDataUtils';
 

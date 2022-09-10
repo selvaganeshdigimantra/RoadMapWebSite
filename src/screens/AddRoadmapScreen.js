@@ -11,8 +11,8 @@ import { roadmapStepsComponentArrayAction,
   roadmapStepsDataAction, addRoadmapLastStepAction } 
   from '../Redux/Actions/AddRoadmapScreen-Actions';
 import { roadmapStepsDataLiveUpdaterFunction } from '../utils/AddRoadmapStepsDataUtils';
-
-function AddRoadmapScreen() {
+  
+function AddRoadmapScreen(props) {
   const [descriptionCharLength, setDescriptionCharLength] = useState(0);
   const addRoadmapStepsArray = 
     useSelector(state => state.addRoadmapStepsDataReducer.roadmapStepsComponentArray);
@@ -63,8 +63,8 @@ function AddRoadmapScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      < AddRoadmapHeader />
-      <ScrollView style={styles.mainScrollView} showsVerticalScrollIndicator={false} >
+      < AddRoadmapHeader navigation={props.navigation} />
+      <ScrollView showsVerticalScrollIndicator={false} >
 
         <Text style={styles.createNewRoadmap}>
             Create New Roadmap
@@ -117,7 +117,18 @@ function AddRoadmapScreen() {
           <View style={styles.addAnotherStepContainer}>
             <Text style={styles.addAnotherStepText}>Add another step</Text>
           </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity 
+          onPress={() => handleAddAnotherStep(addRoadmapStepsArray, 
+            roadmapStepsDataArray, lastStepNoFromReducer)}
+        >
+          <View style={styles.reviewAndPublishContainer}>
+            <Text style={styles.reviewAndPublishText}>Review And Publish</Text>
+          </View>
         </TouchableOpacity>  
+
+        <View style={styles.emptyView} />
 
       </ScrollView>
 
@@ -199,8 +210,23 @@ const styles = StyleSheet.create({
     fontFamily: 'BeVietnamProRegular',
     color: Colors.blackShadeFontColor,
   },
-  mainScrollView: {
-    marginBottom: wp('35%')
+  emptyView: {
+    marginBottom: wp('20%')
+  },
+  reviewAndPublishContainer: {
+    marginTop: wp('6.4%'),
+    width: wp('87.2%'),
+    marginLeft: wp('6.4%'),
+    height: wp('16%'),
+    backgroundColor: Colors.navyBluethemeColor,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: wp('1.3334%')
+  },
+  reviewAndPublishText: {
+    fontFamily: 'BeVietnamProSemiBold',
+    fontSize: wp('4.2667%'),
+    color: Colors.whiteBackgroundColor
   },
   addAnotherStepContainer: {
     width: wp('87.2%'),
