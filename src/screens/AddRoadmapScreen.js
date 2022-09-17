@@ -19,6 +19,7 @@ function AddRoadmapScreen(props) {
   const roadmapStepsDataArray = 
     useSelector(state => state.addRoadmapStepsDataReducer.roadmapStepsData);
   const lastStepNoFromReducer = useSelector(state => state.addRoadmapLastStepReducer.finalStep);
+  const maxDescriptionChars = 2000;
   const dispatch = useDispatch();
 
   const handleTitleTextInput = (titleText, roadmapStepDataArrayProp) => {
@@ -92,7 +93,7 @@ function AddRoadmapScreen(props) {
               Description
             </Text>
             <Text style={styles.wordsLimit}>
-              {descriptionCharLength}/2000 words
+              {descriptionCharLength}/{maxDescriptionChars} words
             </Text>
           </View>
 

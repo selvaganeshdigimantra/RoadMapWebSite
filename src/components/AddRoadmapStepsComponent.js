@@ -11,10 +11,10 @@ import { roadmapStepsDataLiveUpdaterFunction,
   deleteRoadmapSteps } from '../utils/AddRoadmapStepsDataUtils';
 
 function AddRoadmapSteps(props) {
-  const [changeStepTitle, setChangeStepTitle] = useState(props.stepTitle);
-  const [changeStepDurationNumber, setChangeStepDurationNumber] = 
+  const [stepTitle, setStepTitle] = useState(props.stepTitle);
+  const [stepDurationNumber, setStepDurationNumber] = 
     useState(props.stepDurationNumber);
-  const [changeStepDescription, setChangeStepDescription] = useState(props.stepDescription);
+  const [changeStepDescription, setStepDescription] = useState(props.stepDescription);
   const [descriptionCharLength, setDescriptionCharLength] = 
     useState(props.stepDescription ? props.stepDescription.length : 0);
 
@@ -34,13 +34,13 @@ function AddRoadmapSteps(props) {
 
   const handleDurationCounter = (counterType) => {
       if (counterType === 'UpCounter' && 
-        (changeStepDurationNumber >= 0 || changeStepDurationNumber === null)) {
-          setChangeStepDurationNumber((changeStepDurationNumber === null) ? 1 
-          : (changeStepDurationNumber + 1));
+        (stepDurationNumber === null || stepDurationNumber >= 0)) {
+          setStepDurationNumber((stepDurationNumber === null) ? 1 
+          : (stepDurationNumber + 1));
       } else if (counterType === 'DownCounter' 
-        && (changeStepDurationNumber > 1 || changeStepDurationNumber === null)) {
-        setChangeStepDurationNumber((changeStepDurationNumber === null) ? null 
-        : (changeStepDurationNumber - 1));
+        && (stepDurationNumber === null || stepDurationNumber > 1)) {
+        setStepDurationNumber((stepDurationNumber === null) ? null 
+        : (stepDurationNumber - 1));
       }  
   };
 
@@ -54,17 +54,17 @@ function AddRoadmapSteps(props) {
     roadmapStepsDataLiveUpdaterFunction(props.stepNo, 
       'stepDescription', newDescriptionText, roadmapStepsDataArrayProp, dispatch);
     setDescriptionCharLength(descriptionLength);
-    setChangeStepDescription(newDescriptionText);
+    setStepDescription(newDescriptionText);
   };
 
   const onChangeDurationNumberHandler = (newDurationNumber, roadmapStepsDataArrayProp) => {
-    setChangeStepDurationNumber(Number(newDurationNumber)); 
+    setStepDurationNumber(Number(newDurationNumber)); 
     roadmapStepsDataLiveUpdaterFunction(props.stepNo, 
       'stepDurationNumber', newDurationNumber, roadmapStepsDataArrayProp, dispatch);
   };
 
   const onChangeStepTitleHandler = (newStepTitle, roadmapStepsDataArrayProp) => {
-    setChangeStepTitle(newStepTitle);
+    setStepTitle(newStepTitle);
     roadmapStepsDataLiveUpdaterFunction(props.stepNo, 
       'stepTitle', newStepTitle, roadmapStepsDataArrayProp, dispatch);
   };
@@ -110,7 +110,7 @@ function AddRoadmapSteps(props) {
               selectionColor={Colors.greyShadeFontColor} 
               placeholder={titlePlaceholderForStep}
               placeholderTextColor={Colors.greyShadeFontColor}
-              value={changeStepTitle}
+              value={stepTitle}
               onChangeText={(value) => onChangeStepTitleHandler(value, roadmapStepsDataArray)}
             />
           </View>
@@ -153,8 +153,8 @@ function AddRoadmapSteps(props) {
                placeholderTextColor={Colors.greyShadeFontColor}
                keyboardType='numeric'
                maxLength={4}
-               value={(changeStepDurationNumber === null || changeStepDurationNumber === 0) ? null 
-                : `${changeStepDurationNumber}`} 
+               value={(stepDurationNumber === null || stepDurationNumber === 0) ? null 
+                : `${stepDurationNumber}`} 
                onChangeText={(value) => onChangeDurationNumberHandler(value, roadmapStepsDataArray)}
                 />
               </View>

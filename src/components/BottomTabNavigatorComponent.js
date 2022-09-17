@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     tabBarNavigator: {
         position: 'absolute',
         height: wp('20.533%'),
-        backgroundColor: '#ffffff',  
+        backgroundColor: Colors.whiteBackgroundColor,  
     },
     homeIcon: {
         width: wp('6.4%'),

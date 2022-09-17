@@ -33,11 +33,31 @@ function TopicScreen(props) {
           </View>
         </ScrollView>
         <View style={styles.topicRelatedRoadmaps}>
-          <RoadmapPreviewBox numberOfInsightfuls="1.9k" numberOfComments="987" />
-          <RoadmapPreviewBox numberOfInsightfuls="2.1k" numberOfComments="945" />
-          <RoadmapPreviewBox numberOfInsightfuls="5.9k" numberOfComments="847" />
-          <RoadmapPreviewBox numberOfInsightfuls="2.8k" numberOfComments="461" />
-          <RoadmapPreviewBox numberOfInsightfuls="3.7k" numberOfComments="618" />
+          <RoadmapPreviewBox 
+            numberOfInsightfuls="1.9k" 
+            numberOfComments="987" 
+            navigation={props.navigation} 
+          />
+          <RoadmapPreviewBox 
+            numberOfInsightfuls="2.1k" 
+            numberOfComments="945" 
+            navigation={props.navigation} 
+          />
+          <RoadmapPreviewBox 
+            numberOfInsightfuls="5.9k" 
+            numberOfComments="847" 
+            navigation={props.navigation} 
+          />
+          <RoadmapPreviewBox 
+            numberOfInsightfuls="2.8k" 
+            numberOfComments="461" 
+            navigation={props.navigation} 
+          />
+          <RoadmapPreviewBox 
+            numberOfInsightfuls="3.7k" 
+            numberOfComments="618" 
+            navigation={props.navigation} 
+          />
         </View>
         < View style={styles.emptyContainer} />
       </ScrollView>

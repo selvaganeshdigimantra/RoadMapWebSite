@@ -44,9 +44,21 @@ function HomeScreen(props) {
             <Text style={styles.topMapFromThisWeekText}>Top 3 maps from this week</Text>
           </View>
           <View style={styles.top3MapFromThisWeekRoadmaps}>
-            <RoadmapPreviewBox numberOfInsightfuls="1.9k" numberOfComments="987" />
-            <RoadmapPreviewBox numberOfInsightfuls="2.1k" numberOfComments="945" />
-            <RoadmapPreviewBox numberOfInsightfuls="5.9k" numberOfComments="847" />
+            <RoadmapPreviewBox 
+              numberOfInsightfuls="1.9k"
+              numberOfComments="987" 
+              navigation={props.navigation} 
+            />
+            <RoadmapPreviewBox 
+              numberOfInsightfuls="2.1k" 
+              numberOfComments="945" 
+              navigation={props.navigation} 
+            />
+            <RoadmapPreviewBox 
+              numberOfInsightfuls="5.9k" 
+              numberOfComments="847" 
+              navigation={props.navigation} 
+            />
           </View>
 
           <View style={styles.recommendedForYouContainer}>
@@ -59,9 +71,21 @@ function HomeScreen(props) {
           </View>
 
           <View style={styles.recommendedForYouRoadmaps}>
-            <RoadmapPreviewBox numberOfInsightfuls="1.9k" numberOfComments="987" />
-            <RoadmapPreviewBox numberOfInsightfuls="2.1k" numberOfComments="945" />
-            <RoadmapPreviewBox numberOfInsightfuls="5.9k" numberOfComments="847" />
+            <RoadmapPreviewBox 
+              numberOfInsightfuls="1.9k" 
+              numberOfComments="987" 
+              navigation={props.navigation} 
+            />
+            <RoadmapPreviewBox 
+              numberOfInsightfuls="2.1k" 
+              numberOfComments="945" 
+              navigation={props.navigation} 
+            />
+            <RoadmapPreviewBox 
+              numberOfInsightfuls="5.9k" 
+              numberOfComments="847" 
+              navigation={props.navigation} 
+            />
           </View>
 
           < View style={styles.emptyContainer} />

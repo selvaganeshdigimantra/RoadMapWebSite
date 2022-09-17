@@ -12,10 +12,7 @@ function TopicScreenHeader(props) {
       <View style={styles.shadowContainer}>
         <View style={styles.container}>
           <StatusBar
-            // translucent 
             backgroundColor={Colors.whiteBackgroundColor}
-            // backgroundColor={'transparent'}
-
             barStyle="dark-content"
           />
           <View style={styles.contentContainer}>

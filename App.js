@@ -13,6 +13,7 @@ import { configStore, configPersistor } from './src/Redux/configureStore';
 
 const BeVietnamProRegularFilePath = require('./assets/fonts/BeVietnamPro-Regular.ttf');
 const BeVietnamProSemiBoldFilePath = require('./assets/fonts/BeVietnamPro-SemiBold.ttf');
+const BeVietnamProMediumFilePath = require('./assets/fonts/BeVietnamPro-medium.ttf');
 
 const Drawer = createDrawerNavigator();
 
@@ -24,7 +25,8 @@ export default class App extends React.Component {
 	async componentDidMount() {
 		await Font.loadAsync({
     BeVietnamProRegular: BeVietnamProRegularFilePath,
-    BeVietnamProSemiBold: BeVietnamProSemiBoldFilePath
+    BeVietnamProSemiBold: BeVietnamProSemiBoldFilePath,
+	BeVietnamProMedium: BeVietnamProMediumFilePath
 		});
 		this.setState({ isReady: true });
 	}

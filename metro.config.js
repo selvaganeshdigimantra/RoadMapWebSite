@@ -1,3 +1,5 @@
+//this file is responsible using svg file directly in app
+
 const { getDefaultConfig } = require("expo/metro-config");
 
 module.exports = (() => {
