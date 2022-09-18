@@ -5,8 +5,9 @@ import Colors from '../utils/Colors';
 import HomeIcon from '../Icons/HomeIcon';
 import ProfileIcon from '../Icons/ProfileIcon';
 import PlusIcon from '../../assets/Icons/PlusIcon.svg';
-import { HomeStackScreens, ProfileStackScreens, 
-  AddRoadmapStackScreens } from '../utils/StackScreensNavigation';
+import { HomeStackScreens } from '../utils/StackScreensNavigation';
+import AddRoadmapScreen from '../screens/AddRoadmapScreen';
+import ProfileScreen from '../screens/ProfileScreen';  
 
 const Tab = createBottomTabNavigator();
 
@@ -50,7 +51,7 @@ const BottomTabNavigator = () => (
     />
     <Tab.Screen 
       name="AddRoadmap" 
-      component={AddRoadmapStackScreens}
+      component={AddRoadmapScreen}
       options={{
         tabBarStyle: { display: 'none' },
         tabBarIcon: ({ focused }) => (
@@ -72,7 +73,7 @@ const BottomTabNavigator = () => (
     />
     <Tab.Screen 
       name="Profile" 
-      component={ProfileStackScreens} 
+      component={ProfileScreen} 
       options={{
       tabBarIcon: ({ focused }) => (
         <View style={styles.profileIcon}>

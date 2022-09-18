@@ -43,7 +43,10 @@ function ViewRoadmapScreen() {
           <Text 
             style={styles.descriptionTextStyle}
           >
-            This is the story of how I landed the job. I didn’t have much full-time work experience. I was coming fresh off a Master’s Degree in International Business. On my CV I had a year’s stint at Jason Enterprises and two short international internships. Let’s look at my roadmap!
+            This is the story of how I landed the job. I didn’t have much 
+            full-time work experience. I was coming fresh off a Master’s 
+            Degree in International Business. On my CV I had a year’s stint 
+            at Jason Enterprises and two short international internships. Let’s look at my roadmap!
           </Text> 
         </View>
         <HorizontalThickRoad
