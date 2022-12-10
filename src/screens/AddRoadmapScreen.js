@@ -1,0 +1,248 @@
+import React, { useState } from 'react';
+import { View, Text, SafeAreaView, StyleSheet, 
+  TextInput, ScrollView, TouchableOpacity } from 'react-native';
+import { useSelector, useDispatch } from 'react-redux';  
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import Colors from '../utils/Colors';
+import AddRoadmapHeader from '../components/Headers/AddRoadmapHeader';
+import AddRoadmapSteps from '../components/AddRoadmapStepsComponent';
+import DurationModal from '../components/Modals/DurationModal';
+import { roadmapStepsComponentArrayAction, 
+  roadmapStepsDataAction, addRoadmapLastStepAction } 
+  from '../Redux/Actions/AddRoadmapScreen-Actions';
+import { roadmapStepsDataLiveUpdaterFunction } from '../utils/AddRoadmapStepsDataUtils';
+  
+function AddRoadmapScreen(props) {
+  const [descriptionCharLength, setDescriptionCharLength] = useState(0);
+  const addRoadmapStepsArray = 
+    useSelector(state => state.addRoadmapStepsDataReducer.roadmapStepsComponentArray);
+  const roadmapStepsDataArray = 
+    useSelector(state => state.addRoadmapStepsDataReducer.roadmapStepsData);
+  const lastStepNoFromReducer = useSelector(state => state.addRoadmapLastStepReducer.finalStep);
+  const maxDescriptionChars = 2000;
+  const dispatch = useDispatch();
+
+  const handleTitleTextInput = (titleText, roadmapStepDataArrayProp) => {
+    const stepNo = 0;
+    const keyToBeUpdated = 'roadmapTitle';
+    const valueOfKeyToBeUpdated = titleText;
+    roadmapStepsDataLiveUpdaterFunction(stepNo, keyToBeUpdated, 
+      valueOfKeyToBeUpdated, roadmapStepDataArrayProp, dispatch); 
+  };
+  
+  const handleDescriptionTextInput = (descriptionText, roadmapStepDataArrayProp) => {
+    const stepNo = 0;
+    const keyToBeUpdated = 'roadmapDescription';
+    const valueOfKeyToBeUpdated = descriptionText; 
+    const lengthOfDescription = descriptionText.length;
+    setDescriptionCharLength(lengthOfDescription);
+    roadmapStepsDataLiveUpdaterFunction(stepNo, keyToBeUpdated, 
+      valueOfKeyToBeUpdated, roadmapStepDataArrayProp, dispatch);
+  };
+
+  const handleAddAnotherStep = (addRoadmapStepsArrayProp, 
+    roadmapStepsDataArrayProp, lastStepNoProp) => {
+    const addRoadmapComponentData = {
+      stepNo: lastStepNoProp + 1,
+      stepTitle: '',
+      existingRoadmap: null,
+      stepDuration: '',
+      stepDurationNumber: null,
+      stepDescription: ''
+    };
+    
+    const addRoadmapComponentReducerPayload = 
+      [...addRoadmapStepsArrayProp, <AddRoadmapSteps {...addRoadmapComponentData} />];
+    const roadmapStepDataReducerPayload = 
+      [...roadmapStepsDataArrayProp, { ...addRoadmapComponentData }];
+
+    dispatch(roadmapStepsComponentArrayAction(addRoadmapComponentReducerPayload));
+    dispatch(roadmapStepsDataAction(roadmapStepDataReducerPayload));
+    dispatch(addRoadmapLastStepAction(lastStepNoProp + 1));
+  };
+
+
+  return (
+    <SafeAreaView style={styles.container}>
+      < AddRoadmapHeader navigation={props.navigation} />
+      <ScrollView showsVerticalScrollIndicator={false} >
+
+        <Text style={styles.createNewRoadmap}>
+            Create New Roadmap
+        </Text>
+
+        <View style={styles.titleContainer}>
+          <Text style={styles.headlineText}>
+            Title
+          </Text>
+
+          <View style={styles.titleTextInputInnerView}>
+            <TextInput 
+              style={styles.titleTextInput} 
+              selectionColor={Colors.greyShadeFontColor} 
+              placeholder='Ex: How I Landed A Job At Google'
+              placeholderTextColor={Colors.greyShadeFontColor}
+              onChangeText={(value) => handleTitleTextInput(value, roadmapStepsDataArray)}
+            />
+          </View>
+        </View>
+
+        <View style={styles.descriptionContainer}>
+          <View style={styles.headlineContainer}>
+            <Text style={styles.headlineText}>
+              Description
+            </Text>
+            <Text style={styles.wordsLimit}>
+              {descriptionCharLength}/{maxDescriptionChars} words
+            </Text>
+          </View>
+
+          <View style={styles.descriptionTextInputInnerView}>
+            <TextInput 
+              style={styles.discriptionTextInput} 
+              selectionColor={Colors.greyShadeFontColor} 
+              placeholder='Start typing your description here'
+              placeholderTextColor={Colors.greyShadeFontColor}
+              multiline
+              onChangeText={(value) => handleDescriptionTextInput(value, roadmapStepsDataArray)}
+            />
+          </View>
+        </View>
+
+        {addRoadmapStepsArray.map((item) => <View >{item}</View>)}
+
+        <TouchableOpacity 
+          onPress={() => handleAddAnotherStep(addRoadmapStepsArray, 
+            roadmapStepsDataArray, lastStepNoFromReducer)}
+        >
+          <View style={styles.addAnotherStepContainer}>
+            <Text style={styles.addAnotherStepText}>Add another step</Text>
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity 
+          onPress={() => handleAddAnotherStep(addRoadmapStepsArray, 
+            roadmapStepsDataArray, lastStepNoFromReducer)}
+        >
+          <View style={styles.reviewAndPublishContainer}>
+            <Text style={styles.reviewAndPublishText}>Review And Publish</Text>
+          </View>
+        </TouchableOpacity>  
+
+        <View style={styles.emptyView} />
+
+      </ScrollView>
+
+      <DurationModal />
+      
+    </SafeAreaView>
+    
+  );
+}
+
+export default AddRoadmapScreen;
+
+const styles = StyleSheet.create({
+  createNewRoadmap: {
+    marginTop: wp('6.4%'),
+    marginLeft: wp('6.4%'),
+    fontFamily: 'BeVietnamProSemiBold',
+    fontSize: wp('5.334%'),
+    color: Colors.blackShadeFontColor
+  },
+  container: {
+    flex: 1,
+    backgroundColor: Colors.whiteBackgroundColor,
+  },
+  titleContainer: {
+    marginTop: wp('6.4%'),
+    marginLeft: wp('6.4%'),
+    width: wp('87.2%'),
+    marginRight: wp('6.4%'),
+  },
+  headlineText: {
+    fontFamily: 'BeVietnamProSemiBold',
+    fontSize: wp('3.2%'),
+    Color: Colors.blackShadeFontColor
+  },
+  titleTextInputInnerView: {
+    marginTop: wp('2.1334%'),
+    width: wp('87.2%'),
+    height: wp('14.9334%'),
+    backgroundColor: Colors.lightGreyBackgroundColor,
+    justifyContent: 'center',
+    borderRadius: wp('1.334%')
+  },
+  titleTextInput: {
+    fontSize: wp('4.2667%'),
+    fontFamily: 'BeVietnamProRegular',
+    color: Colors.blackShadeFontColor,
+    marginLeft: wp('4.8%'),
+    marginRight: wp('4.8%')
+
+  },
+  descriptionContainer: {
+    marginTop: wp('6.4%'),
+    marginLeft: wp('6.4%'),
+    marginRight: wp('6.4%'),
+    borderRadius: wp('1.334%')
+  },
+  wordsLimit: {
+    fontSize: wp('3.2%'),
+    fontFamily: 'BeVietnamProRegular',
+    color: Colors.greyShadeFontColor
+  },
+  headlineContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between'
+  },
+  descriptionTextInputInnerView: {
+    marginTop: wp('2.1334%'),
+    width: wp('87.2%'),
+    backgroundColor: Colors.lightGreyBackgroundColor,
+    borderRadius: wp('1.334%')
+  },
+  discriptionTextInput: {
+    height: wp('65.0667%'),
+    margin: wp('4.8%'),
+    textAlignVertical: 'top',
+    fontSize: wp('4.2667%'),
+    fontFamily: 'BeVietnamProRegular',
+    color: Colors.blackShadeFontColor,
+  },
+  emptyView: {
+    marginBottom: wp('20%')
+  },
+  reviewAndPublishContainer: {
+    marginTop: wp('6.4%'),
+    width: wp('87.2%'),
+    marginLeft: wp('6.4%'),
+    height: wp('16%'),
+    backgroundColor: Colors.navyBluethemeColor,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: wp('1.3334%')
+  },
+  reviewAndPublishText: {
+    fontFamily: 'BeVietnamProSemiBold',
+    fontSize: wp('4.2667%'),
+    color: Colors.whiteBackgroundColor
+  },
+  addAnotherStepContainer: {
+    width: wp('87.2%'),
+    marginLeft: wp('6.4%'),
+    height: wp('16%'),
+    backgroundColor: Colors.lightBlueButtonColor,
+    marginTop: wp('14.9334%'),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: wp('1.3334%')
+  },
+  addAnotherStepText: {
+    fontFamily: 'BeVietnamProSemiBold',
+    fontSize: wp('4.2667%'),
+    color: Colors.blackShadeFontColor
+  }
+});
+

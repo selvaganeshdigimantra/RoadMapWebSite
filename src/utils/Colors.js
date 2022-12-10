@@ -11,7 +11,9 @@ const Colors = {
     lightGreyBackgroundColor: '#FAFAFA',
     greyTagBorderColor: '#E9E8E8',
     blueLinkButtonColor: '#4285F4',
-    darkGreyFontColor: '#B2B1B9'
+    darkGreyFontColor: '#B2B1B9',
+    lightBlueButtonColor: '#CAF0F8',
+    lightBlackFontDescriptionColor: '#2F3037'
 
 };
 export default Colors;

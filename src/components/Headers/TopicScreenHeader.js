@@ -2,16 +2,16 @@ import React from 'react';
 import { View, StyleSheet, StatusBar, SafeAreaView, TouchableOpacity } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import Colors from '../../utils/Colors';
-import BackArrowIcon from '../../Icons/BackArrowIcon';
-import FilterIcon from '../../Icons/FilterIcon';
-import SortIcon from '../../Icons/SortIcon';
+import BackArrowIcon from '../../../assets/Icons/BackArrowIcon.svg';
+import FilterIcon from '../../../assets/Icons/FilterIcon.svg';
+import SortIcon from '../../../assets/Icons/SortIcon.svg';
 
 function TopicScreenHeader(props) {
   return (
     <SafeAreaView>
       <View style={styles.shadowContainer}>
         <View style={styles.container}>
-          <StatusBar 
+          <StatusBar
             backgroundColor={Colors.whiteBackgroundColor}
             barStyle="dark-content"
           />
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     contentContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        width: wp('100%'),
+        width: wp('100%')
     },
     SortIcon: {
         width: wp('6.4%'),

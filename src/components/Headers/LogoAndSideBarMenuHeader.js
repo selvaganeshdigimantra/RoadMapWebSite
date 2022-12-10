@@ -2,8 +2,8 @@ import React from 'react';
 import { View, StyleSheet, StatusBar, SafeAreaView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import Colors from '../../utils/Colors';
-import RoadmapLogo from '../../Icons/RoadmapLogo';
-import SideBarMenuIcon from '../../Icons/SideBarMenuIcon';
+import RoadmapLogo from '../../../assets/Icons/RoadmapLogoIcon.svg';
+import SideBarMenuIcon from '../../../assets/Icons/SideBarMenuIcon.svg';
 
 function LogoAndSideBarMenuHeader() {
   return (
