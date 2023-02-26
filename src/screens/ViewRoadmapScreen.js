@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View, Text, Platform, ScrollView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';  
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
 import HeaderProfileComponent from '../components/HeaderProfileCompoenent';
 import BackScreenHeader from '../components/Headers/BackScreenHeader';
 import HorizontalThickRoad from '../../assets/Icons/horizonatlThickRoad.svg';
@@ -18,6 +19,14 @@ import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
 //TODO text align should be proper in paaragraphs
 //TODO back button in BackScreenHeader navigating to different screen
 function ViewRoadmapScreen() {
+  const roadmapStepsData = useSelector(state => state.addRoadmapStepsDataReducer.roadmapStepsData);
+  const roadmapStepsDataDuplicate = [...roadmapStepsData];
+  const roadmapStepDataFirstObject = roadmapStepsDataDuplicate[0];
+  const roadmapStepsDataArrlength = roadmapStepsDataDuplicate.length;
+  const roadmapStepsRenderMapDataArr = 
+    roadmapStepsDataDuplicate.splice(1, roadmapStepsDataArrlength);
+
+    //TODO remove comments in future
   return (
     <SafeAreaView style={styles.container}>
       <BackScreenHeader />
@@ -38,15 +47,18 @@ function ViewRoadmapScreen() {
           <Text 
             style={styles.headingTextStyle}
           >
-            How I Landed Job At Google
+            {/* How I Landed Job At Google */}
+            {roadmapStepDataFirstObject.roadmapTitle}
           </Text>
           <Text 
             style={styles.descriptionTextStyle}
           >
-            This is the story of how I landed the job. I didn’t have much 
+            {/* This is the story of how I landed the job. I didn’t have much 
             full-time work experience. I was coming fresh off a Master’s 
             Degree in International Business. On my CV I had a year’s stint 
-            at Jason Enterprises and two short international internships. Let’s look at my roadmap!
+            at Jason Enterprises and two short international internships. Let’s 
+            look at my roadmap! */}
+            {roadmapStepDataFirstObject.roadmapDescription}
           </Text> 
         </View>
         <HorizontalThickRoad
@@ -58,34 +70,18 @@ function ViewRoadmapScreen() {
           style={styles.roadmapStepsContainer} 
         >
 
-          <ViewRoadmapSteps 
-            stepNo={'1'}
-            title={'C++ Roadmap'} 
-            time={'3 months'} 
-            existingRoadmapLinkBoolean
-            stepTextDescriptionBoolean={false}
-            existingRoadmapLinkText={'C++ Roadmap'}
-
-          />
-          <ViewRoadmapSteps
-            stepNo={'2'}
-            title={'Coding Block Course - Algos & Blockchains ++'} 
-            time={'6 months'} 
-            existingRoadmapLinkBoolean 
-            existingRoadmapLinkText={'Coding Block Course - Algos & Blockchains ++'}
-            stepTextDescriptionBoolean
-            stepTextDescription={'To get an understanding of various data structures. In order to get best out of it, also do questions from love babbar sheet side by side.'}
-
-          />
-
-          <ViewRoadmapSteps
-            stepNo={'3'}
-            title={'Practice'} 
-            time={'3 months'} 
-            existingRoadmapLinkBoolean={false}
-            stepTextDescriptionBoolean
-            stepTextDescription={'Now its all about doing more practice. you can pick any site you want and start practising. I would personally recommend InterViewBit bit you can pick any leet code, GeeeksForGeeks according to your convenience.'}
-          />
+          {roadmapStepsRenderMapDataArr.map((item) => (
+            <ViewRoadmapSteps
+            stepNo={item.stepNo}
+            title={item.stepTitle}
+            durationNumber={item.stepDurationNumber}
+            duration={item.stepDuration} 
+            existingRoadmapLinkBoolean={item.existingRoadmap != null}
+            existingRoadmapLinkText={item.existingRoadmap != null ? item.existingRoadmap : ''}
+            stepTextDescriptionBoolean={item.stepDescription !== ''}
+            stepTextDescription={item.stepDescription} 
+            />
+          ))}
 
         </View>
         <View style={styles.bottomContainer}>

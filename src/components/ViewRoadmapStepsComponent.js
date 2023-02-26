@@ -18,13 +18,13 @@ function ViewRoadmapSteps(props) {
       <View style={styles.stepDetailContainer}>
         <Text style={styles.stepHeadingText}>{props.title}</Text>
         <Text style={styles.completionTime}>
-          Completion: {props.time}
+          Completion: {props.durationNumber} {props.duration}
         </Text>
         { props.existingRoadmapLinkBoolean ? 
           <View style={styles.existingRoadmapLinkContainer}>
             <View style={styles.textContainer}>
               <Text style={styles.existingRoadmapLinkConatinerText}>
-                {props.existingRoadmapLinkText}
+                {props.existingRoadmapLinkText.name}
               </Text>
             </View>
             <View style={styles.rightArrowIcon}>

@@ -29,7 +29,7 @@ function AddRoadmapScreen(props) {
     roadmapStepsDataLiveUpdaterFunction(stepNo, keyToBeUpdated, 
       valueOfKeyToBeUpdated, roadmapStepDataArrayProp, dispatch); 
   };
-  
+
   const handleDescriptionTextInput = (descriptionText, roadmapStepDataArrayProp) => {
     const stepNo = 0;
     const keyToBeUpdated = 'roadmapDescription';
@@ -121,8 +121,7 @@ function AddRoadmapScreen(props) {
         </TouchableOpacity>
 
         <TouchableOpacity 
-          onPress={() => handleAddAnotherStep(addRoadmapStepsArray, 
-            roadmapStepsDataArray, lastStepNoFromReducer)}
+          onPress={() => props.navigation.navigate('ViewRoadmapScreen')}
         >
           <View style={styles.reviewAndPublishContainer}>
             <Text style={styles.reviewAndPublishText}>Review And Publish</Text>
