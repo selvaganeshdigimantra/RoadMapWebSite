@@ -1,13 +1,46 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SafeAreaView, StyleSheet, View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import LoginSignupHeader from '../components/Headers/LoginSignupHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
 import GoogleCard from '../../assets/Icons/GoogleIcon.svg';
 import AppleCard from '../../assets/Icons/AppleIcon.svg';
+import { auth } from '../../firebase';
+import Loader from '../components/Loader';
+
 
 function SignupScreen(props) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [loader, setLoading] = useState(false);
+
+  const handleSignUpOnPress = (argEmail, argPassword, argFullName) => {
+    setLoading(true);
+    createUserWithEmailAndPassword(auth, argEmail, argPassword)
+    .then((userCredentials) => {
+      const user = userCredentials.user;
+      if (user) {
+        updateProfile(user, { displayName: argFullName });
+        setFullName('');
+        setEmail('');
+        setPassword('');
+        setLoading(false);
+        props.navigation.navigate('LoginScreen');
+      } else {
+        console.log('An error Occured while signing In');
+      }
+      setLoading(false);
+    })
+    .catch((error) => {
+      const errorCode = error.code;
+      const errorMessage = error.message;
+      setLoading(false);
+    });
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <LoginSignupHeader 
@@ -35,6 +68,8 @@ function SignupScreen(props) {
                 style={styles.textInput} 
                 selectionColor={Colors.greyShadeFontColor}
                 placeholder={'Full Name'}
+                value={fullName}
+                onChangeText={(value) => { setFullName(value); }}
               />
             </View>
           </View> 
@@ -49,6 +84,8 @@ function SignupScreen(props) {
                 style={styles.textInput} 
                 selectionColor={Colors.greyShadeFontColor}
                 placeholder={'Email'}
+                value={email}
+                onChangeText={(value) => { setEmail(value); }}
               />
             </View>
           </View> 
@@ -64,6 +101,8 @@ function SignupScreen(props) {
                 secureTextEntry
                 selectionColor={Colors.greyShadeFontColor}
                 placeholder={'Password'}
+                value={password}
+                onChangeText={(value) => { setPassword(value); }}
               />
               <View style={styles.forgotContainer}>
                 <Text style={styles.forgotText}>Forgot?</Text>
@@ -71,9 +110,11 @@ function SignupScreen(props) {
             </View>
           </View> 
         </View>
-        <View style={styles.loginButtonContainer}>
-          <Text style={styles.loginText}>Sign Up</Text>
-        </View>
+        <TouchableOpacity onPress={() => handleSignUpOnPress(email, password, fullName)} >
+          <View style={styles.loginButtonContainer}>
+            <Text style={styles.loginText}>Sign Up</Text>
+          </View>
+        </TouchableOpacity>
       </View>
       <View style={styles.continueWithContainer}>
         <Text style={styles.continueWithText}>or continue with</Text>
@@ -97,6 +138,7 @@ function SignupScreen(props) {
           > Sign In.</Text>
         </TouchableOpacity>
       </View>
+      {loader ? <Loader /> : <View />}
     </SafeAreaView>
     
   );

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SafeAreaView, StyleSheet, View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signInWithRedirect, getRedirectResult, getAuth } from 'firebase/auth';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux'; 
 import LoginSignupHeader from '../components/Headers/LoginSignupHeader';
@@ -8,13 +9,94 @@ import Colors from '../utils/Colors';
 import GoogleCard from '../../assets/Icons/GoogleIcon.svg';
 import AppleCard from '../../assets/Icons/AppleIcon.svg';
 import { authReducerAction } from '../Redux/Actions/AppJS-Actions';
+import { auth, provider } from '../../firebase';
+import Loader from '../components/Loader';
 
 function LoginScreen(props) {
   const dispatch = useDispatch();  
 
-  const handleLoginButtonClick = () => {
-    dispatch(authReducerAction(true));
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loader, setLoading] = useState(false);
+
+  const handleLoginButtonClick = (argEmail, argPassword) => {
+    setLoading(true);
+    signInWithEmailAndPassword(auth, argEmail, argPassword)
+    .then((usercredentials) => {
+      const user = usercredentials.user;
+      if (user) {
+        setEmail('');
+        setPassword('');
+        setLoading(false);
+        dispatch(authReducerAction(true));
+      } else {
+        console.log('invalid password');
+      }
+      setLoading(false);
+    })
+    .catch((error) => {
+      const errorCode = error.code;
+      // const errorMessage = error.message;
+      if (errorCode === 'auth/invalid-email') {
+        console.log('Email is incorrect');
+      } else if (errorCode === 'auth/wrong-password') {
+        console.log('password is incorrect');
+      }
+      setLoading(false);
+    });
   };
+
+  const handleLoginWithGoogleSign = async () => {
+    // provider.addScope('email');
+    // provider.addScope('https://www.googleapis.com/auth/cloud-platform.read-only');
+    // const googleAuth = getAuth();
+    signInWithRedirect(auth, provider);
+
+    // const userCred = await getRedirectResult(auth);
+    // const userCred = await signInWithPopup(auth, new GoogleAuthProvider());
+
+    getRedirectResult(auth)
+  .then((result) => {
+    // This gives you a Google Access Token. You can use it to access Google APIs.
+    const credential = GoogleAuthProvider.credentialFromResult(result);
+    const token = credential.accessToken;
+    console.log("credentialsssssssssssssssssssssssssssssssssss--------", credential)
+
+    // The signed-in user info.
+    const user = result.user;
+  }).catch((error) => {
+    // Handle Errors here.
+    const errorCode = error.code;
+    const errorMessage = error.message;
+    // The email of the user's account used.
+    const email = error.customData.email;
+    // The AuthCredential type that was used.
+    const credential = GoogleAuthProvider.credentialFromError(error);
+    // ...
+  });
+
+
+
+    // signInWithPopup(auth, provider)
+    // .then((result) => {
+    //   // This gives you a Google Access Token. You can use it to access the Google API.
+    //   const credential = GoogleAuthProvider.credentialFromResult(result);
+    //   const token = credential.accessToken;
+    //   // The signed-in user info.
+    //   const user = result.user;
+    //   console.log("--------------------------++++++++++", user);
+    //   // ...
+    // }).catch((error) => {
+    //   // Handle Errors here.
+    //   const errorCode = error.code;
+    //   const errorMessage = error.message;
+    //   // The email of the user's account used.
+    //   const email = error.customData.email;
+    //   // The AuthCredential type that was used.
+    //   const credential = GoogleAuthProvider.credentialFromError(error);
+    //   // ...
+    // });
+  }; 
 
   return (
     <SafeAreaView style={styles.container}>
@@ -43,6 +125,8 @@ function LoginScreen(props) {
                 style={styles.textInput} 
                 selectionColor={Colors.greyShadeFontColor}
                 placeholder={'Email'}
+                value={email}
+                onChangeText={(value) => { setEmail(value); }}
               />
             </View>
           </View> 
@@ -58,6 +142,8 @@ function LoginScreen(props) {
                 secureTextEntry
                 selectionColor={Colors.greyShadeFontColor}
                 placeholder={'Password'}
+                value={password}
+                onChangeText={(value) => { setPassword(value); }}
               />
               <View style={styles.forgotContainer}>
                 <Text style={styles.forgotText}>Forgot?</Text>
@@ -65,7 +151,7 @@ function LoginScreen(props) {
             </View>
           </View> 
         </View>
-        <TouchableOpacity onPress={handleLoginButtonClick}>
+        <TouchableOpacity onPress={() => handleLoginButtonClick(email, password)}>
           <View style={styles.loginButtonContainer}> 
             <Text style={styles.loginText}>Login</Text>
           </View>
@@ -74,11 +160,13 @@ function LoginScreen(props) {
       <View style={styles.continueWithContainer}>
         <Text style={styles.continueWithText}>or continue with</Text>
       </View>
-      <View style={styles.socialCardsContainer}> 
-        <GoogleCard
-          width={wp('25.6%')} 
-          height={wp('14.9334%')}
-        />
+      <View style={styles.socialCardsContainer}>
+        <TouchableOpacity onPress={handleLoginWithGoogleSign}>
+          <GoogleCard
+            width={wp('25.6%')} 
+            height={wp('14.9334%')}
+          />
+        </TouchableOpacity> 
         <View style={styles.emptyView} />
         <AppleCard
           width={wp('25.6%')}
@@ -93,6 +181,7 @@ function LoginScreen(props) {
           > Register.</Text>
         </TouchableOpacity>
       </View>
+      {loader ? <Loader /> : <View />}
     </SafeAreaView>
     
   );
