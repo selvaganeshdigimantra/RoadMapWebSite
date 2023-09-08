@@ -24,7 +24,7 @@ const Drawer = createDrawerNavigator();
 export const HomeStackScreens = ({ navigation, route }) => {
   React.useLayoutEffect(() => {
     const routeName = getFocusedRouteNameFromRoute(route);
-    if (routeName === 'ViewRoadmapScreen' || routeName === 'LoginScreen') {
+    if (routeName === ScreenNames.ViewRoadmapScreen || routeName === ScreenNames.LoginScreen) {
         navigation.setOptions({ tabBarStyle: { display: 'none' } });
     } else {
         navigation.setOptions({ tabBarStyle: { height: wp('20.533%'), 
@@ -41,27 +41,27 @@ export const HomeStackScreens = ({ navigation, route }) => {
         options={{ headerShown: false }}
       /> 
       <HomeStack.Screen
-        name="HomeScreen"
+        name={ScreenNames.HomeScreen}
         component={HomeScreen}
         options={{ headerShown: false }}
       />  
       <HomeStack.Screen
-        name="TopicScreen" 
+        name={ScreenNames.TopicScreen}
         component={TopicScreen} 
         options={{ headerShown: false }}
       />
       <HomeStack.Screen
-        name="ViewRoadmapScreen" 
+        name={ScreenNames.ViewRoadmapScreen}
         component={ViewRoadmapScreen} 
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="ProfileScreen" 
+        name={ScreenNames.ProfileScreen} 
         component={ProfileScreen} 
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="AddRoadmapScreen" 
+        name={ScreenNames.AddRoadmapScreen}
         component={AddRoadmapScreen} 
         options={{ headerShown: false }}
       /> 
@@ -102,12 +102,12 @@ export const HomeStackScreens = ({ navigation, route }) => {
   const AuthStackScreen = () => (
     <AuthStack.Navigator>
       <AuthStack.Screen
-        name="LoginScreen"
+        name={ScreenNames.LoginScreen}
         component={LoginScreen}
         options={{ headerShown: false }}
       />
       <AuthStack.Screen
-        name="SignupScreen"
+        name={ScreenNames.SignupScreen}
         component={SignupScreen}
         options={{ headerShown: false }}
       />

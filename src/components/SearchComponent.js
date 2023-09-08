@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, TextInput } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import SearchIcon from '../../assets/Icons/SearchIcon.svg';
@@ -6,6 +6,13 @@ import Colors from '../utils/Colors';
 //import SearchResult from './SearchResultComponent';
 
 function Search(props) {
+  const [text, setText] = useState('');
+
+  const handleOnChange = (inputText) => {
+    setText(inputText);
+    props.handleParentFn(inputText);
+  };
+
   return (
     // <View>
     <View style={styles.searchTextInputView}>
@@ -20,7 +27,10 @@ function Search(props) {
         </View>
         <TextInput 
         style={styles.searchTextInput} 
-        selectionColor={Colors.greyShadeFontColor} placeholder={props.placeholder}
+        selectionColor={Colors.greyShadeFontColor} 
+        placeholder={props.placeholder}
+        value={text}
+        onChangeText={handleOnChange}
         />
       </View>
     </View>

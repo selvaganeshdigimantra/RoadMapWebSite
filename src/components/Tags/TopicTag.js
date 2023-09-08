@@ -4,13 +4,17 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import Colors from '../../utils/Colors';
 
 function TopicTag(props) {
+  const handleOnPress = () => {
+    props.handleParentFn(props.topicItem);
+  };
+
   return (
     <TouchableOpacity 
-      onPress={() => props.navigation.navigate('TopicScreen', { topicName: props.topicName })} 
+      onPress={handleOnPress} 
       activeOpacity={1.0} 
     >
       <View style={styles.container}>
-        <Text style={styles.tagTextStyle}>{props.topicName}</Text>
+        <Text style={styles.tagTextStyle}>{props.topicItem.name}</Text>
       </View>
     </TouchableOpacity>
   );
