@@ -44,6 +44,7 @@ function LoginScreen(props) {
       }
       setLoading(false);
     });
+    dispatch(authReducerAction(true));
   };
 
   const handleLoginWithGoogleSign = async () => {
