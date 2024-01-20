@@ -8,6 +8,7 @@ import SideBarMenuIcon from '../../../assets/Icons/SideBarMenuIcon.svg';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import SignOutFirebase from '../../utils/AuthSignOutFirebase';
 
+//TODO For below signout functionality : This functionality is temparory,just to check the sign out functionality. In production sign out will trigger after clicking on signout button.
 function LogoAndSideBarMenuHeader(props) {
   const dispatch = useDispatch();
   return (

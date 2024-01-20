@@ -60,7 +60,6 @@ function LoginScreen(props) {
       setLoading(true);
       const { idToken } = await GoogleSignin.signIn();
       const googleCredential = auth.GoogleAuthProvider.credential(idToken);
-      console.log(googleCredential);
       auth().signInWithCredential(googleCredential);
       setLoading(false);
     } catch (error) {
