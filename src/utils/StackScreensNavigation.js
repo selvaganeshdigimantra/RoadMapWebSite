@@ -64,7 +64,7 @@ export const HomeStackScreens = ({ navigation, route }) => {
 
   export function DrawerScreens() {
     return (
-      <Drawer.Navigator initialRouteName="TabNavigationScreens" useLegacyImplementation >
+      <Drawer.Navigator initialRouteName="TabNavigationScreens" >
         <Drawer.Screen 
           name="TabNavigationScreens" 
           component={BottomTabNavigator} 
