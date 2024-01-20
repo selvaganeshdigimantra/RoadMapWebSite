@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
 import { SafeAreaView, StyleSheet, View, Text, TextInput, TouchableOpacity } from 'react-native';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import auth, { updateProfile } from '@react-native-firebase/auth';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import LoginSignupHeader from '../components/Headers/LoginSignupHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
 import GoogleCard from '../../assets/Icons/GoogleIcon.svg';
 import AppleCard from '../../assets/Icons/AppleIcon.svg';
-import { auth } from '../../firebase';
 import Loader from '../components/Loader';
-
 
 function SignupScreen(props) {
   const [email, setEmail] = useState('');
@@ -19,24 +17,29 @@ function SignupScreen(props) {
 
   const handleSignUpOnPress = (argEmail, argPassword, argFullName) => {
     setLoading(true);
-    createUserWithEmailAndPassword(auth, argEmail, argPassword)
+    auth()
+    .createUserWithEmailAndPassword(argEmail, argPassword)
     .then((userCredentials) => {
-      const user = userCredentials.user;
+      const user = userCredentials.user; 
       if (user) {
-        updateProfile(user, { displayName: argFullName });
+        updateProfile({ displayName: argFullName });
         setFullName('');
         setEmail('');
         setPassword('');
         setLoading(false);
-        props.navigation.navigate('LoginScreen');
       } else {
         console.log('An error Occured while signing In');
       }
       setLoading(false);
     })
     .catch((error) => {
-      const errorCode = error.code;
-      const errorMessage = error.message;
+      if (error.code === 'auth/email-already-in-use') {
+        console.log('That email address is already in use!');
+      } else if (error.code === 'auth/invalid-email') {
+        console.log('That email address is invalid!');
+      } else if (error.code === 'auth/weak-password') {
+        console.log('The given password is invalid! Password should be atleast 6 characters');
+      }
       setLoading(false);
     });
   };
