@@ -19,6 +19,7 @@ function LoginScreen(props) {
   const [password, setPassword] = useState('');
   const [loader, setLoading] = useState(false);
 
+  //TODO move belows creds to .env
   useEffect(() => {
     GoogleSignin.configure({
       offlineAccess: true,
@@ -60,7 +61,7 @@ function LoginScreen(props) {
       setLoading(true);
       const { idToken } = await GoogleSignin.signIn();
       const googleCredential = auth.GoogleAuthProvider.credential(idToken);
-      auth().signInWithCredential(googleCredential);
+      await auth().signInWithCredential(googleCredential);
       setLoading(false);
     } catch (error) {
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {
