@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { SafeAreaView, StyleSheet, View, Text, TextInput, TouchableOpacity } from 'react-native';
-import auth, { updateProfile } from '@react-native-firebase/auth';
+import auth from '@react-native-firebase/auth';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import LoginSignupHeader from '../components/Headers/LoginSignupHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
@@ -19,14 +19,30 @@ function SignupScreen(props) {
     setLoading(true);
     auth()
     .createUserWithEmailAndPassword(argEmail, argPassword)
-    .then((userCredentials) => {
+    .then(async (userCredentials) => {
       const user = userCredentials.user; 
       if (user) {
-        updateProfile({ displayName: argFullName });
-        setFullName('');
-        setEmail('');
-        setPassword('');
-        setLoading(false);
+        try {
+          await user.updateProfile({ displayName: argFullName });
+        } catch (error) {
+          // this error can be silently ignored as this will just result in name of user
+          // not present in email
+          console.log('Error settting full name:', error);
+        }
+        // Send email verification
+        user.sendEmailVerification()
+        .then(() => {
+          console.log('Verification email sent. Please check your email.');
+          props.navigation.navigate('LoginScreen');
+          setFullName('');
+          setEmail('');
+          setPassword('');
+          setLoading(false);
+        })
+        .catch((error) => {
+          console.log('Error sending verification email:', error.message);
+          setLoading(false);
+        });
       } else {
         console.log('An error Occured while signing In');
       }
@@ -39,6 +55,9 @@ function SignupScreen(props) {
         console.log('That email address is invalid!');
       } else if (error.code === 'auth/weak-password') {
         console.log('The given password is invalid! Password should be atleast 6 characters');
+      } else {
+        console.log('Something went wrong');
+        console.log('eror: ', error);
       }
       setLoading(false);
     });

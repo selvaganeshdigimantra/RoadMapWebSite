@@ -31,13 +31,18 @@ function LoginScreen(props) {
   const handleLoginButtonClick = (argEmail, argPassword) => {
     setLoading(true);
     auth().signInWithEmailAndPassword(argEmail, argPassword)
-    .then((usercredentials) => {
+    .then(async (usercredentials) => {
       const user = usercredentials.user;
       if (user) {
-        setEmail('');
-        setPassword('');
-        setLoading(false);
-        dispatch(authReducerAction(true));
+        if (user.emailVerified) {
+          setEmail('');
+          setPassword('');
+          const idToken = await user.getIdToken();
+          console.log('ID Token: ', idToken);
+          dispatch(authReducerAction(true));
+        } else {
+          console.log('please verify email sent to you on your email address');
+        }
       } else {
         console.log('invalid password');
       }
@@ -45,11 +50,16 @@ function LoginScreen(props) {
     })
     .catch((error) => {
       const errorCode = error.code;
-      // const errorMessage = error.message;
       if (errorCode === 'auth/invalid-email') {
         console.log('Email is incorrect');
       } else if (errorCode === 'auth/wrong-password') {
         console.log('password is incorrect');
+      } else if (errorCode === 'auth/user-not-found') {
+        console.log('Please register account, account does not exist');
+        console.log('Error code: %s', errorCode);
+      } else {
+        console.log('Something went wrong try again later');
+        console.log('Error code: %s', errorCode);
       }
       setLoading(false);
     });
@@ -61,9 +71,12 @@ function LoginScreen(props) {
       setLoading(true);
       const { idToken } = await GoogleSignin.signIn();
       const googleCredential = auth.GoogleAuthProvider.credential(idToken);
-      await auth().signInWithCredential(googleCredential);
+      const { user } = await auth().signInWithCredential(googleCredential);
+      const firebaseIdToken = await user.getIdToken();
+      console.log('firebase ID Token after login with google: ', firebaseIdToken);
       setLoading(false);
     } catch (error) {
+      console.log('error is: ', error);
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {
         // user cancelled the login flow
         //TODO add snackbar here
