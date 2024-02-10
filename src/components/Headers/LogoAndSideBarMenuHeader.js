@@ -1,11 +1,16 @@
 import React from 'react';
 import { View, StyleSheet, StatusBar, SafeAreaView } from 'react-native';
+import { useDispatch } from 'react-redux';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import Colors from '../../utils/Colors';
 import RoadmapLogo from '../../../assets/Icons/RoadmapLogoIcon.svg';
 import SideBarMenuIcon from '../../../assets/Icons/SideBarMenuIcon.svg';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import SignOutFirebase from '../../utils/AuthSignOutFirebase';
 
-function LogoAndSideBarMenuHeader() {
+//TODO For below signout functionality : This functionality is temparory,just to check the sign out functionality. In production sign out will trigger after clicking on signout button.
+function LogoAndSideBarMenuHeader(props) {
+  const dispatch = useDispatch();
   return (
     <SafeAreaView>
       <View style={styles.shadowContainer}>
@@ -21,12 +26,14 @@ function LogoAndSideBarMenuHeader() {
                 height={'100%'}
               />
             </View>
-            <View style={styles.sideBarMenuIcon}>
-              <SideBarMenuIcon
-                width={'100%'}
-                height={'100%'}
-              />
-            </View>
+            <TouchableOpacity onPress={() => SignOutFirebase(dispatch)}>
+              <View style={styles.sideBarMenuIcon}>
+                <SideBarMenuIcon
+                  width={'100%'}
+                  height={'100%'}
+                />
+              </View>
+            </TouchableOpacity>
           </View>
         </View>
       </View>

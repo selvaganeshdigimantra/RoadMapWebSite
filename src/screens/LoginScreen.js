@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SafeAreaView, StyleSheet, View, Text, TextInput, TouchableOpacity } from 'react-native';
-import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signInWithRedirect, getRedirectResult, getAuth } from 'firebase/auth';
+import auth from '@react-native-firebase/auth';
+import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux'; 
 import LoginSignupHeader from '../components/Headers/LoginSignupHeader';
@@ -9,19 +10,27 @@ import Colors from '../utils/Colors';
 import GoogleCard from '../../assets/Icons/GoogleIcon.svg';
 import AppleCard from '../../assets/Icons/AppleIcon.svg';
 import { authReducerAction } from '../Redux/Actions/AppJS-Actions';
-import { auth, provider } from '../../firebase';
 import Loader from '../components/Loader';
 
 function LoginScreen(props) {
-  const dispatch = useDispatch();  
+  const dispatch = useDispatch();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loader, setLoading] = useState(false);
 
+  //TODO move belows creds to .env
+  useEffect(() => {
+    GoogleSignin.configure({
+      offlineAccess: true,
+      androidClientId: '947241293509-962jjvoq7efin8fd0hao0c401aokpu27.apps.googleusercontent.com',
+      webClientId: '947241293509-qniefpo2s35mvc9g863ou5vfcbn2tf49.apps.googleusercontent.com'
+    });
+  }, []);
+
   const handleLoginButtonClick = (argEmail, argPassword) => {
     setLoading(true);
-    signInWithEmailAndPassword(auth, argEmail, argPassword)
+    auth().signInWithEmailAndPassword(argEmail, argPassword)
     .then((usercredentials) => {
       const user = usercredentials.user;
       if (user) {
@@ -48,56 +57,29 @@ function LoginScreen(props) {
   };
 
   const handleLoginWithGoogleSign = async () => {
-    // provider.addScope('email');
-    // provider.addScope('https://www.googleapis.com/auth/cloud-platform.read-only');
-    // const googleAuth = getAuth();
-    signInWithRedirect(auth, provider);
-
-    // const userCred = await getRedirectResult(auth);
-    // const userCred = await signInWithPopup(auth, new GoogleAuthProvider());
-
-    getRedirectResult(auth)
-  .then((result) => {
-    // This gives you a Google Access Token. You can use it to access Google APIs.
-    const credential = GoogleAuthProvider.credentialFromResult(result);
-    const token = credential.accessToken;
-    console.log("credentialsssssssssssssssssssssssssssssssssss--------", credential)
-
-    // The signed-in user info.
-    const user = result.user;
-  }).catch((error) => {
-    // Handle Errors here.
-    const errorCode = error.code;
-    const errorMessage = error.message;
-    // The email of the user's account used.
-    const email = error.customData.email;
-    // The AuthCredential type that was used.
-    const credential = GoogleAuthProvider.credentialFromError(error);
-    // ...
-  });
-
-
-
-    // signInWithPopup(auth, provider)
-    // .then((result) => {
-    //   // This gives you a Google Access Token. You can use it to access the Google API.
-    //   const credential = GoogleAuthProvider.credentialFromResult(result);
-    //   const token = credential.accessToken;
-    //   // The signed-in user info.
-    //   const user = result.user;
-    //   console.log("--------------------------++++++++++", user);
-    //   // ...
-    // }).catch((error) => {
-    //   // Handle Errors here.
-    //   const errorCode = error.code;
-    //   const errorMessage = error.message;
-    //   // The email of the user's account used.
-    //   const email = error.customData.email;
-    //   // The AuthCredential type that was used.
-    //   const credential = GoogleAuthProvider.credentialFromError(error);
-    //   // ...
-    // });
-  }; 
+    try {
+      setLoading(true);
+      const { idToken } = await GoogleSignin.signIn();
+      const googleCredential = auth.GoogleAuthProvider.credential(idToken);
+      await auth().signInWithCredential(googleCredential);
+      setLoading(false);
+    } catch (error) {
+      if (error.code === statusCodes.SIGN_IN_CANCELLED) {
+        // user cancelled the login flow
+        //TODO add snackbar here
+      } else if (error.code === statusCodes.IN_PROGRESS) {
+        // operation (e.g. sign in) is in progress already
+        //TODO add activity indicator here
+      } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+        // play services not available or outdated
+        //TODO add snackbar here
+      } else {
+        // some other error happened
+        //TODO add snackbar here
+      }
+      setLoading(false);
+    }
+ };
 
   return (
     <SafeAreaView style={styles.container}>
