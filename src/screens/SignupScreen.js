@@ -30,10 +30,8 @@ function SignupScreen(props) {
           console.log('Error settting full name:', error);
         }
         // Send email verification
-        console.log(user);
         user.sendEmailVerification()
         .then(() => {
-          console.log(user);
           console.log('Verification email sent. Please check your email.');
           props.navigation.navigate('LoginScreen');
           setFullName('');
