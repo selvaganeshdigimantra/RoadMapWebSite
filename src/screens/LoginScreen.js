@@ -71,13 +71,9 @@ function LoginScreen(props) {
       setLoading(true);
       const { idToken } = await GoogleSignin.signIn();
       const googleCredential = auth.GoogleAuthProvider.credential(idToken);
-<<<<<<< Updated upstream
-      await auth().signInWithCredential(googleCredential);
-=======
       const { user } = await auth().signInWithCredential(googleCredential);
       const firebaseIdToken = await user.getIdToken();
       console.log('firebase ID Token after login with google: ', firebaseIdToken);
->>>>>>> Stashed changes
       setLoading(false);
     } catch (error) {
       console.log('error is: ', error);
