@@ -3,6 +3,7 @@ import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import Colors from '../../utils/Colors';
 
+
 function TopicTag(props) {
   const handleOnPress = () => {
     props.handleParentFn(props.topicItem);

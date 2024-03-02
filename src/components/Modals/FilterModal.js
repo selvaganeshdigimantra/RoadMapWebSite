@@ -91,7 +91,6 @@ const FilterModal = (props, ref) => {
   },[]); 
 
   const handleOnClose = (applyFilterBtnPress) => {
-    console.log("indide handle closeeeeeeeeeeeeeeeeeeeeeeeeeee", applyFilterBtnPress)
     dispatch(openFilterModalAction(false));
     sheetRef.current.close();
     if(!applyFilterBtnPress){

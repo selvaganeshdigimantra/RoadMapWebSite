@@ -5,7 +5,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { durationModalVisibleReducer } from './Reducers/AddRoadmapStepsComponent-Reducers';
 import { addRoadmapStepsDataReducer, 
   addRoadmapLastStepReducer } from './Reducers/AddRoadmapScreen-Reducers';
-import { authReducer } from './Reducers/AppJS-Reducers';  
+import { authReducer } from './Reducers/AppJS-Reducers';
+import { openFilterModalReducer, filterArrReducer } from './Reducers/HomeScreen-Reducer'; 
 
 const whitelistStateArray = [];
 
@@ -13,7 +14,9 @@ const allReducersList = {
   durationModalVisibleReducer, 
   addRoadmapStepsDataReducer, 
   addRoadmapLastStepReducer,
-  authReducer };
+  authReducer,
+  openFilterModalReducer,
+  filterArrReducer };
 
 const rootReducer = combineReducers(allReducersList);
  

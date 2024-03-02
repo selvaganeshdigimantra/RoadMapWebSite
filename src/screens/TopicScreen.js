@@ -9,7 +9,7 @@ import TopicScreenHeader from '../components/Headers/TopicScreenHeader';
 import SubtopicTag from '../components/Tags/SubtopicTag';
 import RoadmapPreviewBox from '../components/RoadmapPreviewBoxComponent';
 import FilterTag from '../components/Tags/FilterTag';
-import { filterArrAction, openFilterModalAction } from '../Redux/Actions/HomeScreen-Actions';
+import { openFilterModalAction, filterArrAction } from '../Redux/Actions/HomeScreen-Actions';
  
 function TopicScreen(props) { 
   const topicName = props.route.params.topicName;
@@ -45,26 +45,6 @@ function TopicScreen(props) {
 
   const [renderSubtopicListArr, setRenderSubtopicListArr] = useState([]);
   const [renderSubTopicItems, setRenderSubTopicItems] = useState([]);
-  // useEffect(() => {
-  //   dispatch(getSubtopicList('1',
-  //    (res) => {
-  //     const subTopicItemsArr = res.subTopics;
-
-  //     subTopicItemsArr.forEach((item, index) => {
-  //       subTopicItemsArr[index].isChecked = false; 
-  //     });
-  //     const subtopicItemDupListArr = [...subTopicItemsArr];
-  //     const filteredArr = [...subtopicItemDupListArr.slice(0, 5)]; 
-  //     setShowTopicListArrSt([...filteredArr]);
-  //     setSubTopicItemsSt([...subTopicItemsArr]);
-  //     setRenderSubtopicListArr([...filteredArr]);
-  //     setRenderSubTopicItems([...subTopicItemsArr]);
-  //    } 
-  //   ));
-  // }, []); 
-
-  // const subTopicListArr = [];
-  // const subTopicItems = [];
 
   subTopicListArrSt.map((item) => {
     const dupItem = { ...item };
