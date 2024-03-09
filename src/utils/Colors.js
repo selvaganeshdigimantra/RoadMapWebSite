@@ -13,7 +13,10 @@ const Colors = {
     blueLinkButtonColor: '#4285F4',
     darkGreyFontColor: '#B2B1B9',
     lightBlueButtonColor: '#CAF0F8',
-    lightBlackFontDescriptionColor: '#2F3037'
-
+    lightBlackFontDescriptionColor: '#2F3037',
+    greyRoadmapBackgroundColor: '#E6E6EF',
+    blueTopicBackgroundColor: '#DFF1F5',
+    pinkSubTopicBackgroundColor: '#F5EEDF',
+    greySearchResultBorderColor: '#9292A0'
 };
 export default Colors;
