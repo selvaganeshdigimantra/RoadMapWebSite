@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
       flexDirection: 'row',
       alignItems: 'flex-start',
       borderBottomWidth: wp('0.267%'),
-      borderBottomColor: Colors.greySearchResultBorderColor
+      borderBottomColor: Colors.greyShadeFontColor
     },
     searchResultContentContainer: {
       flexDirection: 'column',

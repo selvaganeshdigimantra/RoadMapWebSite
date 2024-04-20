@@ -1,4 +1,7 @@
 const Colors = {
+    // TODO: currently color variable names have screen names in it which
+    // makes it difficult to reuse accross different screens. Need to 
+    // remove screen name from variable names 
     navyBluethemeColor: '#03045E',
     whiteBackgroundColor: '#FFFFFF',
     greyUntappedColor: '#CAC9CF',
@@ -16,7 +19,6 @@ const Colors = {
     lightBlackFontDescriptionColor: '#2F3037',
     greyRoadmapBackgroundColor: '#E6E6EF',
     blueTopicBackgroundColor: '#DFF1F5',
-    pinkSubTopicBackgroundColor: '#F5EEDF',
-    greySearchResultBorderColor: '#9292A0'
+    pinkSubTopicBackgroundColor: '#F5EEDF'
 };
 export default Colors;
