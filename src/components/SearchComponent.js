@@ -3,11 +3,9 @@ import { View, StyleSheet, TextInput } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import SearchIcon from '../../assets/Icons/SearchIcon.svg';
 import Colors from '../utils/Colors';
-//import SearchResult from './SearchResultComponent';
 
 function Search(props) {
   return (
-    // <View>
     <View style={styles.searchTextInputView}>
       <View 
         style={[styles.searchTextInputInnerView, 
@@ -19,18 +17,12 @@ function Search(props) {
           <SearchIcon width='100%' height='100%' />
         </View>
         <TextInput 
-        style={styles.searchTextInput} 
-        selectionColor={Colors.greyShadeFontColor} placeholder={props.placeholder}
+          style={styles.searchTextInput} 
+          selectionColor={Colors.greyShadeFontColor} placeholder={props.placeholder}
+          onFocus={() => props.navigation.navigate('SearchScreen')}
         />
       </View>
     </View>
-    /*
-    TODO: this need to be rendered when something is typed
-    on search bar, uncomment to test if view is proper
-    <SearchResult type={'topic'}></SearchResult>
-    <SearchResult type={'roadmap'}></SearchResult>
-    <SearchResult type={'subTopic'}></SearchResult>  
-    </View> */
   );
 }
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, 
-  Text, SafeAreaView } from 'react-native';
+  Text, SafeAreaView, TouchableOpacity } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import LogoAndSideBarMenuHeader from '../components/Headers/LogoAndSideBarMenuHeader';
 import RoadmapPreviewBox from '../components/RoadmapPreviewBoxComponent';
@@ -18,7 +18,11 @@ function HomeScreen(props) {
           <Text style={styles.whatAreYouLookingForText}>
             What are you looking for?
           </Text>
-          <Search marginLeft={6.4} marginRight={6.4} marginTop={6.4} placeholder={'Search'} />
+          <TouchableOpacity 
+            onPress={() => props.navigation.navigate('SearchScreen')} 
+            activeOpacity={1.0}>
+              <Search marginLeft={6.4} marginRight={6.4} marginTop={6.4} placeholder={'Search'} navigation={props.navigation}/>
+          </TouchableOpacity>
           <View style={styles.outerViewHorizontalScroll}>
             <ScrollView 
               style={styles.horizontalScroll} horizontal alwaysBounceHorizontal={false} 
