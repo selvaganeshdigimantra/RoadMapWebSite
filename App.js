@@ -5,9 +5,9 @@ import {ActivityIndicator} from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
 import {Provider} from 'react-redux';
 import {PersistGate} from 'redux-persist/integration/react';
-// import * as Font from 'expo-font';
 import {configStore, configPersistor} from './src/Redux/configureStore';
 import RootNavigatorComponent from './src/components/RootNavigatorComponent';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 
 export default class App extends React.Component {
   constructor() {
@@ -26,15 +26,19 @@ export default class App extends React.Component {
     if (!this.state.isReady) {
       return <ActivityIndicator />;
     }
+    // Create a client
+    const queryClient = new QueryClient();
     return (
       <Provider store={configStore}>
         <PersistGate loading={null} persistor={configPersistor}>
           <GestureHandlerRootView style={{flex: 1}}>
-            <BottomSheetModalProvider>
-              <NavigationContainer>
-                <RootNavigatorComponent />
-              </NavigationContainer>
-            </BottomSheetModalProvider>
+            <QueryClientProvider client={queryClient}>
+              <BottomSheetModalProvider>
+                <NavigationContainer>
+                  <RootNavigatorComponent />
+                </NavigationContainer>
+              </BottomSheetModalProvider>
+            </QueryClientProvider>
           </GestureHandlerRootView>
         </PersistGate>
       </Provider>
