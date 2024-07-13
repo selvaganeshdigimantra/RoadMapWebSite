@@ -5,7 +5,7 @@ import Colors from '../../utils/Colors';
 import BackArrow from '../../../assets/Icons/BlueBackArrowIcon.svg';
 import RoadmapLogo from '../../../assets/Icons/RoadmapLogoIcon.svg';
 
-function AuthenticationHeader(props) {
+function MainLogoHeader(props) {
   return (
     <View 
       style={[styles.container, 
@@ -41,7 +41,7 @@ function AuthenticationHeader(props) {
   );
 }
 
-export default AuthenticationHeader;
+export default MainLogoHeader;
 
 const styles = StyleSheet.create({
  

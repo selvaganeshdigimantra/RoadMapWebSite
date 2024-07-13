@@ -30,7 +30,6 @@ function WelcomeScreen(props) {
   const [fullName, setFullName] = useState('');
   const [bio, setBio] = useState('');
   const [loader, setLoading] = useState(false);
-  const [descriptionCharLength, setDescriptionCharLength] = useState(0);
   const [descriptionText, setDescriptionText] = useState('');
   const [renderTopicsListArr, setRenderTopicsListArr] = useState(topicItems);
 
@@ -38,7 +37,6 @@ function WelcomeScreen(props) {
 
   const handleDescriptionTextInput = descriptionText => {
     const lengthOfDescription = descriptionText.length;
-    setDescriptionCharLength(lengthOfDescription);
     if (lengthOfDescription <= maxCharLimitForDescription) {
       //TODO Show Toast message : If descriptionText goes beyond 2000 words
       setDescriptionText(descriptionText);
@@ -103,7 +101,7 @@ function WelcomeScreen(props) {
             <View style={styles.headlineContainer}>
               <Text style={styles.nameText}>Write about yourself</Text>
               <Text style={styles.wordsLimit}>
-                {descriptionCharLength}/{maxCharLimitForDescription} words
+                {descriptionText.length}/{maxCharLimitForDescription} words
               </Text>
             </View>
 
@@ -111,10 +109,11 @@ function WelcomeScreen(props) {
               <TextInput
                 style={styles.discriptionTextInput}
                 selectionColor={Colors.greyShadeFontColor}
-                placeholder="Start typing your description here"
+                placeholder="Start typing your description"
                 placeholderTextColor={Colors.greyShadeFontColor}
                 multiline
                 onChangeText={value => handleDescriptionTextInput(value)}
+                value={descriptionText}
               />
             </View>
           </View>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { SafeAreaView, StyleSheet, View, Text, TextInput, TouchableOpacity } from 'react-native';
 import auth from '@react-native-firebase/auth';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import AuthenticationHeader from '../components/Headers/AuthenticationHeader';
+import MainLogoHeader from '../components/Headers/AuthenticationHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
 import GoogleCard from '../../assets/Icons/GoogleIcon.svg';
@@ -65,7 +65,7 @@ function SignupScreen(props) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <AuthenticationHeader 
+      <MainLogoHeader 
          backArrowVisible 
          screenName={'Signup'}
       />
