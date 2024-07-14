@@ -25,8 +25,7 @@ type GetUserProfileResponse = {
   success: true;
 };
 
-//TODO add ZOD for type check for response
-export const getTopics = async () => {
+const getTopics = async () => {
   return await webApiClient
     .get('/topics')
     .then((response: GetTopicsResponse) => {
@@ -38,7 +37,7 @@ export const getTopics = async () => {
 };
 
 //TODO userProfile integration is pending
-export const getUserProfile = async profileId => {
+const getUserProfile = async profileId => {
   return await webApiClient
     .get(`/user/profile/${profileId}`)
     .then((response: GetUserProfileResponse) => {
