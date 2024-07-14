@@ -4,7 +4,7 @@ import auth from '@react-native-firebase/auth';
 import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux'; 
-import LoginSignupHeader from '../components/Headers/LoginSignupHeader';
+import MainLogoHeader from '../components/Headers/MainLogoHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
 import GoogleCard from '../../assets/Icons/GoogleIcon.svg';
@@ -96,7 +96,7 @@ function LoginScreen(props) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <LoginSignupHeader 
+      <MainLogoHeader
         backArrowVisible={false} 
         screenName={'Signin'}
       />

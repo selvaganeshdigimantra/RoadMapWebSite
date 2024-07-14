@@ -5,7 +5,7 @@ import Colors from '../../utils/Colors';
 import BackArrow from '../../../assets/Icons/BlueBackArrowIcon.svg';
 import RoadmapLogo from '../../../assets/Icons/RoadmapLogoIcon.svg';
 
-function LoginSignupHeader(props) {
+function MainLogoHeader(props) {
   return (
     <View 
       style={[styles.container, 
@@ -41,7 +41,7 @@ function LoginSignupHeader(props) {
   );
 }
 
-export default LoginSignupHeader;
+export default MainLogoHeader;
 
 const styles = StyleSheet.create({
  

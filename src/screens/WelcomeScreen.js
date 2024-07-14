@@ -9,13 +9,13 @@ import {
   ScrollView,
 } from 'react-native';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
-//TODO AuthenticationHeader url has to be changed after previous PR merge
-import AuthenticationHeader from '../components/Headers/AuthenticationHeader';
+import MainLogoHeader from '../components/Headers/MainLogoHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
 import SubtopicTag from '../components/Tags/SubtopicTag';
 import Loader from '../components/Loader';
 import ScreenNames from '../../Constant/ScreenNames';
+
 import {useGetTopics} from '../../apis/apis';
 
 function WelcomeScreen(props) {
@@ -48,7 +48,6 @@ function WelcomeScreen(props) {
 
   const handleDescriptionTextInput = descriptionText => {
     const lengthOfDescription = descriptionText.length;
-    setDescriptionCharLength(lengthOfDescription);
     if (lengthOfDescription <= maxCharLimitForDescription) {
       //TODO Show Toast message : If descriptionText goes beyond 2000 words
       setDescriptionText(descriptionText);
@@ -56,14 +55,14 @@ function WelcomeScreen(props) {
   };
 
   const handleTopicTagFn = (item, isChecked) => {
-    //TODO Complete this function: it should include logic to take place after topic tag is clicked
+    //TODO Complete this function at the API integration
+    return null;
   };
 
-  //TODO userProfileAPI integration is pending
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
-        <AuthenticationHeader backArrowVisible screenName={'Signup'} />
+        <MainLogoHeader backArrowVisible screenName={'Signup'} />
         <HorizontalThickRoad
           width={'100%'}
           height={wp('10%')}
@@ -75,7 +74,7 @@ function WelcomeScreen(props) {
         <Text style={styles.detailsText}>
           Please enter your details below to get started
         </Text>
-        <View style={styles.signInInputContainer}>
+        <View style={styles.welcomeFormContainer}>
           <View style={styles.fullNameContainer}>
             <Text style={styles.nameText}>Full Name</Text>
             <View style={styles.textInputView}>
@@ -113,7 +112,7 @@ function WelcomeScreen(props) {
             <View style={styles.headlineContainer}>
               <Text style={styles.nameText}>Write about yourself</Text>
               <Text style={styles.wordsLimit}>
-                {descriptionCharLength}/{maxCharLimitForDescription} words
+                {descriptionText.length}/{maxCharLimitForDescription} words
               </Text>
             </View>
 
@@ -121,10 +120,11 @@ function WelcomeScreen(props) {
               <TextInput
                 style={styles.discriptionTextInput}
                 selectionColor={Colors.greyShadeFontColor}
-                placeholder="Start typing your description here"
+                placeholder="Start typing here"
                 placeholderTextColor={Colors.greyShadeFontColor}
                 multiline
                 onChangeText={value => handleDescriptionTextInput(value)}
+                value={descriptionText}
               />
             </View>
           </View>
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     fontFamily: 'BeVietnamProRegular',
     color: Colors.blackShadeFontColor,
   },
-  signInInputContainer: {
+  welcomeFormContainer: {
     marginLeft: wp('6.4%'),
     marginRight: wp('6.4%'),
     marginTop: wp('4.267%'),
