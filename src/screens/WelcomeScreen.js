@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -16,22 +16,33 @@ import SubtopicTag from '../components/Tags/SubtopicTag';
 import Loader from '../components/Loader';
 import ScreenNames from '../../Constant/ScreenNames';
 
-function WelcomeScreen(props) {
-  const topicItems = [
-    {id: 1, name: 'Engineering', isChecked: false},
-    {id: 2, name: 'Medicine', isChecked: false},
-    {id: 3, name: 'Law', isChecked: false},
-    {id: 4, name: 'Design', isChecked: false},
-    {id: 5, name: 'Technology', isChecked: false},
-    {id: 6, name: 'Banking', isChecked: false},
-    {id: 7, name: 'Art', isChecked: false},
-  ];
+import {useGetTopics} from '../../apis/apis';
 
+function WelcomeScreen(props) {
   const [fullName, setFullName] = useState('');
   const [bio, setBio] = useState('');
   const [loader, setLoading] = useState(false);
+  const [descriptionCharLength, setDescriptionCharLength] = useState(0);
   const [descriptionText, setDescriptionText] = useState('');
-  const [renderTopicsListArr, setRenderTopicsListArr] = useState(topicItems);
+  const [renderTopicsListArr, setRenderTopicsListArr] = useState([]);
+
+  //TODO API loader is yet to implement
+  const queryGetTopics = useGetTopics();
+  const topicsData = queryGetTopics.data;
+
+  const handleTopicItemsAPI = async argQueryResponse => {
+    const topicItemsData = [...argQueryResponse];
+    topicItemsData &&
+      topicItemsData.length > 0 &&
+      topicItemsData?.map(item => {
+        return (item.isChecked = false);
+      });
+    setRenderTopicsListArr(topicItemsData);
+  };
+
+  useEffect(() => {
+    handleTopicItemsAPI(topicsData);
+  }, [topicsData]);
 
   const maxCharLimitForDescription = 2000;
 
@@ -109,7 +120,7 @@ function WelcomeScreen(props) {
               <TextInput
                 style={styles.discriptionTextInput}
                 selectionColor={Colors.greyShadeFontColor}
-                placeholder="Start typing your description"
+                placeholder="Start typing here"
                 placeholderTextColor={Colors.greyShadeFontColor}
                 multiline
                 onChangeText={value => handleDescriptionTextInput(value)}
