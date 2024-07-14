@@ -9,6 +9,7 @@ import {
   ScrollView,
 } from 'react-native';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+//TODO AuthenticationHeader url has to be changed after previous PR merge
 import AuthenticationHeader from '../components/Headers/AuthenticationHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
@@ -55,10 +56,10 @@ function WelcomeScreen(props) {
   };
 
   const handleTopicTagFn = (item, isChecked) => {
-    //TODO Complete this function at the API integration
-    return null;
+    //TODO Complete this function: it should include logic to take place after topic tag is clicked
   };
 
+  //TODO userProfileAPI integration is pending
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
