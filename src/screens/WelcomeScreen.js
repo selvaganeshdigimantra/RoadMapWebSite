@@ -9,7 +9,7 @@ import {
   ScrollView,
 } from 'react-native';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
-import AuthenticationHeader from '../components/Headers/AuthenticationHeader';
+import MainLogoHeader from '../components/Headers/MainLogoHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
 import SubtopicTag from '../components/Tags/SubtopicTag';
@@ -51,7 +51,7 @@ function WelcomeScreen(props) {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
-        <AuthenticationHeader backArrowVisible screenName={'Signup'} />
+        <MainLogoHeader backArrowVisible screenName={'Signup'} />
         <HorizontalThickRoad
           width={'100%'}
           height={wp('10%')}
@@ -63,7 +63,7 @@ function WelcomeScreen(props) {
         <Text style={styles.detailsText}>
           Please enter your details below to get started
         </Text>
-        <View style={styles.signInInputContainer}>
+        <View style={styles.welcomeFormContainer}>
           <View style={styles.fullNameContainer}>
             <Text style={styles.nameText}>Full Name</Text>
             <View style={styles.textInputView}>
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     fontFamily: 'BeVietnamProRegular',
     color: Colors.blackShadeFontColor,
   },
-  signInInputContainer: {
+  welcomeFormContainer: {
     marginLeft: wp('6.4%'),
     marginRight: wp('6.4%'),
     marginTop: wp('4.267%'),
