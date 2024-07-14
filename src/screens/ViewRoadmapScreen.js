@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View, Text, Platform, ScrollView } from 'react-native';
+import { StyleSheet, View, Text, Platform, ScrollView, TouchableOpacity } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';  
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
@@ -18,6 +18,7 @@ import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
 //TODO text in description cutting from right.
 //TODO text align should be proper in paaragraphs
 //TODO back button in BackScreenHeader navigating to different screen
+//TODO toggle insightful/comment/bookmark And edit/puiblish buttons based on respenctive page conditions
 function ViewRoadmapScreen() {
   const roadmapStepsData = useSelector(state => state.addRoadmapStepsDataReducer.roadmapStepsData);
   const roadmapStepsDataDuplicate = [...roadmapStepsData];
@@ -25,6 +26,14 @@ function ViewRoadmapScreen() {
   const roadmapStepsDataArrlength = roadmapStepsDataDuplicate.length;
   const roadmapStepsRenderMapDataArr = 
     roadmapStepsDataDuplicate.splice(1, roadmapStepsDataArrlength);
+
+  const handlePublishOnPress = (props) => {
+    //TODO write logic here for on press publish button
+  } 
+
+  const handleEditOnPress = (props) => {
+    //TODO write logic here for on press edit button
+  }
 
     //TODO remove comments in future
   return (
@@ -104,9 +113,23 @@ function ViewRoadmapScreen() {
               filledIcon={<BookmarkFilledIcon width={'100%'} height={'100%'} />} 
               UnfilledIcon={<BookmarkUnfilledIcon width={'100%'} height={'100%'} />} 
               showNumber={false} 
-            />
+            /> 
           </View>
         </View>
+        <TouchableOpacity 
+          onPress={handleEditOnPress}
+        >
+          <View style={styles.editContainer}>
+            <Text style={styles.editText}>Edit</Text>
+          </View>
+        </TouchableOpacity>
+        <TouchableOpacity 
+              onPress={handlePublishOnPress}
+            >
+            <View style={styles.publishContainer}>
+              <Text style={styles.publishText}>Publish</Text>
+            </View>
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
     
@@ -181,6 +204,37 @@ const styles = StyleSheet.create({
       paddingLeft: wp('6.4%'),
       paddingBottom: wp('8.534%')
 
-    }
+    },
+    editContainer: {
+      width: wp('87.2%'),
+      marginLeft: wp('6.4%'),
+      height: wp('16%'),
+      backgroundColor: Colors.lightBlueButtonColor,
+      marginTop: wp('14.9334%'),
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: wp('1.3334%')
+    },
+    editText: {
+      fontFamily: 'BeVietnamProSemiBold',
+      fontSize: wp('4.2667%'),
+      color: Colors.blackShadeFontColor
+    },
+    publishContainer: {
+      marginTop: wp('6.4%'),
+      width: wp('87.2%'),
+      marginLeft: wp('6.4%'),
+      marginBottom: wp('20%'),
+      height: wp('16%'),
+      backgroundColor: Colors.navyBluethemeColor,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: wp('1.3334%')
+    },
+    publishText: {
+      fontFamily: 'BeVietnamProSemiBold',
+      fontSize: wp('4.2667%'),
+      color: Colors.whiteBackgroundColor
+    },
     
   });

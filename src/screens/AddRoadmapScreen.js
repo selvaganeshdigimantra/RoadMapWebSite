@@ -61,7 +61,8 @@ function AddRoadmapScreen(props) {
     dispatch(addRoadmapLastStepAction(lastStepNoProp + 1));
   };
 
-
+  //TODO do not show Review and Publish button when keyboard is visible
+  
   return (
     <SafeAreaView style={styles.container}>
       < AddRoadmapHeader navigation={props.navigation} />
@@ -120,6 +121,8 @@ function AddRoadmapScreen(props) {
           </View>
         </TouchableOpacity>
 
+        </ScrollView>
+
         <TouchableOpacity 
           onPress={() => props.navigation.navigate('ViewRoadmapScreen')}
         >
@@ -127,10 +130,6 @@ function AddRoadmapScreen(props) {
             <Text style={styles.reviewAndPublishText}>Review And Publish</Text>
           </View>
         </TouchableOpacity>  
-
-        <View style={styles.emptyView} />
-
-      </ScrollView>
 
       <DurationModal />
       
@@ -221,7 +220,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.navyBluethemeColor,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: wp('1.3334%')
+    borderRadius: wp('1.3334%'),
+    marginBottom: wp('6.4%'),
   },
   reviewAndPublishText: {
     fontFamily: 'BeVietnamProSemiBold',
