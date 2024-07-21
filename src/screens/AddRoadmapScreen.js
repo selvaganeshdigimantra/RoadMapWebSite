@@ -124,7 +124,7 @@ function AddRoadmapScreen(props) {
         </ScrollView>
 
         <TouchableOpacity 
-          onPress={() => props.navigation.navigate('ViewRoadmapScreen')}
+          onPress={() => props.navigation.navigate('ViewRoadmapScreen', { showPublishButton: true })}
         >
           <View style={styles.reviewAndPublishContainer}>
             <Text style={styles.reviewAndPublishText}>Review And Publish</Text>

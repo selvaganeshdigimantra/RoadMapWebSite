@@ -16,7 +16,7 @@ function RoadmapPreviewBox(props) {
     <View style={styles.outsideContainer}>
       <TouchableOpacity 
         activeOpacity={1.0} 
-        onPress={() => props.navigation.navigate('ViewRoadmapScreen')} 
+        onPress={() => props.navigation.navigate('ViewRoadmapScreen', { showPublishButton: false })} 
       >
         <View style={styles.container}>
           <View style={styles.insideContainer}>

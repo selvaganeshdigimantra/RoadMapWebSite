@@ -14,6 +14,7 @@ import InsightfulUnfilledIcon from '../../assets/Icons/InsightfulUnfilledIcon.sv
 import CommentIcon from '../../assets/Icons/CommentIcon.svg';
 import BookmarkFilledIcon from '../../assets/Icons/BookmarkFilledIcon.svg';
 import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
+import { useRoute } from '@react-navigation/native';
 
 //TODO text in description cutting from right.
 //TODO text align should be proper in paaragraphs
@@ -26,6 +27,8 @@ function ViewRoadmapScreen() {
   const roadmapStepsDataArrlength = roadmapStepsDataDuplicate.length;
   const roadmapStepsRenderMapDataArr = 
     roadmapStepsDataDuplicate.splice(1, roadmapStepsDataArrlength);
+  const route = useRoute();
+  const { showPublishButton } = route.params;
 
   const handlePublishOnPress = (props) => {
     //TODO write logic here for on press publish button
@@ -93,43 +96,48 @@ function ViewRoadmapScreen() {
           ))}
 
         </View>
-        <View style={styles.bottomContainer}>
-          <View style={styles.buttonConatiner}>
-            <View style={styles.leftSieButtonContainer}>
-              <IconAndInfoButton 
-                number={'1.9k'} 
-                UnfilledIcon={<InsightfulUnfilledIcon width={'100%'} height={'100%'} />} 
-                filledIcon={<InsightfulFilledIcon width={'100%'} height={'100%'} />} showNumber
-              />
-              <View style={styles.leftSieSecondButtonContainer}>
+        { showPublishButton ? 
+            <View >
+              <TouchableOpacity 
+                onPress={handleEditOnPress}
+              >
+                <View style={styles.editContainer}>
+                  <Text style={styles.editText}>Edit</Text>
+                </View>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                    onPress={handlePublishOnPress}
+                  >
+                  <View style={styles.publishContainer}>
+                    <Text style={styles.publishText}>Publish</Text>
+                  </View>
+              </TouchableOpacity>
+          </View> 
+          : 
+          <View style={styles.bottomContainer}>
+              <View style={styles.buttonConatiner}>
+                <View style={styles.leftSieButtonContainer}>
+                  <IconAndInfoButton 
+                    number={'1.9k'} 
+                    UnfilledIcon={<InsightfulUnfilledIcon width={'100%'} height={'100%'} />} 
+                    filledIcon={<InsightfulFilledIcon width={'100%'} height={'100%'} />} showNumber
+                  />
+                  <View style={styles.leftSieSecondButtonContainer}>
+                    <IconAndInfoButton 
+                      number={'987'} 
+                      filledIcon={<CommentIcon width={'100%'} height={'100%'} />} 
+                      UnfilledIcon={<CommentIcon width={'100%'} height={'100%'} />} showNumber 
+                    />
+                  </View>
+                </View>
                 <IconAndInfoButton 
-                  number={'987'} 
-                  filledIcon={<CommentIcon width={'100%'} height={'100%'} />} 
-                  UnfilledIcon={<CommentIcon width={'100%'} height={'100%'} />} showNumber 
-                />
+                  filledIcon={<BookmarkFilledIcon width={'100%'} height={'100%'} />} 
+                  UnfilledIcon={<BookmarkUnfilledIcon width={'100%'} height={'100%'} />} 
+                  showNumber={false} 
+                /> 
               </View>
-            </View>
-            <IconAndInfoButton 
-              filledIcon={<BookmarkFilledIcon width={'100%'} height={'100%'} />} 
-              UnfilledIcon={<BookmarkUnfilledIcon width={'100%'} height={'100%'} />} 
-              showNumber={false} 
-            /> 
           </View>
-        </View>
-        <TouchableOpacity 
-          onPress={handleEditOnPress}
-        >
-          <View style={styles.editContainer}>
-            <Text style={styles.editText}>Edit</Text>
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity 
-              onPress={handlePublishOnPress}
-            >
-            <View style={styles.publishContainer}>
-              <Text style={styles.publishText}>Publish</Text>
-            </View>
-        </TouchableOpacity>
+        }
       </ScrollView>
     </SafeAreaView>
     
