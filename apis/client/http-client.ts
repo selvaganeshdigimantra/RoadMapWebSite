@@ -124,7 +124,7 @@ const buildFetchWriteConfig = (
 
 export function createHttpClient(
   baseUrl: RequestInfo,
-  defaultHeaders: () => HeadersInit_,
+  defaultHeaders: object = {},
   defaultConfig?: () => RequestInit,
 ): HttpClient {
   return {
@@ -133,7 +133,7 @@ export function createHttpClient(
         method: 'GET',
         ...defaultConfig?.(),
         ...config,
-        headers: Object.assign({}, defaultHeaders(), config?.headers),
+        headers: Object.assign({}, defaultHeaders, config?.headers),
       }),
     post: (url, body, config) =>
       fetchWrapper(
@@ -141,7 +141,7 @@ export function createHttpClient(
         buildFetchWriteConfig('POST', body, {
           ...defaultConfig?.(),
           ...config,
-          headers: Object.assign({}, defaultHeaders(), config?.headers),
+          headers: Object.assign({}, defaultHeaders, config?.headers),
         }),
       ),
     put: (url, body, config) =>
@@ -149,7 +149,7 @@ export function createHttpClient(
         `${baseUrl}${url}`,
         buildFetchWriteConfig('PUT', body, {
           ...config,
-          headers: Object.assign({}, defaultHeaders(), config?.headers),
+          headers: Object.assign({}, defaultHeaders, config?.headers),
         }),
       ),
     patch: (url, body, config) =>
@@ -158,7 +158,7 @@ export function createHttpClient(
         buildFetchWriteConfig('PATCH', body, {
           ...defaultConfig?.(),
           ...config,
-          headers: Object.assign({}, defaultHeaders(), config?.headers),
+          headers: Object.assign({}, defaultHeaders, config?.headers),
         }),
       ),
     delete: (url, config) =>
@@ -166,7 +166,7 @@ export function createHttpClient(
         method: 'DELETE',
         ...defaultConfig?.(),
         ...config,
-        headers: Object.assign({}, defaultHeaders(), config?.headers),
+        headers: Object.assign({}, defaultHeaders, config?.headers),
       }),
   };
 }

@@ -26,26 +26,26 @@ type GetUserProfileResponse = {
 };
 
 const getTopics = async () => {
-  return await webApiClient
-    .get('/topics')
-    .then((response: GetTopicsResponse) => {
-      return response && response?.topics;
-    })
-    .catch((error: string) => {
-      console.error('Error fetching topics:', error);
-    });
+  try {
+    const client = await webApiClient();
+    const response: GetTopicsResponse = await client.get('/topics');
+    return response && response?.topics;
+  } catch (error) {
+    console.error('Error fetching topics:', error);
+  }
 };
 
 //TODO userProfile integration is pending
-const getUserProfile = async profileId => {
-  return await webApiClient
-    .get(`/user/profile/${profileId}`)
-    .then((response: GetUserProfileResponse) => {
-      return response && response?.data;
-    })
-    .catch((error: string) => {
-      console.error('Error fetching user profile:', error);
-    });
+const getUserProfile = async (profileId: string) => {
+  try {
+    const client = await webApiClient();
+    const response: GetUserProfileResponse = await client.get(
+      `/user/profile/${profileId}`,
+    );
+    return response && response?.data;
+  } catch (error) {
+    console.error('Error fetching topics:', error);
+  }
 };
 
 export function useGetTopics() {
@@ -55,7 +55,7 @@ export function useGetTopics() {
   });
 }
 
-export function useGetUserProfile(profileId) {
+export function useGetUserProfile(profileId: string) {
   return useQuery({
     queryKey: ['user-profile', 'get'],
     queryFn: () => getUserProfile(profileId),
