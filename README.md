@@ -6,7 +6,7 @@
 
 ### Cloning the Repository
 
-#### 1. **Open Terminal (Command Prompt on Windows)**
+#### 1. Open Terminal (Command Prompt on Windows)
 
 - Open your terminal or command prompt application.
 
@@ -40,16 +40,9 @@
 
 - Ensure Node.js and npm (Node Package Manager) are installed on your machine. You can download them from [nodejs.org](https://nodejs.org/).
 
-#### 5. **Install React Native CLI**
-
-- Install React Native CLI globally if you haven't already:
-   ```bash
-   npm install -g @react-native-community/cli
-   ```
-
 ### Running the React Native Project
 
-#### 6. **Start Metro Server**
+#### 6. Start Metro Server**
 
 - Start Metro, the JavaScript bundler that ships with React Native:
    ```bash
@@ -130,6 +123,5 @@
   - [React Native Blog](https://reactnative.dev/blog)
   - [React Native GitHub Repository](https://github.com/facebook/react-native)
 
----
 
-This comprehensive guide provides detailed steps for cloning, setting up the environment (if applicable for React Native), running the project, modifying the app, performing basic Git operations, troubleshooting, and finding additional resources for the "RoadmapFrontendRevised" repository. Adjust commands and paths according to your setup and enjoy working with the repository on your preferred operating system!
+
