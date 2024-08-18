@@ -8,6 +8,7 @@ import Colors from '../utils/Colors';
 import Search from '../components/SearchComponent';
 import TopicTag from '../components/Tags/TopicTag';
 import BulbIcon from '../../assets/Icons/BulbIcon.svg';
+import ScreenNames from '../../Constant/ScreenNames';
 
 function HomeScreen(props) {
   return (
@@ -19,7 +20,7 @@ function HomeScreen(props) {
             What are you looking for?
           </Text>
           <TouchableOpacity 
-            onPress={() => props.navigation.navigate('SearchScreen')} 
+            onPress={() => props.navigation.navigate(ScreenNames.SearchScreen)} 
             activeOpacity={1.0}>
               <Search marginLeft={6.4} marginRight={6.4} marginTop={6.4} placeholder={'Search'} navigation={props.navigation}/>
           </TouchableOpacity>

@@ -8,5 +8,6 @@ export default {
     AddRoadmapScreen: 'AddRoadmapScreen',
     LoginScreen: 'LoginScreen',
     SignupScreen: 'SignupScreen',
-    WelcomeScreen: 'WelcomeScreen'
+    WelcomeScreen: 'WelcomeScreen',
+    SearchScreen: 'SearchScreen',
   };
