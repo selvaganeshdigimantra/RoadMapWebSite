@@ -10,11 +10,11 @@
 
 - Open your terminal or command prompt application.
 
-#### 2. **Clone Repository**
+#### 2. Clone Repository
 
 - Choose one of the following methods based on your preference:
 
-   **Using HTTPS:**
+   Using HTTPS:
    - Run the following command to clone with HTTPS:
      ```bash
      git clone https://github.com/Tushar9967/RoadmapFrontendRevised.git
@@ -110,11 +110,11 @@
 
 ### Troubleshooting and Additional Resources
 
-#### 11. **Troubleshooting**
+#### 11.Troubleshooting
 
 - If you encounter issues, refer to the React Native [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
 
-#### 12. **Learn More**
+#### 12. Learn More
 
 - Explore more about React Native:
   - [React Native Website](https://reactnative.dev)
