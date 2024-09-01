@@ -34,7 +34,7 @@ export const HomeStackScreens = ({ navigation, route }) => {
 }, [navigation, route]);
 
   return (
-    <HomeStack.Navigator initialRouteName={ScreenNames.WelcomeScreen}>
+    <HomeStack.Navigator initialRouteName={ScreenNames.HomeScreen}>
       <Stack.Screen
         name={ScreenNames.WelcomeScreen}
         component={WelcomeScreen} 

@@ -10,7 +10,6 @@ import SubtopicTag from '../components/Tags/SubtopicTag';
 import RoadmapPreviewBox from '../components/RoadmapPreviewBoxComponent';
 import FilterTag from '../components/Tags/FilterTag';
 import { filterArrAction, openFilterModalAction } from '../Redux/Actions/HomeScreen-Actions';
-import { getSubtopicList } from '../Redux/Actions/TopicScreen-Actions';
  
 function TopicScreen(props) { 
   const topicName = props.route.params.topicName;
@@ -22,49 +21,50 @@ function TopicScreen(props) {
   const [subTopicItemsSt, setSubTopicItemsSt] = useState([]);
 
 
-  // const subTopicListArr = [
-  //   { id: 1, name: 'DSA', isChecked: false },
-  //   { id: 2, name: 'Python', isChecked: false },
-  //   { id: 3, name: 'Java', isChecked: false },
-  //   { id: 6, name: 'C++', isChecked: false },
-  //   { id: 9, name: 'Ruby', isChecked: false }
-  // ];
+  const subTopicListArr = [
+    { id: 1, name: 'DSA', isChecked: false },
+    { id: 2, name: 'Python', isChecked: false },
+    { id: 3, name: 'Java', isChecked: false },
+    { id: 6, name: 'C++', isChecked: false },
+    { id: 9, name: 'Ruby', isChecked: false }
+  ];
  
-  // const subTopicItems = [
-  //   { id: 1, name: 'DSA', isChecked: false },
-  //   { id: 2, name: 'Python', isChecked: false },
-  //   { id: 3, name: 'Java', isChecked: false },
-  //   { id: 4, name: 'Web3', isChecked: false },
-  //   { id: 5, name: 'NFTs', isChecked: false },
-  //   { id: 6, name: 'C++', isChecked: false },
-  //   { id: 7, name: 'Backend', isChecked: false },
-  //   { id: 8, name: 'Full Stack Web', isChecked: false },
-  //   { id: 9, name: 'Ruby', isChecked: false },
-  //   { id: 10, name: 'Data Structures', isChecked: false },
-  //   { id: 11, name: 'Object Oriented Programming', isChecked: false }
-  // ];
+  const subTopicItems = [
+    { id: 1, name: 'DSA', isChecked: false },
+    { id: 2, name: 'Python', isChecked: false },
+    { id: 3, name: 'Java', isChecked: false },
+    { id: 4, name: 'Web3', isChecked: false },
+    { id: 5, name: 'NFTs', isChecked: false },
+    { id: 6, name: 'C++', isChecked: false },
+    { id: 7, name: 'Backend', isChecked: false },
+    { id: 8, name: 'Full Stack Web', isChecked: false },
+    { id: 9, name: 'Ruby', isChecked: false },
+    { id: 10, name: 'Data Structures', isChecked: false },
+    { id: 11, name: 'Object Oriented Programming', isChecked: false }
+  ];
 
   const [renderSubtopicListArr, setRenderSubtopicListArr] = useState([]);
   const [renderSubTopicItems, setRenderSubTopicItems] = useState([]);
-  useEffect(() => {
-    dispatch(getSubtopicList('1',
-     (res) => {
-      const subTopicItemsArr = res.subTopics;
+  // useEffect(() => {
+  //   dispatch(getSubtopicList('1',
+  //    (res) => {
+  //     const subTopicItemsArr = res.subTopics;
 
-      subTopicItemsArr.forEach((item, index) => {
-        subTopicItemsArr[index].isChecked = false; 
-      });
-      const subtopicItemDupListArr = [...subTopicItemsArr];
-      const filteredArr = [...subtopicItemDupListArr.slice(0, 5)]; 
-      setShowTopicListArrSt([...filteredArr]);
-      setSubTopicItemsSt([...subTopicItemsArr]);
-      setRenderSubtopicListArr([...filteredArr]);
-      setRenderSubTopicItems([...subTopicItemsArr]);
-     } 
-    ));
-  }, []); 
+  //     subTopicItemsArr.forEach((item, index) => {
+  //       subTopicItemsArr[index].isChecked = false; 
+  //     });
+  //     const subtopicItemDupListArr = [...subTopicItemsArr];
+  //     const filteredArr = [...subtopicItemDupListArr.slice(0, 5)]; 
+  //     setShowTopicListArrSt([...filteredArr]);
+  //     setSubTopicItemsSt([...subTopicItemsArr]);
+  //     setRenderSubtopicListArr([...filteredArr]);
+  //     setRenderSubTopicItems([...subTopicItemsArr]);
+  //    } 
+  //   ));
+  // }, []); 
 
-  const subTopicListArr = [];
+  // const subTopicListArr = [];
+  // const subTopicItems = [];
 
   subTopicListArrSt.map((item) => {
     const dupItem = { ...item };
@@ -72,8 +72,6 @@ function TopicScreen(props) {
     subTopicListArr.push(dupItem);
     return null;
   });
-
-  const subTopicItems = [];
 
   subTopicItemsSt.map((item) => {
     const dupItem = { ...item };
