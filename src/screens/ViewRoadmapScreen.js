@@ -1,7 +1,8 @@
 import React from 'react';
-import { StyleSheet, View, Text, Platform, ScrollView } from 'react-native';
+import { StyleSheet, View, Text, Platform, ScrollView, TouchableOpacity } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';  
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
 import HeaderProfileComponent from '../components/HeaderProfileCompoenent';
 import BackScreenHeader from '../components/Headers/BackScreenHeader';
 import HorizontalThickRoad from '../../assets/Icons/horizonatlThickRoad.svg';
@@ -13,11 +14,31 @@ import InsightfulUnfilledIcon from '../../assets/Icons/InsightfulUnfilledIcon.sv
 import CommentIcon from '../../assets/Icons/CommentIcon.svg';
 import BookmarkFilledIcon from '../../assets/Icons/BookmarkFilledIcon.svg';
 import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
+import { useRoute } from '@react-navigation/native';
 
 //TODO text in description cutting from right.
 //TODO text align should be proper in paaragraphs
 //TODO back button in BackScreenHeader navigating to different screen
+//TODO toggle insightful/comment/bookmark And edit/puiblish buttons based on respenctive page conditions
 function ViewRoadmapScreen() {
+  const roadmapStepsData = useSelector(state => state.addRoadmapStepsDataReducer.roadmapStepsData);
+  const roadmapStepsDataDuplicate = [...roadmapStepsData];
+  const roadmapStepDataFirstObject = roadmapStepsDataDuplicate[0];
+  const roadmapStepsDataArrlength = roadmapStepsDataDuplicate.length;
+  const roadmapStepsRenderMapDataArr = 
+    roadmapStepsDataDuplicate.splice(1, roadmapStepsDataArrlength);
+  const route = useRoute();
+  const { showPublishButton } = route.params;
+
+  const handlePublishOnPress = (props) => {
+    //TODO write logic here for on press publish button
+  } 
+
+  const handleEditOnPress = (props) => {
+    //TODO write logic here for on press edit button
+  }
+
+    //TODO remove comments in future
   return (
     <SafeAreaView style={styles.container}>
       <BackScreenHeader />
@@ -38,15 +59,18 @@ function ViewRoadmapScreen() {
           <Text 
             style={styles.headingTextStyle}
           >
-            How I Landed Job At Google
+            {/* How I Landed Job At Google */}
+            {roadmapStepDataFirstObject.roadmapTitle}
           </Text>
           <Text 
             style={styles.descriptionTextStyle}
           >
-            This is the story of how I landed the job. I didn’t have much 
+            {/* This is the story of how I landed the job. I didn’t have much 
             full-time work experience. I was coming fresh off a Master’s 
             Degree in International Business. On my CV I had a year’s stint 
-            at Jason Enterprises and two short international internships. Let’s look at my roadmap!
+            at Jason Enterprises and two short international internships. Let’s 
+            look at my roadmap! */}
+            {roadmapStepDataFirstObject.roadmapDescription}
           </Text> 
         </View>
         <HorizontalThickRoad
@@ -58,59 +82,62 @@ function ViewRoadmapScreen() {
           style={styles.roadmapStepsContainer} 
         >
 
-          <ViewRoadmapSteps 
-            stepNo={'1'}
-            title={'C++ Roadmap'} 
-            time={'3 months'} 
-            existingRoadmapLinkBoolean
-            stepTextDescriptionBoolean={false}
-            existingRoadmapLinkText={'C++ Roadmap'}
-
-          />
-          <ViewRoadmapSteps
-            stepNo={'2'}
-            title={'Coding Block Course - Algos & Blockchains ++'} 
-            time={'6 months'} 
-            existingRoadmapLinkBoolean 
-            existingRoadmapLinkText={'Coding Block Course - Algos & Blockchains ++'}
-            stepTextDescriptionBoolean
-            stepTextDescription={'To get an understanding of various data structures. In order to get best out of it, also do questions from love babbar sheet side by side.'}
-
-          />
-
-          <ViewRoadmapSteps
-            stepNo={'3'}
-            title={'Practice'} 
-            time={'3 months'} 
-            existingRoadmapLinkBoolean={false}
-            stepTextDescriptionBoolean
-            stepTextDescription={'Now its all about doing more practice. you can pick any site you want and start practising. I would personally recommend InterViewBit bit you can pick any leet code, GeeeksForGeeks according to your convenience.'}
-          />
-
-        </View>
-        <View style={styles.bottomContainer}>
-          <View style={styles.buttonConatiner}>
-            <View style={styles.leftSieButtonContainer}>
-              <IconAndInfoButton 
-                number={'1.9k'} 
-                UnfilledIcon={<InsightfulUnfilledIcon width={'100%'} height={'100%'} />} 
-                filledIcon={<InsightfulFilledIcon width={'100%'} height={'100%'} />} showNumber
-              />
-              <View style={styles.leftSieSecondButtonContainer}>
-                <IconAndInfoButton 
-                  number={'987'} 
-                  filledIcon={<CommentIcon width={'100%'} height={'100%'} />} 
-                  UnfilledIcon={<CommentIcon width={'100%'} height={'100%'} />} showNumber 
-                />
-              </View>
-            </View>
-            <IconAndInfoButton 
-              filledIcon={<BookmarkFilledIcon width={'100%'} height={'100%'} />} 
-              UnfilledIcon={<BookmarkUnfilledIcon width={'100%'} height={'100%'} />} 
-              showNumber={false} 
+          {roadmapStepsRenderMapDataArr.map((item) => (
+            <ViewRoadmapSteps
+            stepNo={item.stepNo}
+            title={item.stepTitle}
+            durationNumber={item.stepDurationNumber}
+            duration={item.stepDuration} 
+            existingRoadmapLinkBoolean={item.existingRoadmap != null}
+            existingRoadmapLinkText={item.existingRoadmap != null ? item.existingRoadmap : ''}
+            stepTextDescriptionBoolean={item.stepDescription !== ''}
+            stepTextDescription={item.stepDescription} 
             />
-          </View>
+          ))}
+
         </View>
+        { showPublishButton ? 
+            <View >
+              <TouchableOpacity 
+                onPress={handleEditOnPress}
+              >
+                <View style={styles.editContainer}>
+                  <Text style={styles.editText}>Edit</Text>
+                </View>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                    onPress={handlePublishOnPress}
+                  >
+                  <View style={styles.publishContainer}>
+                    <Text style={styles.publishText}>Publish</Text>
+                  </View>
+              </TouchableOpacity>
+          </View> 
+          : 
+          <View style={styles.bottomContainer}>
+              <View style={styles.buttonConatiner}>
+                <View style={styles.leftSieButtonContainer}>
+                  <IconAndInfoButton 
+                    number={'1.9k'} 
+                    UnfilledIcon={<InsightfulUnfilledIcon width={'100%'} height={'100%'} />} 
+                    filledIcon={<InsightfulFilledIcon width={'100%'} height={'100%'} />} showNumber
+                  />
+                  <View style={styles.leftSieSecondButtonContainer}>
+                    <IconAndInfoButton 
+                      number={'987'} 
+                      filledIcon={<CommentIcon width={'100%'} height={'100%'} />} 
+                      UnfilledIcon={<CommentIcon width={'100%'} height={'100%'} />} showNumber 
+                    />
+                  </View>
+                </View>
+                <IconAndInfoButton 
+                  filledIcon={<BookmarkFilledIcon width={'100%'} height={'100%'} />} 
+                  UnfilledIcon={<BookmarkUnfilledIcon width={'100%'} height={'100%'} />} 
+                  showNumber={false} 
+                /> 
+              </View>
+          </View>
+        }
       </ScrollView>
     </SafeAreaView>
     
@@ -185,6 +212,37 @@ const styles = StyleSheet.create({
       paddingLeft: wp('6.4%'),
       paddingBottom: wp('8.534%')
 
-    }
+    },
+    editContainer: {
+      width: wp('87.2%'),
+      marginLeft: wp('6.4%'),
+      height: wp('16%'),
+      backgroundColor: Colors.lightBlueButtonColor,
+      marginTop: wp('14.9334%'),
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: wp('1.3334%')
+    },
+    editText: {
+      fontFamily: 'BeVietnamProSemiBold',
+      fontSize: wp('4.2667%'),
+      color: Colors.blackShadeFontColor
+    },
+    publishContainer: {
+      marginTop: wp('6.4%'),
+      width: wp('87.2%'),
+      marginLeft: wp('6.4%'),
+      marginBottom: wp('20%'),
+      height: wp('16%'),
+      backgroundColor: Colors.navyBluethemeColor,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: wp('1.3334%')
+    },
+    publishText: {
+      fontFamily: 'BeVietnamProSemiBold',
+      fontSize: wp('4.2667%'),
+      color: Colors.whiteBackgroundColor
+    },
     
   });

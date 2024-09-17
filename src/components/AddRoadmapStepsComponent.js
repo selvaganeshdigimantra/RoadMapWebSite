@@ -9,6 +9,7 @@ import { durationModalVisibleAction } from '../Redux/Actions/AddRoadmapStepsScre
 import CrossIconLighter from '../../assets/Icons/CrossLighterIcon.svg';
 import { roadmapStepsDataLiveUpdaterFunction, 
   deleteRoadmapSteps } from '../utils/AddRoadmapStepsDataUtils';
+import CrossIcon from '../../assets/Icons/CrossIcon.svg';
 
 function AddRoadmapSteps(props) {
   const [stepTitle, setStepTitle] = useState(props.stepTitle);
@@ -17,6 +18,8 @@ function AddRoadmapSteps(props) {
   const [changeStepDescription, setStepDescription] = useState(props.stepDescription);
   const [descriptionCharLength, setDescriptionCharLength] = 
     useState(props.stepDescription ? props.stepDescription.length : 0);
+  
+  const [hideSearchBar, setHideSearchBar] = useState(false);
 
   const titlePlaceholderForStep = `Start typing title for step ${props.stepNo}`;
   const descriptionPlaceholderForStep = `Start typing description for step ${props.stepNo}`;
@@ -32,16 +35,37 @@ function AddRoadmapSteps(props) {
     dispatch(durationModalVisibleAction(durationModalData));
   };
 
-  const handleDurationCounter = (counterType) => {
+
+  const handleHideSearchBar = (boolean, roadmapStepsDataArrayProp) => {
+    setHideSearchBar(boolean);
+
+    if (boolean === true) {
+      const existingRoadmapData = { name: 'Coding Block Course - Algos & Blockchains ++' };
+      roadmapStepsDataLiveUpdaterFunction(props.stepNo,
+      'existingRoadmap', existingRoadmapData, roadmapStepsDataArrayProp, dispatch);
+    } else {
+      const existingRoadmapData = null;
+      roadmapStepsDataLiveUpdaterFunction(props.stepNo,
+      'existingRoadmap', existingRoadmapData, roadmapStepsDataArrayProp, dispatch);
+    }
+  };
+
+  const handleDurationCounter = (counterType, roadmapStepsDataArrayProp) => {
       if (counterType === 'UpCounter' && 
         (stepDurationNumber === null || stepDurationNumber >= 0)) {
           setStepDurationNumber((stepDurationNumber === null) ? 1 
           : (stepDurationNumber + 1));
+          roadmapStepsDataLiveUpdaterFunction(props.stepNo,
+            'stepDurationNumber', ((stepDurationNumber === null) ? 1 
+            : (stepDurationNumber + 1)), roadmapStepsDataArrayProp, dispatch);
       } else if (counterType === 'DownCounter' 
         && (stepDurationNumber === null || stepDurationNumber > 1)) {
         setStepDurationNumber((stepDurationNumber === null) ? null 
         : (stepDurationNumber - 1));
-      }  
+        roadmapStepsDataLiveUpdaterFunction(props.stepNo, 
+          'stepDurationNumber', ((stepDurationNumber === null) ? null 
+          : (stepDurationNumber - 1)), roadmapStepsDataArrayProp, dispatch);
+      }
   };
 
   const handleStepDelete 
@@ -92,14 +116,40 @@ function AddRoadmapSteps(props) {
           : <View />
 
         }
-        
         </View>
-        <Search 
-        marginLeft={0} 
-        marginRight={0} 
-        marginTop={6.4}
-        placeholder={'Search for existing roadmaps'}
-        />
+
+        { hideSearchBar ? 
+          <View 
+            style={styles.existingRoadmapLinkContainer}
+          >
+            <View style={styles.textContainer}>
+              <Text style={styles.existingRoadmapLinkConatinerText}>
+              Coding Block Course - Algos & Blockchains ++
+          </Text>
+            </View>
+            <View 
+              style={styles.rightArrowIcon}  
+            >
+              <TouchableOpacity onPress={() => handleHideSearchBar(false, roadmapStepsDataArray)}>
+                <CrossIcon 
+                width={'100%'}
+                height={'100%'}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+        :
+          <TouchableOpacity onPress={() => handleHideSearchBar(true, roadmapStepsDataArray)}>
+            <Search 
+              marginLeft={0} 
+              marginRight={0} 
+              marginTop={6.4}
+              placeholder={'Search for existing roadmaps'}
+            />
+          </TouchableOpacity>
+    
+    }
+
         <View style={styles.blockContainer}>
           <Text style={styles.headlineText}>
             Title
@@ -160,7 +210,8 @@ function AddRoadmapSteps(props) {
               </View>
               <View style={styles.durationUpDownArrowContainer}>
                 
-                <TouchableOpacity onPress={() => handleDurationCounter('UpCounter')} >
+                <TouchableOpacity 
+                  onPress={() => handleDurationCounter('UpCounter', roadmapStepsDataArray)} >
                   <View style={styles.arrowIconUpCounter}>
                     <ArrowIcon
                       width={'100%'}
@@ -168,7 +219,8 @@ function AddRoadmapSteps(props) {
                     />
                   </View>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleDurationCounter('DownCounter')} >
+                <TouchableOpacity 
+                  onPress={() => handleDurationCounter('DownCounter', roadmapStepsDataArray)} >
                   <View style={styles.arrowIconDownCounter}>
                     <ArrowIcon
                       width={'100%'}
@@ -353,6 +405,31 @@ const styles = StyleSheet.create({
       Color: Colors.blackShadeFontColor,
       marginLeft: wp('1.8%'),
       marginRight: wp('1.8%')
+    },
+
+    existingRoadmapLinkContainer: {
+      backgroundColor: Colors.lightBlueButtonColor,
+      width: '100%',
+      marginTop: wp('3.2%'),
+      borderRadius: wp('1.334%'),
+      paddingLeft: wp('3.2%'),
+      paddingTop: wp('3.2%'),
+      paddingBottom: wp('3.2%'),
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    textContainer: {
+      width: '85%' 
+    },
+    existingRoadmapLinkConatinerText: {
+      fontFamily: 'BeVietnamProMedium',
+      color: Colors.blackShadeFontColor,
+      fontSize: wp('3.2%')
+    },
+    rightArrowIcon: {
+      width: wp('4.267%'),
+      height: wp('4.267%'),
+      marginLeft: wp('3%')
     },
 
 
