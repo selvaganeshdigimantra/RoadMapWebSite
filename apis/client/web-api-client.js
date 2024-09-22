@@ -1,14 +1,17 @@
 import {createHttpClient} from './http-client';
+import {currentUser} from '../../src/utils/AuthListener';
 
-//TODO token should come from Redux global state
-const headers = () => {
-  const authToken =
-    'eyJhbGciOiJSUzI1NiIsImtpZCI6Ijc2MDI3MTI2ODJkZjk5Y2ZiODkxYWEwMzdkNzNiY2M2YTM5NzAwODQiLCJ0eXAiOiJKV1QifQ.eyJuYW1lIjoiUm9hZG1hcCBPZmZpY2lhbCIsInBpY3R1cmUiOiJodHRwczovL2xoMy5nb29nbGV1c2VyY29udGVudC5jb20vYS9BQ2c4b2NJb01mSmhQUXRraFdpM0gwUzU4NjdnMFg4cGZqdHZIQXVJNk1kVmxrWkw9czk2LWMiLCJpc3MiOiJodHRwczovL3NlY3VyZXRva2VuLmdvb2dsZS5jb20vcm9hZG1hcC00NjRiYyIsImF1ZCI6InJvYWRtYXAtNDY0YmMiLCJhdXRoX3RpbWUiOjE3MTU0OTA1MDksInVzZXJfaWQiOiIzZU1JMzcwVFR1aGFXY1dYZlRZMmNSOHp1MXQyIiwic3ViIjoiM2VNSTM3MFRUdWhhV2NXWGZUWTJjUjh6dTF0MiIsImlhdCI6MTcxNTQ5MDUwOSwiZXhwIjoxNzE1NDk0MTA5LCJlbWFpbCI6InJvYWRtYXBvZmZpY2lhbDEyM0BnbWFpbC5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiZmlyZWJhc2UiOnsiaWRlbnRpdGllcyI6eyJnb29nbGUuY29tIjpbIjEwODEzMTk5MjQyNTE4NzQ4NjcxNyJdLCJlbWFpbCI6WyJyb2FkbWFwb2ZmaWNpYWwxMjNAZ21haWwuY29tIl19LCJzaWduX2luX3Byb3ZpZGVyIjoiZ29vZ2xlLmNvbSJ9fQ.Rp0-3Abt39g2kWpwVN2TYsVxkJuWoymTDDjyqG3nHDpXHWVvzNsjCHczPvpV-I8Gj2kF9qKbTN1cZLbSpUwg543B9chD7-aqtddq5pfwo1J3ZzICOSluagemyEwcvRWUmQz1QuQuKZBjeHwNbxw9e6BLkmfpDZt2cGqpPteXcwu3p7RQM_kiSyChPGQ3dN-yxIFKqm37VilAeEs7RQV9EnwONPnqeYFjiJv_EUFMH7KLPrWE9HH9rOYCqEVTugPzPWv9MTaoCBTTKcAGvY2sQY_JFCgIO8PqnPt_C4eDfUypeZVKbN8mrqu40h0Y-eUdNOCvPI4hrWnoXV8yGrEgxw';
-  const authHeader = authToken ? {Authorization: `Bearer ${authToken}`} : {};
-  return {
-    ...authHeader,
-  };
+const getHeaders = async () => {
+  const token = await currentUser().getIdToken();
+  const authHeader = token ? {Authorization: `Bearer ${token}`} : {};
+  return authHeader;
 };
 
 //TODO add env file and add baseurl in it
-export const webApiClient = createHttpClient('http://10.0.2.2:8080', headers);
+export const webApiClient = async () => {
+  const headers = await getHeaders();
+  return createHttpClient(
+    'http://ec2-3-110-84-181.ap-south-1.compute.amazonaws.com:8080',
+    headers,
+  );
+};

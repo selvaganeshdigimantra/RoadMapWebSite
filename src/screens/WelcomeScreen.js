@@ -16,7 +16,8 @@ import SubtopicTag from '../components/Tags/SubtopicTag';
 import Loader from '../components/Loader';
 import ScreenNames from '../../Constant/ScreenNames';
 
-import {useGetTopics} from '../../apis/apis';
+import {useGetTopics, useGetUserProfile} from '../../apis/apis';
+import {currentUser} from '../utils/AuthListener';
 
 function WelcomeScreen(props) {
   const [fullName, setFullName] = useState('');
@@ -25,10 +26,13 @@ function WelcomeScreen(props) {
   const [descriptionCharLength, setDescriptionCharLength] = useState(0);
   const [descriptionText, setDescriptionText] = useState('');
   const [renderTopicsListArr, setRenderTopicsListArr] = useState([]);
+  const userId = currentUser().uid;
 
   //TODO API loader is yet to implement
   const queryGetTopics = useGetTopics();
+  const queryGetUserDetails = useGetUserProfile(userId);
   const topicsData = queryGetTopics.data;
+  const userData = queryGetUserDetails.data;
 
   const handleTopicItemsAPI = async argQueryResponse => {
     const topicItemsData = [...argQueryResponse];
@@ -43,6 +47,12 @@ function WelcomeScreen(props) {
   useEffect(() => {
     handleTopicItemsAPI(topicsData);
   }, [topicsData]);
+
+  useEffect(() => {
+    if (userData) {
+      setFullName(userData?.full_name);
+    }
+  }, [userData]);
 
   const maxCharLimitForDescription = 2000;
 

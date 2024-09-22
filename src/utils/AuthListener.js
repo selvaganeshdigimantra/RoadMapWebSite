@@ -25,3 +25,7 @@ export default function AuthListener() {
 
   return user;
 }
+
+export const currentUser = () => {
+  return auth().currentUser;
+};
