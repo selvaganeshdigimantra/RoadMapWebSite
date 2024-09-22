@@ -10,5 +10,8 @@ const getHeaders = async () => {
 //TODO add env file and add baseurl in it
 export const webApiClient = async () => {
   const headers = await getHeaders();
-  return createHttpClient('http://ec2-3-110-84-181.ap-south-1.compute.amazonaws.com:8080', headers);
+  return createHttpClient(
+    'http://ec2-3-110-84-181.ap-south-1.compute.amazonaws.com:8080',
+    headers,
+  );
 };

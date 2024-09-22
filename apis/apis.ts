@@ -1,5 +1,6 @@
 import {useQuery} from '@tanstack/react-query';
 import {webApiClient} from './client/web-api-client';
+import {endpoint} from '../Constant/endpoints';
 
 type GetTopicsResponse = {
   topics: {
@@ -28,19 +29,18 @@ type GetUserProfileResponse = {
 const getTopics = async () => {
   try {
     const client = await webApiClient();
-    const response: GetTopicsResponse = await client.get('/topics');
+    const response: GetTopicsResponse = await client.get(endpoint.GET_TOPICS);
     return response && response?.topics;
   } catch (error) {
     console.error('Error fetching topics:', error);
   }
 };
 
-//TODO userProfile integration is pending
 const getUserProfile = async (profileId: string) => {
   try {
     const client = await webApiClient();
     const response: GetUserProfileResponse = await client.get(
-      `/user/profile/${profileId}`,
+      endpoint.GET_USER_PROFILE + profileId,
     );
     return response && response?.data;
   } catch (error) {
