@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { SafeAreaView, StyleSheet, View } from 'react-native';
 import SearchHeader from '../components/Headers/SearchHeader';
 import SearchResult from '../components/SearchResultComponent';
@@ -8,9 +8,9 @@ function SearchScreen(props) {
 
     const [searchedText, setSearchedText] = useState('');
 
-    const handleSearchedTextChange = (text) => {
+    const handleSearchedTextChange = useCallback((text) => {
         setSearchedText(text);
-    };
+    }, [setSearchedText]);
 
     // TODO: if nothing is searched show trending categories and roadmaps
     // and make API call to get search results 

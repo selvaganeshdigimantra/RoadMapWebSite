@@ -3,6 +3,7 @@ import { View, StyleSheet, TextInput } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import SearchIcon from '../../assets/Icons/SearchIcon.svg';
 import Colors from '../utils/Colors';
+import ScreenNames from '../../Constant/ScreenNames';
 
 function Search(props) {
   return (
@@ -19,7 +20,7 @@ function Search(props) {
         <TextInput 
           style={styles.searchTextInput} 
           selectionColor={Colors.greyShadeFontColor} placeholder={props.placeholder}
-          onFocus={() => props.navigation.navigate('SearchScreen')}
+          onFocus={() => props.navigation.navigate(ScreenNames.SearchScreen)}
         />
       </View>
     </View>

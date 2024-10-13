@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { View, SafeAreaView, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import BackArrow from '../../../assets/Icons/BlueBackArrowIcon.svg';
@@ -9,10 +9,10 @@ function SearchHeader(props) {
     const [searchedText, setSearchedText] = useState('');
     const inputRef = useRef(null);
 
-    const handleSearchedTextChange = (newText) => {
+    const handleSearchedTextChange = useCallback((newText) => {
       setSearchedText(newText);
       props.onSearchedTextChange(newText);
-    };
+    }, [setSearchedText]);
 
     useEffect(() => {
       // Focus on the TextInput when the component mounts
