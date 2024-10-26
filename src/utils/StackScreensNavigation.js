@@ -14,6 +14,7 @@ import BottomTabNavigator from '../components/BottomTabNavigatorComponent';
 import Colors from './Colors';
 import ScreenNames from '../../Constant/ScreenNames';
 import WelcomeScreen from '../screens/WelcomeScreen';
+import SearchScreen from '../screens/SearchScreen';
 
 const Stack = createNativeStackNavigator();
 const RootStack = createNativeStackNavigator();
@@ -64,7 +65,12 @@ export const HomeStackScreens = ({ navigation, route }) => {
         name={ScreenNames.AddRoadmapScreen}
         component={AddRoadmapScreen} 
         options={{ headerShown: false }}
-      /> 
+      />  
+      <Stack.Screen
+        name={ScreenNames.SearchScreen}
+        component={SearchScreen}
+        options={{ headerShown: false }}
+      />
     </HomeStack.Navigator>
   ); 
 };
