@@ -27,7 +27,14 @@ export default class App extends React.Component {
       return <ActivityIndicator />;
     }
     // Create a client
-    const queryClient = new QueryClient();
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: {
+          staleTime: 10 * 60 * 1000, // 10 minutes
+          cacheTime: 30 * 60 * 1000, // 30 minutes
+        }
+      }
+    });
     return (
       <Provider store={configStore}>
         <PersistGate loading={null} persistor={configPersistor}>
