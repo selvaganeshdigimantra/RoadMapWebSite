@@ -44,6 +44,6 @@ const styles = StyleSheet.create({
       marginBottom: wp('2.134%'),
       fontFamily: 'BeVietnamProRegular',
       fontSize: wp('4.267%'),
-      color: Colors.blackishGreyShadeButtonColor
+      color: Colors.blackShadeFontColor
     }
 });
