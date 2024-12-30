@@ -124,11 +124,11 @@
 
 ### Troubleshooting and Additional Resources
 
-#### 11.Troubleshooting
+#### 12.Troubleshooting
 
 - If you encounter issues, refer to the React Native [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
 
-#### 12. Learn More
+#### 13. Learn More
 
 - Explore more about React Native:
   - [React Native Website](https://reactnative.dev)
