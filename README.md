@@ -64,15 +64,19 @@
    ```
 
    **For iOS:**
-   ```bash
-   npm run ios
-   ```
-   or
-   ```bash
-   npx react-native run-ios
-   ```
 
-   - Ensure you have Android Studio or Xcode installed and set up with an Android emulator or iOS simulator respectively.
+  1. Run below command
+  ```bash
+   cd Desktop/Roadmap/RoadmapFrontendRevised/ios
+   ```
+   
+   2. Run below command
+   ```bash
+   pod install
+   ```
+   3. Open roadmap.xcworkspace in Xcode
+
+   4. Connect device, select device/simulator in dropdown and click run button from top bar in xcode
 
 ### Modifying and Developing the App
 
