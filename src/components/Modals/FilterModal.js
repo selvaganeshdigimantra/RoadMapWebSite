@@ -24,7 +24,7 @@ import ModalDragRectangle from '../../../assets/Icons/ModalDragRectangleIcon.svg
 import CrossIconLighter from '../../../assets/Icons/CrossLighterIcon.svg';
 import ThinLineIcon from '../../../assets/Icons/ThinLineIcon.svg';
 import {
-  filterArrAction,
+  updateSelectedFiltersAction,
   openFilterModalAction,
 } from '../../Redux/Actions/HomeScreen-Actions';
 import Search from '../SearchComponent';
@@ -154,7 +154,7 @@ const FilterModal = (props, ref) => {
 
   const handleApplyFilterBtnPress = () => {
     props.handleParentFn(filterAppliedListArr, filterAppliedListArr.length);
-    dispatch(filterArrAction([...filterAppliedListArr]));
+    dispatch(updateSelectedFiltersAction([...filterAppliedListArr]));
     handleOnClose(true);
     setFilterAppliedListArr([]);
   };
