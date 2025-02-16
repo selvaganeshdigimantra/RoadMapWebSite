@@ -31,15 +31,15 @@ import Search from '../SearchComponent';
 import SubTopicListComponent from '../SubTopicsListComponent';
 
 const FilterModal = (props, ref) => {
-  const [filterAppliedListArr, setFilterAppliedListArr] = useState([]);
+  const [appliedFilters, setAppliedFilters] = useState([]);
   const selectedFilters = useSelector(
     state => state.selectedFiltersReducer.filters,
   );
-  const [noOfFilterApllied, setNoOfFilterApplied] = useState(
+  const [appliedFiltersCount, setAppliedFiltersCount] = useState(
     selectedFilters.length,
   );
-  const [dupFilterApppliedListArr, setDupFilterApppliedListArr] = useState([]);
-  const [dupFilterUncheckedListArr, setDupFilterUnCheckedListArr] = useState(
+  const [duplicateAppliedFilters, setDuplicateAppliedFilters] = useState([]);
+  const [duplicateUncheckedFilters, setDuplicateUncheckedFilters] = useState(
     [],
   );
   const [searchInputText, setSearchInputText] = useState('');
@@ -53,8 +53,8 @@ const FilterModal = (props, ref) => {
   }));
 
   useEffect(() => {
-    setFilterAppliedListArr([...selectedFilters]);
-    setNoOfFilterApplied(selectedFilters.length);
+    setAppliedFilters([...selectedFilters]);
+    setAppliedFiltersCount(selectedFilters.length);
   }, [selectedFilters]);
   const isFilterModalVisible = useSelector(
     state => state.openFilterModalReducer.isVisible,
@@ -111,52 +111,52 @@ const FilterModal = (props, ref) => {
     dispatch(openFilterModalAction(false));
     sheetRef.current.close();
     if (!applyFilterBtnPress) {
-      dupFilterApppliedListArr.forEach(item => {
-        const index = filterAppliedListArr.findIndex(
+      duplicateAppliedFilters.forEach(item => {
+        const index = appliedFilters.findIndex(
           obj => JSON.stringify(obj) === JSON.stringify(item),
         );
         if (index > -1) {
-          filterAppliedListArr.splice(index, 1);
+          appliedFilters.splice(index, 1);
         }
       });
 
-      dupFilterUncheckedListArr.forEach(item => {
+      duplicateUncheckedFilters.forEach(item => {
         let dupItem = {...item};
         dupItem.isChecked = true;
 
-        filterAppliedListArr.push(dupItem);
+        appliedFilters.push(dupItem);
       });
-      setNoOfFilterApplied(
-        noOfFilterApllied -
-          dupFilterApppliedListArr.length +
-          dupFilterUncheckedListArr.length,
+      setAppliedFiltersCount(
+        appliedFiltersCount -
+          duplicateAppliedFilters.length +
+          duplicateUncheckedFilters.length,
       );
     }
-    setDupFilterApppliedListArr([]);
-    setDupFilterUnCheckedListArr([]);
+    setDuplicateAppliedFilters([]);
+    setDuplicateUncheckedFilters([]);
     setSearchInputText('');
   };
 
   const handleDataFromSubtopicListCompnt = (updatedSubtopicItem, isChecked) => {
     if (isChecked) {
-      dupFilterApppliedListArr.push(updatedSubtopicItem);
-      filterAppliedListArr.push(updatedSubtopicItem);
+      duplicateAppliedFilters.push(updatedSubtopicItem);
+      appliedFilters.push(updatedSubtopicItem);
     } else {
       const dupItem = {...JSON.stringify(updatedSubtopicItem)};
-      let index = filterAppliedListArr.indexOf(updatedSubtopicItem);
+      let index = appliedFilters.indexOf(updatedSubtopicItem);
       if (index > -1) {
-        filterAppliedListArr.splice(index, 1);
+        appliedFilters.splice(index, 1);
       }
-      dupFilterUncheckedListArr.push(updatedSubtopicItem);
+      duplicateUncheckedFilters.push(updatedSubtopicItem);
     }
-    setNoOfFilterApplied(filterAppliedListArr.length);
+    setAppliedFiltersCount(appliedFilters.length);
   };
 
   const handleApplyFilterBtnPress = () => {
-    props.handleParentFn(filterAppliedListArr, filterAppliedListArr.length);
-    dispatch(updateSelectedFiltersAction([...filterAppliedListArr]));
+    props.handleParentFn(appliedFilters, appliedFilters.length);
+    dispatch(updateSelectedFiltersAction([...appliedFilters]));
     handleOnClose(true);
-    setFilterAppliedListArr([]);
+    setAppliedFilters([]);
   };
 
   const handleSearchText = inputText => {
@@ -205,7 +205,7 @@ const FilterModal = (props, ref) => {
         <TouchableOpacity onPress={handleApplyFilterBtnPress}>
           <View style={styles.applyFilterBtnCtn}>
             <Text style={styles.applyFilterText}>
-              Apply Filters ({noOfFilterApllied}){' '}
+              Apply Filters ({appliedFiltersCount}){' '}
             </Text>
           </View>
         </TouchableOpacity>
