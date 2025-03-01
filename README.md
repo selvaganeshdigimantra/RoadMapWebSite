@@ -64,15 +64,20 @@
    ```
 
    **For iOS:**
-   ```bash
-   npm run ios
-   ```
-   or
-   ```bash
-   npx react-native run-ios
-   ```
 
-   - Ensure you have Android Studio or Xcode installed and set up with an Android emulator or iOS simulator respectively.
+  1. Move to ios folder of Project
+  ```bash
+   cd {path-to-project}/RoadmapFrontendRevised/ios
+   ```
+   
+   2. Run below command
+   ```bash
+   pod install
+   ```
+   (if you get checksum error follow 2nd answer in https://stackoverflow.com/questions/77738691/error-installing-boost-verification-checksum-was-incorrect-expected )
+   3. Open roadmap.xcworkspace in Xcode
+
+   4. Connect device, select device/simulator in dropdown and click run button from top bar in xcode
 
 ### Modifying and Developing the App
 

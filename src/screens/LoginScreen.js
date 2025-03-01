@@ -24,7 +24,8 @@ function LoginScreen(props) {
     GoogleSignin.configure({
       offlineAccess: true,
       androidClientId: '947241293509-962jjvoq7efin8fd0hao0c401aokpu27.apps.googleusercontent.com',
-      webClientId: '947241293509-qniefpo2s35mvc9g863ou5vfcbn2tf49.apps.googleusercontent.com'
+      webClientId: '947241293509-qniefpo2s35mvc9g863ou5vfcbn2tf49.apps.googleusercontent.com',
+      iosClientId: '947241293509-0ga5kivija89kq1gm10sm8qr55dve8tp.apps.googleusercontent.com',
     });
   }, []);
 
@@ -67,6 +68,8 @@ function LoginScreen(props) {
   };
 
   const handleLoginWithGoogleSign = async () => {
+    // TODO: in file ios/GoogleService-Info.plist verify the values are proper of IS_ADS_ENABLED
+    // and IS_ANALYTICS_ENABLED
     try {
       setLoading(true);
       const { idToken } = await GoogleSignin.signIn();
