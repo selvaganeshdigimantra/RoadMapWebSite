@@ -68,6 +68,8 @@ function LoginScreen(props) {
   };
 
   const handleLoginWithGoogleSign = async () => {
+    // TODO: in file ios/GoogleService-Info.plist verify the values are proper of IS_ADS_ENABLED
+    // and IS_ANALYTICS_ENABLED
     try {
       setLoading(true);
       const { idToken } = await GoogleSignin.signIn();
