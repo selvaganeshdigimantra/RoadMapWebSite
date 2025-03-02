@@ -1,14 +1,13 @@
 import React from 'react';
-import Svg, { Path } from 'react-native-svg';
+import Svg, {Path} from 'react-native-svg';
 
-const ProfileIcon = (props) => (
+const ProfileIcon = props => (
   <Svg
     width={16}
     height={20}
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    {...props}
-  >
+    {...props}>
     <Path
       fillRule="evenodd"
       clipRule="evenodd"
@@ -17,7 +16,6 @@ const ProfileIcon = (props) => (
       5.291ZM8 20c-4.338 0-8-.705-8-3.425 0-2.721 3.685-3.401 8-3.401 
       4.339 0 8 .705 8 3.425C16 19.32 12.315 20 8 20Z"
       fill={props.color}
-      
     />
   </Svg>
 );

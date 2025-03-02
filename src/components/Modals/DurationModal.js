@@ -1,19 +1,29 @@
-import React, { useRef, useCallback, useMemo, useImperativeHandle, forwardRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import { BottomSheetModal, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
-import { useDispatch, useSelector } from 'react-redux';
+import React, {
+  useRef,
+  useCallback,
+  useMemo,
+  useImperativeHandle,
+  forwardRef,
+} from 'react';
+import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {BottomSheetModal, BottomSheetBackdrop} from '@gorhom/bottom-sheet';
+import {useDispatch, useSelector} from 'react-redux';
 import Colors from '../../utils/Colors';
 import ModalDragRectangle from '../../../assets/Icons/ModalDragRectangleIcon.svg';
 import CrossIconLighter from '../../../assets/Icons/CrossLighterIcon.svg';
 import ThinLineIcon from '../../../assets/Icons/ThinLineIcon.svg';
-import { durationModalVisibleAction } from '../../Redux/Actions/AddRoadmapStepsScreen-Actions';
-import { roadmapStepsDataLiveUpdaterFunction, 
-  updateRoadmapStepComponentArrayFromDataArray } from '../../utils/AddRoadmapStepsDataUtils';
+import {durationModalVisibleAction} from '../../Redux/Actions/AddRoadmapStepsScreen-Actions';
+import {
+  roadmapStepsDataLiveUpdaterFunction,
+  updateRoadmapStepComponentArrayFromDataArray,
+} from '../../utils/AddRoadmapStepsDataUtils';
 
 const DurationModal = (props, ref) => {
   useImperativeHandle(ref, () => ({
-    openDurationModal: () => { openDurationModal(); }
+    openDurationModal: () => {
+      openDurationModal();
+    },
   }));
 
   const sheetRef = useRef();
@@ -22,47 +32,50 @@ const DurationModal = (props, ref) => {
   const customizedHandleComponent = () => (
     <View style={styles.handleComponentConatiner}>
       <View style={styles.dragIcon}>
-        <ModalDragRectangle 
-          width={'100%'}
-          height={'100%'}
-        />
+        <ModalDragRectangle width={'100%'} height={'100%'} />
       </View>
     </View>
   );
 
-  const isModalVisible = 
-    useSelector(state => state.durationModalVisibleReducer.durationModal.isVisible);
-  const stepNumber = 
-    useSelector(state => state.durationModalVisibleReducer.durationModal.stepNumber);
-  const roadmapStepsDataArray = 
-    useSelector(state => state.addRoadmapStepsDataReducer.roadmapStepsData);
+  const isModalVisible = useSelector(
+    state => state.durationModalVisibleReducer.durationModal.isVisible,
+  );
+  const stepNumber = useSelector(
+    state => state.durationModalVisibleReducer.durationModal.stepNumber,
+  );
+  const roadmapStepsDataArray = useSelector(
+    state => state.addRoadmapStepsDataReducer.roadmapStepsData,
+  );
 
-  const customizedBackdropComponent = (values) => (
+  const customizedBackdropComponent = values => (
     <BottomSheetBackdrop
       {...values}
-      disappearsOnIndex={-1} 
+      disappearsOnIndex={-1}
       appearsOnIndex={0}
     />
   );
 
-  const bottomSheetBackgroundComponent = ({ style }) => (
-    <View
-      style={[
-        styles.bottomSheetBackground,
-        { ...style }
-      ]}
-    />
-    );
+  const bottomSheetBackgroundComponent = ({style}) => (
+    <View style={[styles.bottomSheetBackground, {...style}]} />
+  );
 
-  const handleDurationButtonPress = (durationText) => {
+  const handleDurationButtonPress = durationText => {
     const durationModalData = {
       stepNumber: null,
-      isVisible: false
+      isVisible: false,
     };
     const stepDurationText = 'stepDuration';
-    roadmapStepsDataLiveUpdaterFunction(stepNumber, 
-      stepDurationText, durationText, roadmapStepsDataArray, dispatch);
-    updateRoadmapStepComponentArrayFromDataArray(roadmapStepsDataArray, dispatch);
+    roadmapStepsDataLiveUpdaterFunction(
+      stepNumber,
+      stepDurationText,
+      durationText,
+      roadmapStepsDataArray,
+      dispatch,
+    );
+    updateRoadmapStepComponentArrayFromDataArray(
+      roadmapStepsDataArray,
+      dispatch,
+    );
     sheetRef.current.close();
     dispatch(durationModalVisibleAction(durationModalData));
   };
@@ -76,7 +89,7 @@ const DurationModal = (props, ref) => {
     sheetRef.current.close();
     const durationModalData = {
       stepNumber: null,
-      isVisible: false
+      isVisible: false,
     };
     dispatch(durationModalVisibleAction(durationModalData));
   };
@@ -85,33 +98,26 @@ const DurationModal = (props, ref) => {
 
   return (
     <BottomSheetModal
-        ref={sheetRef}
-        index={0}
-        snapPoints={snapPoints}
-        enablePanDownToClose
-        handleComponent={customizedHandleComponent}
-        backdropComponent={(values) => customizedBackdropComponent(values)}
-        backgroundComponent={(item) => bottomSheetBackgroundComponent(item)}
-        enableDismissOnClose
-        onDismiss={handleOnClose}
-    >
+      ref={sheetRef}
+      index={0}
+      snapPoints={snapPoints}
+      enablePanDownToClose
+      handleComponent={customizedHandleComponent}
+      backdropComponent={values => customizedBackdropComponent(values)}
+      backgroundComponent={item => bottomSheetBackgroundComponent(item)}
+      enableDismissOnClose
+      onDismiss={handleOnClose}>
       <View style={styles.bottomSheetModalContainer}>
         <View style={styles.topHeaderContainer}>
           <Text style={styles.topHeaderText}>Select Duration</Text>
           <TouchableOpacity onPress={handleOnClose}>
             <View style={styles.crossIcon}>
-              <CrossIconLighter 
-                width={'100%'}
-                height={'100%'}
-              />
+              <CrossIconLighter width={'100%'} height={'100%'} />
             </View>
           </TouchableOpacity>
         </View>
         <View style={styles.lineIcon}>
-          <ThinLineIcon
-          width={'100%'}
-          height={'100%'} 
-          />
+          <ThinLineIcon width={'100%'} height={'100%'} />
         </View>
         <View style={styles.buttonContainer}>
           <TouchableOpacity onPress={() => handleDurationButtonPress('Second')}>
@@ -145,9 +151,8 @@ const DurationModal = (props, ref) => {
             </View>
           </TouchableOpacity>
         </View>
-      </View> 
+      </View>
     </BottomSheetModal>
-    
   );
 };
 
@@ -157,11 +162,11 @@ const styles = StyleSheet.create({
   dragIcon: {
     width: wp('17.6%'),
     height: wp('1.6%'),
-    marginTop: wp('3.2%')
+    marginTop: wp('3.2%'),
   },
   handleComponentConatiner: {
     alignItems: 'center',
-    width: wp('100%')
+    width: wp('100%'),
   },
   topHeaderContainer: {
     marginTop: wp('4%'),
@@ -172,22 +177,22 @@ const styles = StyleSheet.create({
   crossIcon: {
     width: wp('6.4%'),
     height: wp('6.4%'),
-    marginRight: wp('6.4%') 
+    marginRight: wp('6.4%'),
   },
   topHeaderText: {
     fontFamily: 'BeVietnamProSemiBold',
     fontSize: wp('4.8%'),
-    marginLeft: wp('6.4%')
+    marginLeft: wp('6.4%'),
   },
   bottomSheetBackground: {
     backgroundColor: Colors.whiteBackgroundColor,
     borderTopLeftRadius: wp('5.3334%'),
-    borderTopRightRadius: wp('5.3334%')
+    borderTopRightRadius: wp('5.3334%'),
   },
   lineIcon: {
     marginTop: wp('3.2%'),
     width: wp('100%'),
-    height: 1
+    height: 1,
   },
   durationButton: {
     width: wp('87.2%'),
@@ -196,14 +201,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.lightBlueButtonColor,
     borderRadius: wp('1.3334%'),
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
   },
   buttonContainer: {
-    alignItems: 'center'
+    alignItems: 'center',
   },
   durationButtonText: {
     fontFamily: 'BeVietnamProSemiBold',
     fontSize: wp('4.2667%'),
-    color: Colors.blackShadeFontColor 
-  }
+    color: Colors.blackShadeFontColor,
+  },
 });
