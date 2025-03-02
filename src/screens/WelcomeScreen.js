@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useCallback} from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -16,7 +16,11 @@ import SubtopicTag from '../components/Tags/SubtopicTag';
 import Loader from '../components/Loader';
 import ScreenNames from '../../Constant/ScreenNames';
 
-import {useGetTopics, useGetUserProfile} from '../../apis/apis';
+import {
+  useGetTopics,
+  useGetUserProfile,
+  useUpdateUserProfile,
+} from '../../apis/apis';
 import {currentUser} from '../utils/AuthListener';
 
 function WelcomeScreen(props) {
@@ -31,6 +35,7 @@ function WelcomeScreen(props) {
   //TODO API loader is yet to implement
   const queryGetTopics = useGetTopics();
   const queryGetUserDetails = useGetUserProfile(userId);
+  const updateProfileMutation = useUpdateUserProfile(userId);
   const topicsData = queryGetTopics.data;
   const userData = queryGetUserDetails.data;
 
@@ -59,15 +64,56 @@ function WelcomeScreen(props) {
   const handleDescriptionTextInput = descriptionText => {
     const lengthOfDescription = descriptionText.length;
     if (lengthOfDescription <= maxCharLimitForDescription) {
-      //TODO Show Toast message : If descriptionText goes beyond 2000 words
       setDescriptionText(descriptionText);
     }
   };
 
-  const handleTopicTagFn = (item, isChecked) => {
-    //TODO Complete this function at the API integration
-    return null;
-  };
+  const handleTopicTagFn = useCallback(
+    (item, isChecked) => {
+      const updatedTopics = renderTopicsListArr.map(topic => {
+        if (topic.id === item.id) {
+          return {...topic, isChecked};
+        }
+        return topic;
+      });
+      setRenderTopicsListArr(updatedTopics);
+    },
+    [renderTopicsListArr],
+  );
+
+  const handleGetStarted = useCallback(async () => {
+    setLoading(true);
+    const [firstName, lastName] = fullName.split(' ');
+    const selectedInterests = renderTopicsListArr
+      .filter(topic => topic.isChecked)
+      .map(topic => parseInt(topic.id));
+
+    const updateData = {
+      first_name: firstName || '',
+      last_name: lastName || '',
+      headline: bio,
+      description: descriptionText,
+      interests: selectedInterests,
+      user_experiences: [],
+      user_educations: [],
+    };
+
+    await updateProfileMutation.mutateAsync({
+      userId,
+      data: updateData,
+    });
+
+    setLoading(false);
+    props.navigation.navigate(ScreenNames.HomeScreen);
+  }, [
+    fullName,
+    renderTopicsListArr,
+    bio,
+    descriptionText,
+    updateProfileMutation,
+    userId,
+    props.navigation,
+  ]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -147,9 +193,8 @@ function WelcomeScreen(props) {
             </View>
             <View style={styles.subtopicsView}>
               {renderTopicsListArr.map(item => (
-                <View style={styles.subtopicItem}>
+                <View style={styles.subtopicItem} key={item.id}>
                   <SubtopicTag
-                    key={item.id}
                     item={item}
                     subtopicName={item.name}
                     isChecked={item.isChecked}
@@ -160,10 +205,9 @@ function WelcomeScreen(props) {
             </View>
           </View>
 
-          <TouchableOpacity
-            onPress={() => props.navigation.navigate(ScreenNames.HomeScreen)}>
+          <TouchableOpacity onPress={handleGetStarted}>
             <View style={styles.letsGetStartedContainer}>
-              <Text style={styles.loginText}>Lets's get Started!</Text>
+              <Text style={styles.loginText}>Let's get Started!</Text>
             </View>
           </TouchableOpacity>
         </View>
