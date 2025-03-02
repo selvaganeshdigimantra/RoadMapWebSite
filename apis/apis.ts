@@ -95,19 +95,21 @@ export function useGetTopics() {
 
 export function useGetUserProfile(profileId: string) {
   return useQuery({
-    queryKey: ['user-profile', 'get'],
+    queryKey: [profileId, 'user-profile', 'get'],
     queryFn: () => getUserProfile(profileId),
   });
 }
 
-export function useUpdateUserProfile() {
+export function useUpdateUserProfile(profileId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: ({userId, data}: {userId: string; data: userProfileRequest}) =>
       updateUserProfile(userId, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['user-profile', 'get']});
+      queryClient.invalidateQueries({
+        queryKey: [profileId, 'user-profile', 'get'],
+      });
     },
     onError: error => {
       console.error('Error updating user profile:', error);

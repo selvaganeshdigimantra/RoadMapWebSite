@@ -35,7 +35,7 @@ function WelcomeScreen(props) {
   //TODO API loader is yet to implement
   const queryGetTopics = useGetTopics();
   const queryGetUserDetails = useGetUserProfile(userId);
-  const updateProfileMutation = useUpdateUserProfile();
+  const updateProfileMutation = useUpdateUserProfile(userId);
   const topicsData = queryGetTopics.data;
   const userData = queryGetUserDetails.data;
 
