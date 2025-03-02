@@ -16,7 +16,7 @@ import SubtopicTag from '../components/Tags/SubtopicTag';
 import RoadmapPreviewBox from '../components/RoadmapPreviewBoxComponent';
 import FilterTag from '../components/Tags/FilterTag';
 import {
-  openFilterModalAction,
+  toggleFilterModalAction,
   updateSelectedFiltersAction,
 } from '../Redux/Actions/HomeScreen-Actions';
 
@@ -134,7 +134,7 @@ function TopicScreen(props) {
     });
 
     setRenderSubTopicItems([...selectedFilters, ...duplicateRenderSubTopicArr]);
-    dispatch(openFilterModalAction(true));
+    dispatch(toggleFilterModalAction('OPEN_FILTER_MODAL'));
   };
 
   const handleSubtopicTagFn = (item, isChecked) => {

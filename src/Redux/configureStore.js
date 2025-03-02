@@ -9,7 +9,7 @@ import {
 } from './Reducers/AddRoadmapScreen-Reducers';
 import {authReducer} from './Reducers/AppJS-Reducers';
 import {
-  openFilterModalReducer,
+  toggleFilterModalReducer,
   selectedFiltersReducer,
 } from './Reducers/HomeScreen-Reducer';
 
@@ -20,7 +20,7 @@ const allReducersList = {
   addRoadmapStepsDataReducer,
   addRoadmapLastStepReducer,
   authReducer,
-  openFilterModalReducer,
+  toggleFilterModalReducer,
   selectedFiltersReducer,
 };
 

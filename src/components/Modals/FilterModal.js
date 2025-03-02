@@ -25,7 +25,7 @@ import CrossIconLighter from '../../../assets/Icons/CrossLighterIcon.svg';
 import ThinLineIcon from '../../../assets/Icons/ThinLineIcon.svg';
 import {
   updateSelectedFiltersAction,
-  openFilterModalAction,
+  toggleFilterModalAction,
 } from '../../Redux/Actions/HomeScreen-Actions';
 import Search from '../SearchComponent';
 import SubTopicListComponent from '../SubTopicsListComponent';
@@ -57,7 +57,7 @@ const FilterModal = (props, ref) => {
     setAppliedFiltersCount(selectedFilters.length);
   }, [selectedFilters]);
   const isFilterModalVisible = useSelector(
-    state => state.openFilterModalReducer.isVisible,
+    state => state.toggleFilterModalReducer.isVisible,
   );
 
   useEffect(() => {
@@ -108,7 +108,7 @@ const FilterModal = (props, ref) => {
   }, []);
 
   const handleOnClose = applyFilterBtnPress => {
-    dispatch(openFilterModalAction(false));
+    dispatch(toggleFilterModalAction('CLOSE_FILTER_MODAL'));
     sheetRef.current.close();
     if (!applyFilterBtnPress) {
       duplicateAppliedFilters.forEach(item => {

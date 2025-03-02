@@ -6,7 +6,7 @@ const selectedFiltersInitialState = {
   filters: [],
 };
 
-export const openFilterModalReducer = (
+export const toggleFilterModalReducer = (
   state = openFilterModalInitialState,
   action,
 ) => {
@@ -14,13 +14,17 @@ export const openFilterModalReducer = (
     case 'OPEN_FILTER_MODAL':
       return {
         ...state,
-        isVisible: action.payload,
+        isVisible: true,
+      };
+    case 'CLOSE_FILTER_MODAL':
+      return {
+        ...state,
+        isVisible: false,
       };
     default:
       return state;
   }
 };
-
 export const selectedFiltersReducer = (
   state = selectedFiltersInitialState,
   action,
