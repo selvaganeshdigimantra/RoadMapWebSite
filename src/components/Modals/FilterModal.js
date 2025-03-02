@@ -61,7 +61,7 @@ const FilterModal = (props, ref) => {
   );
 
   useEffect(() => {
-    const handleBackButton = () => {
+    const isBackButtonEnabled = () => {
       if (isFilterModalVisible) {
         // Modal is open, prevent the default back button action
         return true;
@@ -71,10 +71,10 @@ const FilterModal = (props, ref) => {
       }
     };
 
-    BackHandler.addEventListener('hardwareBackPress', handleBackButton);
+    BackHandler.addEventListener('hardwareBackPress', isBackButtonEnabled);
 
     return () => {
-      BackHandler.removeEventListener('hardwareBackPress', handleBackButton);
+      BackHandler.removeEventListener('hardwareBackPress', isBackButtonEnabled);
     };
   }, [isFilterModalVisible]);
 
