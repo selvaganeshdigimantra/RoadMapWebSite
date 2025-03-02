@@ -1,14 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import Colors from '../../utils/Colors';
 import CrossIcon from '../../../assets/Icons/CrossIcon.svg';
 
 function SubtopicTag(props) {
-  const [pressed, setPressed] = useState(false);
+  const [pressed, setPressed] = useState(props.isChecked);
+
+  useEffect(() => {
+    setPressed(props.isChecked);
+  }, [props.isChecked]);
+
+  const handleOnPress = () => {
+    setPressed(!pressed);
+    props.handleParentFn(props.item, !pressed); 
+  }; 
+
   return (
     <TouchableOpacity 
-      onPress={() => setPressed(!pressed)} 
+      onPress={handleOnPress} 
       activeOpacity={1.0} 
     >
       <View 

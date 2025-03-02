@@ -11,6 +11,22 @@ import BulbIcon from '../../assets/Icons/BulbIcon.svg';
 import ScreenNames from '../../Constant/ScreenNames';
 
 function HomeScreen(props) {
+
+  const topicListArr = [
+    { id: 1, name: 'Engineering' },
+    { id: 2, name: 'Medical' },
+    { id: 3, name: 'Banking' },
+    { id: 4, name: 'Design' },
+    { id: 5, name: 'Architecture' },
+    { id: 6, name: 'Teaching' }
+  ];
+
+  const handleTopicTagOnPress = (topicItem) => {
+    const data = {
+      topicName: topicItem.name
+    };
+    props.navigation.navigate(ScreenNames.TopicScreen, data);
+  };
   return (
     <View style={styles.container}>
       <SafeAreaView>      
@@ -32,13 +48,13 @@ function HomeScreen(props) {
             >
               <View style={styles.topicsView}>
                 <View style={styles.emptyTopicTagView} />
-                <TopicTag topicName="Engineering" navigation={props.navigation} />
-                <TopicTag topicName="Medical" navigation={props.navigation} />
-                <TopicTag topicName="Law" navigation={props.navigation} />
-                <TopicTag topicName="Banking" navigation={props.navigation} />
-                <TopicTag topicName="Design" navigation={props.navigation} />
-                <TopicTag topicName="Architecture" navigation={props.navigation} />
-                <TopicTag topicName="Teaching" navigation={props.navigation} />     
+                {topicListArr.map((item) => (
+                  <TopicTag 
+                    topicItem={item} 
+                    navigation={props.navigation} 
+                    handleParentFn={handleTopicTagOnPress} 
+                  />
+                ))}     
               </View>
             </ScrollView>
           </View>

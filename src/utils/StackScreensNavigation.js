@@ -25,7 +25,7 @@ const Drawer = createDrawerNavigator();
 export const HomeStackScreens = ({ navigation, route }) => {
   React.useLayoutEffect(() => {
     const routeName = getFocusedRouteNameFromRoute(route);
-    if (routeName === 'ViewRoadmapScreen' || routeName === 'LoginScreen') {
+    if (routeName === ScreenNames.ViewRoadmapScreen || routeName === ScreenNames.LoginScreen) {
         navigation.setOptions({ tabBarStyle: { display: 'none' } });
     } else {
         navigation.setOptions({ tabBarStyle: { height: wp('20.533%'), 
@@ -35,7 +35,7 @@ export const HomeStackScreens = ({ navigation, route }) => {
 }, [navigation, route]);
 
   return (
-    <HomeStack.Navigator initialRouteName={ScreenNames.WelcomeScreen}>
+    <HomeStack.Navigator initialRouteName={ScreenNames.HomeScreen}>
       <Stack.Screen
         name={ScreenNames.WelcomeScreen}
         component={WelcomeScreen} 
@@ -47,12 +47,12 @@ export const HomeStackScreens = ({ navigation, route }) => {
         options={{ headerShown: false }}
       />  
       <HomeStack.Screen
-        name={ScreenNames.TopicScreen} 
+        name={ScreenNames.TopicScreen}
         component={TopicScreen} 
         options={{ headerShown: false }}
       />
       <HomeStack.Screen
-        name={ScreenNames.ViewRoadmapScreen} 
+        name={ScreenNames.ViewRoadmapScreen}
         component={ViewRoadmapScreen} 
         options={{ headerShown: false }}
       />
@@ -62,7 +62,7 @@ export const HomeStackScreens = ({ navigation, route }) => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name={ScreenNames.AddRoadmapScreen} 
+        name={ScreenNames.AddRoadmapScreen}
         component={AddRoadmapScreen} 
         options={{ headerShown: false }}
       />  
@@ -108,12 +108,12 @@ export const HomeStackScreens = ({ navigation, route }) => {
   const AuthStackScreen = () => (
     <AuthStack.Navigator>
       <AuthStack.Screen
-        name="LoginScreen"
+        name={ScreenNames.LoginScreen}
         component={LoginScreen}
         options={{ headerShown: false }}
       />
       <AuthStack.Screen
-        name="SignupScreen"
+        name={ScreenNames.SignupScreen}
         component={SignupScreen}
         options={{ headerShown: false }}
       />

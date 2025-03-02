@@ -7,6 +7,10 @@ import FilterIcon from '../../../assets/Icons/FilterIcon.svg';
 import SortIcon from '../../../assets/Icons/SortIcon.svg';
 
 function TopicScreenHeader(props) {
+  const handleFilterIcon = () => {
+    props.handleParentFn();
+  };
+  
   return (
     <SafeAreaView>
       <View style={styles.shadowContainer}>
@@ -33,14 +37,14 @@ function TopicScreenHeader(props) {
                   />
                 </View>
               </TouchableOpacity> 
-              <TouchableOpacity activeOpacity={1.0}>
-                <View style={styles.FilterIcon}>
+              <TouchableOpacity activeOpacity={1.0} onPress={handleFilterIcon}>
+                <View style={styles.FilterIcon} >
                   <FilterIcon
                     width={'100%'}
                     height={'100%'}
                   />
                 </View>   
-              </TouchableOpacity>           
+              </TouchableOpacity>         
             </View>
           </View>
         </View>
