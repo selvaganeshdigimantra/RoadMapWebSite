@@ -48,8 +48,8 @@ type userProfileRequest = {
     institute: string;
     degree: string;
     major: string;
-    start_year: number;
-    end_year: number;
+    start_year: number | null;
+    end_year: number | null;
   }[];
 };
 
