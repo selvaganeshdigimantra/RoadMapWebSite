@@ -1,4 +1,4 @@
-import {useQuery, useMutation} from '@tanstack/react-query';
+import {useQuery, useMutation, useQueryClient} from '@tanstack/react-query';
 import {webApiClient} from './client/web-api-client';
 import {endpoint} from '../Constant/endpoints';
 
@@ -101,9 +101,14 @@ export function useGetUserProfile(profileId: string) {
 }
 
 export function useUpdateUserProfile() {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: ({userId, data}: {userId: string; data: userProfileRequest}) =>
       updateUserProfile(userId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['user-profile', 'get']});
+    },
     onError: error => {
       console.error('Error updating user profile:', error);
     },
