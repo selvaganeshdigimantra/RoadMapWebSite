@@ -113,13 +113,28 @@
   git push
   ```
 
+### Code Formatting with Prettier
+
+#### 11. **Using Prettier**
+
+- Format on save:
+  1. Install the Prettier extension in your code editor (VS Code recommended)
+     - name of extension : ***Prettier - Code formatter***
+  2. Enable "Format on Save" in VS Code:
+     - Open VS Code Settings (⌘ + , on Mac, Ctrl + , on Windows)
+     - Search for "Format On Save"
+     - Check the box for "Editor: Format On Save"
+     - Search for "Default Formatter"
+     - Select "Prettier - Code formatter" from the dropdown
+  3. Prettier will automatically format your code when you save a file
+
 ### Troubleshooting and Additional Resources
 
-#### 11.Troubleshooting
+#### 12.Troubleshooting
 
 - If you encounter issues, refer to the React Native [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
 
-#### 12. Learn More
+#### 13. Learn More
 
 - Explore more about React Native:
   - [React Native Website](https://reactnative.dev)
