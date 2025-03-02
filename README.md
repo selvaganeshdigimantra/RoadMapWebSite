@@ -114,6 +114,7 @@
 
 - Format on save:
   1. Install the Prettier extension in your code editor (VS Code recommended)
+     - name of extension : ***Prettier - Code formatter***
   2. Enable "Format on Save" in VS Code:
      - Open VS Code Settings (⌘ + , on Mac, Ctrl + , on Windows)
      - Search for "Format On Save"
