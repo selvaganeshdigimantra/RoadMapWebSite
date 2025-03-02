@@ -1,8 +1,8 @@
 import React from 'react';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
-import { createDrawerNavigator } from '@react-navigation/drawer';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {getFocusedRouteNameFromRoute} from '@react-navigation/native';
+import {createDrawerNavigator} from '@react-navigation/drawer';
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import HomeScreen from '../../src/screens/HomeScreen';
 import ProfileScreen from '../../src/screens/ProfileScreen';
 import AddRoadmapScreen from '../screens/AddRoadmapScreen';
@@ -22,100 +22,107 @@ const AuthStack = createNativeStackNavigator();
 const HomeStack = createNativeStackNavigator();
 const Drawer = createDrawerNavigator();
 
-export const HomeStackScreens = ({ navigation, route }) => {
+export const HomeStackScreens = ({navigation, route}) => {
   React.useLayoutEffect(() => {
     const routeName = getFocusedRouteNameFromRoute(route);
-    if (routeName === ScreenNames.ViewRoadmapScreen || routeName === ScreenNames.LoginScreen) {
-        navigation.setOptions({ tabBarStyle: { display: 'none' } });
+    if (
+      routeName === ScreenNames.ViewRoadmapScreen ||
+      routeName === ScreenNames.LoginScreen
+    ) {
+      navigation.setOptions({tabBarStyle: {display: 'none'}});
     } else {
-        navigation.setOptions({ tabBarStyle: { height: wp('20.533%'), 
-        position: 'absolute', 
-        backgroundColor: Colors.whiteBackgroundColor } });
-}
-}, [navigation, route]);
+      navigation.setOptions({
+        tabBarStyle: {
+          height: wp('20.533%'),
+          position: 'absolute',
+          backgroundColor: Colors.whiteBackgroundColor,
+        },
+      });
+    }
+  }, [navigation, route]);
 
   return (
     <HomeStack.Navigator initialRouteName={ScreenNames.HomeScreen}>
       <Stack.Screen
         name={ScreenNames.WelcomeScreen}
-        component={WelcomeScreen} 
-        options={{ headerShown: false }}
-      /> 
+        component={WelcomeScreen}
+        options={{headerShown: false}}
+      />
       <HomeStack.Screen
         name={ScreenNames.HomeScreen}
         component={HomeScreen}
-        options={{ headerShown: false }}
-      />  
+        options={{headerShown: false}}
+      />
       <HomeStack.Screen
         name={ScreenNames.TopicScreen}
-        component={TopicScreen} 
-        options={{ headerShown: false }}
+        component={TopicScreen}
+        options={{headerShown: false}}
       />
       <HomeStack.Screen
         name={ScreenNames.ViewRoadmapScreen}
-        component={ViewRoadmapScreen} 
-        options={{ headerShown: false }}
+        component={ViewRoadmapScreen}
+        options={{headerShown: false}}
       />
       <Stack.Screen
-        name={ScreenNames.ProfileScreen} 
-        component={ProfileScreen} 
-        options={{ headerShown: false }}
+        name={ScreenNames.ProfileScreen}
+        component={ProfileScreen}
+        options={{headerShown: false}}
       />
       <Stack.Screen
         name={ScreenNames.AddRoadmapScreen}
-        component={AddRoadmapScreen} 
-        options={{ headerShown: false }}
-      />  
+        component={AddRoadmapScreen}
+        options={{headerShown: false}}
+      />
       <Stack.Screen
         name={ScreenNames.SearchScreen}
         component={SearchScreen}
-        options={{ headerShown: false }}
+        options={{headerShown: false}}
       />
     </HomeStack.Navigator>
-  ); 
+  );
 };
 
-  export function DrawerScreens() {
-    return (
-      <Drawer.Navigator initialRouteName="TabNavigationScreens" >
-        <Drawer.Screen 
-          name="TabNavigationScreens" 
-          component={BottomTabNavigator} 
-          options={{ headerShown: false }}
-        />
-      </Drawer.Navigator>
-    );
-  } 
-
-  export const RootStackScreen = ({ login }) => (
-    <RootStack.Navigator headerMode="none">
-      {login ? (
-        <RootStack.Screen
-          name="App"
-          component={DrawerScreens}
-          options={{ headerShown: false }}
-        />
-      ) : (
-        <RootStack.Screen
-          name="Auth"
-          component={AuthStackScreen}
-          options={{ headerShown: false }}
-        />
-      )}
-    </RootStack.Navigator>
+export function DrawerScreens() {
+  return (
+    <Drawer.Navigator initialRouteName="TabNavigationScreens">
+      <Drawer.Screen
+        name="TabNavigationScreens"
+        component={BottomTabNavigator}
+        options={{headerShown: false}}
+      />
+    </Drawer.Navigator>
   );
+}
 
-  const AuthStackScreen = () => (
-    <AuthStack.Navigator>
-      <AuthStack.Screen
-        name={ScreenNames.LoginScreen}
-        component={LoginScreen}
-        options={{ headerShown: false }}
+export const RootStackScreen = ({login}) => (
+  <RootStack.Navigator headerMode="none">
+    {login ? (
+      <RootStack.Screen
+        name="App"
+        component={DrawerScreens}
+        options={{headerShown: false}}
       />
-      <AuthStack.Screen
-        name={ScreenNames.SignupScreen}
-        component={SignupScreen}
-        options={{ headerShown: false }}
+    ) : (
+      <RootStack.Screen
+        name="Auth"
+        component={AuthStackScreen}
+        options={{headerShown: false}}
       />
-    </AuthStack.Navigator>
+    )}
+  </RootStack.Navigator>
+);
+
+const AuthStackScreen = () => (
+  <AuthStack.Navigator>
+    <AuthStack.Screen
+      name={ScreenNames.LoginScreen}
+      component={LoginScreen}
+      options={{headerShown: false}}
+    />
+    <AuthStack.Screen
+      name={ScreenNames.SignupScreen}
+      component={SignupScreen}
+      options={{headerShown: false}}
+    />
+  </AuthStack.Navigator>
 );

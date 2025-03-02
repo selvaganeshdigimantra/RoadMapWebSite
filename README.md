@@ -1,4 +1,4 @@
- Here’s an expanded guide that incorporates the React Native-specific instructions, along with the detailed steps for cloning, installing dependencies, running the project, handling common errors, and performing basic Git operations for the "RoadmapFrontendRevised" repository:
+Here’s an expanded guide that incorporates the React Native-specific instructions, along with the detailed steps for cloning, installing dependencies, running the project, handling common errors, and performing basic Git operations for the "RoadmapFrontendRevised" repository:
 
 ---
 
@@ -14,25 +14,27 @@
 
 - Choose one of the following methods based on your preference:
 
-   Using HTTPS:
-   - Run the following command to clone with HTTPS:
-     ```bash
-     git clone https://github.com/Tushar9967/RoadmapFrontendRevised.git
-     ```
+  Using HTTPS:
 
-   **Using SSH:**
-   - Ensure you have set up SSH keys in your GitHub account and configured SSH in your local Git environment.
-   - Run the following command to clone with SSH:
-     ```bash
-     git clone git@github.com:Tushar9967/RoadmapFrontendRevised.git
-     ```
+  - Run the following command to clone with HTTPS:
+    ```bash
+    git clone https://github.com/Tushar9967/RoadmapFrontendRevised.git
+    ```
+
+  **Using SSH:**
+
+  - Ensure you have set up SSH keys in your GitHub account and configured SSH in your local Git environment.
+  - Run the following command to clone with SSH:
+    ```bash
+    git clone git@github.com:Tushar9967/RoadmapFrontendRevised.git
+    ```
 
 #### 3. **Navigate to Cloned Directory**
 
 - Change directory into the cloned repository:
-   ```bash
-   cd RoadmapFrontendRevised
-   ```
+  ```bash
+  cd RoadmapFrontendRevised
+  ```
 
 ### Environment Setup for React Native (if applicable)
 
@@ -42,42 +44,47 @@
 
 ### Running the React Native Project
 
-#### 6. Start Metro Server**
+#### 6. Start Metro Server\*\*
 
 - Start Metro, the JavaScript bundler that ships with React Native:
-   ```bash
-   npm start
-   ```
-   - Metro will start running in its own terminal window.
+  ```bash
+  npm start
+  ```
+  - Metro will start running in its own terminal window.
 
 #### 7. **Start the Application**
 
 - Open a new terminal from the root of your React Native project. Depending on your platform, run the following commands:
 
-   **For Android:**
-   ```bash
-   npm run android
-   ```
-   or
-   ```bash
-   npx react-native run-android
-   ```
+  **For Android:**
 
-   **For iOS:**
+  ```bash
+  npm run android
+  ```
+
+  or
+
+  ```bash
+  npx react-native run-android
+  ```
+
+  **For iOS:**
 
   1. Move to ios folder of Project
+
   ```bash
    cd {path-to-project}/RoadmapFrontendRevised/ios
-   ```
-   
-   2. Run below command
-   ```bash
-   pod install
-   ```
-   (if you get checksum error follow 2nd answer in https://stackoverflow.com/questions/77738691/error-installing-boost-verification-checksum-was-incorrect-expected )
-   3. Open roadmap.xcworkspace in Xcode
+  ```
 
-   4. Connect device, select device/simulator in dropdown and click run button from top bar in xcode
+  2.  Run below command
+
+  ```bash
+  pod install
+  ```
+
+  (if you get checksum error follow 2nd answer in https://stackoverflow.com/questions/77738691/error-installing-boost-verification-checksum-was-incorrect-expected ) 3. Open roadmap.xcworkspace in Xcode
+
+  4.  Connect device, select device/simulator in dropdown and click run button from top bar in xcode
 
 ### Modifying and Developing the App
 
@@ -85,8 +92,8 @@
 
 - After successfully starting your app, you can modify it:
 
-   1. Open `App.tsx` (or the relevant entry point) in your text editor.
-   2. Make your desired changes.
+  1.  Open `App.tsx` (or the relevant entry point) in your text editor.
+  2.  Make your desired changes.
 
 #### 9. **Hot Reloading**
 
@@ -99,11 +106,13 @@
 #### 10. **Commit and Push Changes**
 
 - Stage all changes:
+
   ```bash
   git add .
   ```
 
 - Commit changes with a descriptive message:
+
   ```bash
   git commit -m "Your commit message here"
   ```
@@ -119,7 +128,7 @@
 
 - Format on save:
   1. Install the Prettier extension in your code editor (VS Code recommended)
-     - name of extension : ***Prettier - Code formatter***
+     - name of extension : **_Prettier - Code formatter_**
   2. Enable "Format on Save" in VS Code:
      - Open VS Code Settings (⌘ + , on Mac, Ctrl + , on Windows)
      - Search for "Format On Save"
@@ -142,6 +151,3 @@
   - [React Native Basics](https://reactnative.dev/docs/getting-started)
   - [React Native Blog](https://reactnative.dev/blog)
   - [React Native GitHub Repository](https://github.com/facebook/react-native)
-
-
-

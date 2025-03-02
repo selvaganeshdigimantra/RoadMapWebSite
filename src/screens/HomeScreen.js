@@ -1,7 +1,13 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView, 
-  Text, SafeAreaView, TouchableOpacity } from 'react-native';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Text,
+  SafeAreaView,
+  TouchableOpacity,
+} from 'react-native';
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import LogoAndSideBarMenuHeader from '../components/Headers/LogoAndSideBarMenuHeader';
 import RoadmapPreviewBox from '../components/RoadmapPreviewBoxComponent';
 import Colors from '../utils/Colors';
@@ -11,50 +17,60 @@ import BulbIcon from '../../assets/Icons/BulbIcon.svg';
 import ScreenNames from '../../Constant/ScreenNames';
 
 function HomeScreen(props) {
-
   const topicListArr = [
-    { id: 1, name: 'Engineering' },
-    { id: 2, name: 'Medical' },
-    { id: 3, name: 'Banking' },
-    { id: 4, name: 'Design' },
-    { id: 5, name: 'Architecture' },
-    { id: 6, name: 'Teaching' }
+    {id: 1, name: 'Engineering'},
+    {id: 2, name: 'Medical'},
+    {id: 3, name: 'Banking'},
+    {id: 4, name: 'Design'},
+    {id: 5, name: 'Architecture'},
+    {id: 6, name: 'Teaching'},
   ];
 
-  const handleTopicTagOnPress = (topicItem) => {
+  const handleTopicTagOnPress = topicItem => {
     const data = {
-      topicName: topicItem.name
+      topicName: topicItem.name,
     };
     props.navigation.navigate(ScreenNames.TopicScreen, data);
   };
   return (
     <View style={styles.container}>
-      <SafeAreaView>      
+      <SafeAreaView>
         <LogoAndSideBarMenuHeader />
-        <ScrollView style={styles.mainScrollView} showsVerticalScrollIndicator={false} >
+        <ScrollView
+          style={styles.mainScrollView}
+          showsVerticalScrollIndicator={false}>
           <Text style={styles.whatAreYouLookingForText}>
             What are you looking for?
           </Text>
-          <TouchableOpacity 
-            onPress={() => props.navigation.navigate(ScreenNames.SearchScreen)} 
+          <TouchableOpacity
+            onPress={() => props.navigation.navigate(ScreenNames.SearchScreen)}
             activeOpacity={1.0}>
-              <Search marginLeft={6.4} marginRight={6.4} marginTop={6.4} placeholder={'Search'} navigation={props.navigation}/>
+            <Search
+              marginLeft={6.4}
+              marginRight={6.4}
+              marginTop={6.4}
+              placeholder={'Search'}
+              navigation={props.navigation}
+            />
           </TouchableOpacity>
           <View style={styles.outerViewHorizontalScroll}>
-            <ScrollView 
-              style={styles.horizontalScroll} horizontal alwaysBounceHorizontal={false} 
-              bounces={false} alwaysBounceVertical={false} showsHorizontalScrollIndicator={false} 
-              overScrollMode="never"
-            >
+            <ScrollView
+              style={styles.horizontalScroll}
+              horizontal
+              alwaysBounceHorizontal={false}
+              bounces={false}
+              alwaysBounceVertical={false}
+              showsHorizontalScrollIndicator={false}
+              overScrollMode="never">
               <View style={styles.topicsView}>
                 <View style={styles.emptyTopicTagView} />
-                {topicListArr.map((item) => (
-                  <TopicTag 
-                    topicItem={item} 
-                    navigation={props.navigation} 
-                    handleParentFn={handleTopicTagOnPress} 
+                {topicListArr.map(item => (
+                  <TopicTag
+                    topicItem={item}
+                    navigation={props.navigation}
+                    handleParentFn={handleTopicTagOnPress}
                   />
-                ))}     
+                ))}
               </View>
             </ScrollView>
           </View>
@@ -62,23 +78,25 @@ function HomeScreen(props) {
             <View style={styles.bulbIconStyle}>
               <BulbIcon width={'100%'} height={'100%'} />
             </View>
-            <Text style={styles.topMapFromThisWeekText}>Top 3 maps from this week</Text>
+            <Text style={styles.topMapFromThisWeekText}>
+              Top 3 maps from this week
+            </Text>
           </View>
           <View style={styles.top3MapFromThisWeekRoadmaps}>
-            <RoadmapPreviewBox 
+            <RoadmapPreviewBox
               numberOfInsightfuls="1.9k"
-              numberOfComments="987" 
-              navigation={props.navigation} 
+              numberOfComments="987"
+              navigation={props.navigation}
             />
-            <RoadmapPreviewBox 
-              numberOfInsightfuls="2.1k" 
-              numberOfComments="945" 
-              navigation={props.navigation} 
+            <RoadmapPreviewBox
+              numberOfInsightfuls="2.1k"
+              numberOfComments="945"
+              navigation={props.navigation}
             />
-            <RoadmapPreviewBox 
-              numberOfInsightfuls="5.9k" 
-              numberOfComments="847" 
-              navigation={props.navigation} 
+            <RoadmapPreviewBox
+              numberOfInsightfuls="5.9k"
+              numberOfComments="847"
+              navigation={props.navigation}
             />
           </View>
 
@@ -86,31 +104,28 @@ function HomeScreen(props) {
             <Text style={styles.recommendedForYouText}>
               Recommended for you
             </Text>
-            <Text style={styles.seeAll}>
-              See all
-            </Text>
+            <Text style={styles.seeAll}>See all</Text>
           </View>
 
           <View style={styles.recommendedForYouRoadmaps}>
-            <RoadmapPreviewBox 
-              numberOfInsightfuls="1.9k" 
-              numberOfComments="987" 
-              navigation={props.navigation} 
+            <RoadmapPreviewBox
+              numberOfInsightfuls="1.9k"
+              numberOfComments="987"
+              navigation={props.navigation}
             />
-            <RoadmapPreviewBox 
-              numberOfInsightfuls="2.1k" 
-              numberOfComments="945" 
-              navigation={props.navigation} 
+            <RoadmapPreviewBox
+              numberOfInsightfuls="2.1k"
+              numberOfComments="945"
+              navigation={props.navigation}
             />
-            <RoadmapPreviewBox 
-              numberOfInsightfuls="5.9k" 
-              numberOfComments="847" 
-              navigation={props.navigation} 
+            <RoadmapPreviewBox
+              numberOfInsightfuls="5.9k"
+              numberOfComments="847"
+              navigation={props.navigation}
             />
           </View>
 
-          < View style={styles.emptyContainer} />
-
+          <View style={styles.emptyContainer} />
         </ScrollView>
       </SafeAreaView>
     </View>
@@ -129,10 +144,10 @@ const styles = StyleSheet.create({
     marginLeft: wp('6.4%'),
     fontFamily: 'BeVietnamProSemiBold',
     fontSize: wp('5.334%'),
-    color: Colors.blackShadeFontColor
+    color: Colors.blackShadeFontColor,
   },
   searchTextInputView: {
-    justifyContent: 'center'
+    justifyContent: 'center',
   },
   searchTextInputInnerView: {
     marginTop: wp('4.267%'),
@@ -147,7 +162,7 @@ const styles = StyleSheet.create({
   searchIcon: {
     marginLeft: wp('4.267%'),
     width: wp('6.4%'),
-    height: wp('6.4%')
+    height: wp('6.4%'),
   },
   searchTextInput: {
     marginLeft: wp('3%'),
@@ -159,31 +174,31 @@ const styles = StyleSheet.create({
   topicsView: {
     marginTop: wp('6.4%'),
     justifyContent: 'flex-start',
-    flexDirection: 'row'
+    flexDirection: 'row',
   },
   horizontalScroll: {
-    height: wp('16.8%')
+    height: wp('16.8%'),
   },
   top3MapFromThisWeek: {
     marginTop: wp('8.534%'),
     flexDirection: 'row',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   bulbIconStyle: {
     width: wp('7.5%'),
     height: wp('10%'),
-    marginLeft: wp('6.4%')
+    marginLeft: wp('6.4%'),
   },
   topMapFromThisWeekText: {
     fontFamily: 'BeVietnamProSemiBold',
     fontSize: wp('4.8%'),
-    marginLeft: wp('1.067%')
+    marginLeft: wp('1.067%'),
   },
   emptyTopicTagView: {
-    width: wp('6.4%')
+    width: wp('6.4%'),
   },
   top3MapFromThisWeekRoadmaps: {
-    marginTop: wp('4.267%')
+    marginTop: wp('4.267%'),
   },
   recommendedForYouContainer: {
     flexDirection: 'row',
@@ -191,27 +206,24 @@ const styles = StyleSheet.create({
     marginLeft: wp('6.4%'),
     marginRight: wp('6.4%'),
     marginTop: wp('10.667%'),
-    alignItems: 'center'
-
+    alignItems: 'center',
   },
   mainScrollView: {
-    marginBottom: wp('20.534%')
+    marginBottom: wp('20.534%'),
   },
   recommendedForYouText: {
     fontSize: wp('4.8%'),
-    fontFamily: 'BeVietnamProSemiBold'
-
+    fontFamily: 'BeVietnamProSemiBold',
   },
   seeAll: {
     fontSize: wp('3.734%'),
     fontFamily: 'BeVietnamProSemiBold',
-    color: Colors.blueLinkButtonColor
+    color: Colors.blueLinkButtonColor,
   },
   recommendedForYouRoadmaps: {
-    marginTop: wp('4.2667%')
+    marginTop: wp('4.2667%'),
   },
   emptyContainer: {
-    marginTop: wp('32%')
-  }
+    marginTop: wp('32%'),
+  },
 });
-
