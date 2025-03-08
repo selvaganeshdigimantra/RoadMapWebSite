@@ -14,6 +14,7 @@ import Colors from '../utils/Colors';
 import AddRoadmapHeader from '../components/Headers/AddRoadmapHeader';
 import AddRoadmapSteps from '../components/AddRoadmapStepsComponent';
 import DurationModal from '../components/Modals/DurationModal';
+import CategoryModal from '../components/Modals/category-modal';
 import {
   roadmapStepsComponentArrayAction,
   roadmapStepsDataAction,
@@ -34,6 +35,7 @@ function AddRoadmapScreen(props) {
   );
   const maxDescriptionChars = 2000;
   const dispatch = useDispatch();
+  const [isCategoryModalVisible, setCategoryModalVisible] = useState(false);
 
   const handleTitleTextInput = (titleText, roadmapStepDataArrayProp) => {
     const stepNo = 0;
@@ -96,6 +98,14 @@ function AddRoadmapScreen(props) {
     dispatch(addRoadmapLastStepAction(lastStepNoProp + 1));
   };
 
+  const handleCategoryButtonPress = () => {
+    setCategoryModalVisible(true);
+  };
+
+  const handleCategoryModalClose = () => {
+    setCategoryModalVisible(false);
+  };
+
   //TODO do not show Review and Publish button when keyboard is visible
 
   return (
@@ -118,6 +128,15 @@ function AddRoadmapScreen(props) {
               }
             />
           </View>
+        </View>
+
+        <View style={styles.categoryContainer}>
+          <Text style={styles.headlineText}>Category for this roadmap</Text>
+          <TouchableOpacity
+            style={styles.categoryButton}
+            onPress={handleCategoryButtonPress}>
+            <Text style={styles.categoryButtonText}>Select category</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.descriptionContainer}>
@@ -172,6 +191,12 @@ function AddRoadmapScreen(props) {
       </TouchableOpacity>
 
       <DurationModal />
+
+      <CategoryModal
+        visible={isCategoryModalVisible}
+        onClose={handleCategoryModalClose}
+        navigation={props.navigation}
+      />
     </SafeAreaView>
   );
 }
@@ -199,7 +224,7 @@ const styles = StyleSheet.create({
   headlineText: {
     fontFamily: 'BeVietnamProSemiBold',
     fontSize: wp('3.2%'),
-    Color: Colors.blackShadeFontColor,
+    color: Colors.greyShadeFontColor,
   },
   titleTextInputInnerView: {
     marginTop: wp('2.1334%'),
@@ -278,6 +303,26 @@ const styles = StyleSheet.create({
   addAnotherStepText: {
     fontFamily: 'BeVietnamProSemiBold',
     fontSize: wp('4.2667%'),
+    color: Colors.blackShadeFontColor,
+  },
+  categoryContainer: {
+    marginTop: wp('6.4%'),
+    marginLeft: wp('6.4%'),
+    marginRight: wp('6.4%'),
+    borderRadius: wp('1.334%'),
+  },
+  categoryButton: {
+    width: wp('87.2%'),
+    height: wp('16%'),
+    backgroundColor: Colors.lightBlueButtonColor,
+    marginTop: wp('2.1334%'),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: wp('1.3334%'),
+  },
+  categoryButtonText: {
+    fontFamily: 'BeVietnamProSemiBold',
+    fontSize: wp('3.733%'),
     color: Colors.blackShadeFontColor,
   },
 });
