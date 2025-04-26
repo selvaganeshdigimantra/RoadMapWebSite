@@ -82,9 +82,21 @@ Here’s an expanded guide that incorporates the React Native-specific instructi
   pod install
   ```
 
-  (if you get checksum error follow 2nd answer in https://stackoverflow.com/questions/77738691/error-installing-boost-verification-checksum-was-incorrect-expected ) 3. Open roadmap.xcworkspace in Xcode
+  if you get checksum error follow 2nd answer in https://stackoverflow.com/questions/77738691/error-installing-boost-verification-checksum-was-incorrect-expected
+  In second answer update node_modlules/react-native/third-party-podspecs/boost.podspec to this URL
+  spec.source = { :http => 'https://archives.boost.io/release/1.83.0/source/boost_1_83_0.tar.bz2',
+  :sha256 => '6478edfe2f3305127cffe8caf73ea0176c53769f4bf1585be237eb30798c3b8e' }
 
-  4.  Connect device, select device/simulator in dropdown and click run button from top bar in xcode
+  For "Called object type 'facebook::flipper::SocketCertificateProvider' is not a function or function pointer"
+  Follow: https://stackoverflow.com/questions/78121217/build-error-on-xcode-15-3-called-object-type-facebookflippersocketcertifi
+
+  3. Open roadmap.xcworkspace in Xcode
+
+  4. Connect device, select device/simulator in dropdown and click run button from top bar in xcode
+
+  If build fails with error "Command PhaseScriptExecution failed with a nonzero exit code", follow https://stackoverflow.com/questions/53289524/xcode-10-2-1-command-phasescriptexecution-failed-with-a-nonzero-exit-code
+
+  If you get error in device "No bundle URL present Make sure you’re running a packager server or have included a .jsbundle file", follow https://stackoverflow.com/questions/77245530/from-xcode-only-no-bundle-url-present-make-sure-you-re-running-a-packager-ser
 
 ### Modifying and Developing the App
 
