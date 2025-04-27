@@ -42,7 +42,7 @@ export const HomeStackScreens = ({navigation, route}) => {
   }, [navigation, route]);
 
   return (
-    <HomeStack.Navigator initialRouteName={ScreenNames.WelcomeScreen}>
+    <HomeStack.Navigator initialRouteName={ScreenNames.HomeScreen}>
       <Stack.Screen
         name={ScreenNames.WelcomeScreen}
         component={WelcomeScreen}
@@ -94,14 +94,22 @@ export function DrawerScreens() {
   );
 }
 
-export const RootStackScreen = ({login}) => (
+export const RootStackScreen = ({login, shouldWelcome}) => (
   <RootStack.Navigator headerMode="none">
     {login ? (
-      <RootStack.Screen
-        name="App"
-        component={DrawerScreens}
-        options={{headerShown: false}}
-      />
+      shouldWelcome ? (
+        <RootStack.Screen
+          name="App"
+          component={WelcomeScreen}
+          options={{headerShown: false}}
+        />
+      ) : (
+        <RootStack.Screen
+          name="App"
+          component={DrawerScreens}
+          options={{headerShown: false}}
+        />
+      )
     ) : (
       <RootStack.Screen
         name="Auth"

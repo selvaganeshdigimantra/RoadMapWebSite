@@ -1,4 +1,5 @@
 import React, {useEffect, useState, useCallback} from 'react';
+import {useDispatch} from 'react-redux';
 import {
   SafeAreaView,
   StyleSheet,
@@ -9,6 +10,7 @@ import {
   ScrollView,
 } from 'react-native';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {userWelcomed} from '../Redux/Actions/AppJS-Actions';
 import MainLogoHeader from '../components/Headers/MainLogoHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
@@ -27,12 +29,13 @@ function WelcomeScreen(props) {
   const [fullName, setFullName] = useState('');
   const [bio, setBio] = useState('');
   const [loader, setLoading] = useState(false);
-  const [descriptionCharLength, setDescriptionCharLength] = useState(0);
   const [descriptionText, setDescriptionText] = useState('');
   const [renderTopicsListArr, setRenderTopicsListArr] = useState([]);
   const userId = currentUser().uid;
+  const dispatch = useDispatch();
 
   //TODO API loader is yet to implement
+  //TODO: need to decide if we need to welcome user if info already welcomed on another device
   const queryGetTopics = useGetTopics();
   const queryGetUserDetails = useGetUserProfile(userId);
   const updateProfileMutation = useUpdateUserProfile(userId);
@@ -103,6 +106,7 @@ function WelcomeScreen(props) {
       data: updateData,
     });
 
+    dispatch(userWelcomed());
     setLoading(false);
     props.navigation.navigate(ScreenNames.HomeScreen);
   }, [

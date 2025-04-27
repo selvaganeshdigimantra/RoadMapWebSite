@@ -1,5 +1,6 @@
 const AuthReducerInitialState = {
   loggedIn: false,
+  shouldWelcome: true,
 };
 
 export const authReducer = (state = AuthReducerInitialState, action) => {
@@ -8,6 +9,11 @@ export const authReducer = (state = AuthReducerInitialState, action) => {
       return {
         ...state,
         loggedIn: action.payload,
+      };
+    case 'USER_WELCOMED':
+      return {
+        ...state,
+        shouldWelcome: false,
       };
     default:
       return state;
