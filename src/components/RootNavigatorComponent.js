@@ -7,9 +7,6 @@ function RootNavigatorComponent() {
   const shouldWelcomeUser = useSelector(
     state => state.authReducer.shouldWelcome,
   );
-  // const shouldWelcomeUser = false;
-  console.log('login user: ' + loggedIn);
-  console.log('welcome user: ' + shouldWelcomeUser);
   return <RootStackScreen login={loggedIn} shouldWelcome={shouldWelcomeUser} />;
 }
 
