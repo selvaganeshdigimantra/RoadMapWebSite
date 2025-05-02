@@ -133,24 +133,20 @@ const FilterModal = (props, ref) => {
   };
 
   const handleDataFromSubtopicListCompnt = (updatedSubtopicItem, isChecked) => {
-    // If it's category modal, implement single selection
     if (props.isCategoryModal) {
       if (isChecked) {
-        // Create a new array with only the selected item
         const singleSelectedFilter = [updatedSubtopicItem];
         setAppliedFilters(singleSelectedFilter);
         setAppliedFiltersCount(1);
         setDuplicateAppliedFilters([updatedSubtopicItem]);
         setDuplicateUncheckedFilters([]);
       } else {
-        // If unchecking, clear selection
         setAppliedFilters([]);
         setAppliedFiltersCount(0);
         setDuplicateAppliedFilters([]);
         setDuplicateUncheckedFilters([updatedSubtopicItem]);
       }
     } else {
-      // Original multi-select behavior
       const updatedFilters = [...appliedFilters];
 
       if (isChecked) {
