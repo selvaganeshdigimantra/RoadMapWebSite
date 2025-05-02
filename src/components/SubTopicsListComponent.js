@@ -22,7 +22,19 @@ function SubTopicListComponent(props) {
 
   const handleSubtopicListItemFn = (index, isChecked) => {
     const itemList = [...subTopicItems];
-    itemList[index].isChecked = !isChecked;
+
+    if (props.isCategoryModal) {
+      itemList.forEach(item => {
+        item.isChecked = false;
+      });
+
+      if (!isChecked) {
+        itemList[index].isChecked = true;
+      }
+    } else {
+      itemList[index].isChecked = !isChecked;
+    }
+
     setSubTopicItems(itemList);
     props.handleDataFromParentModal(itemList[index], !isChecked);
   };

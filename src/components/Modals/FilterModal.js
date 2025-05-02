@@ -12,12 +12,10 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
-  FlatList,
   BackHandler,
 } from 'react-native';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
-import {BottomSheetModal, BottomSheetBackdrop} from '@gorhom/bottom-sheet';
+import {BottomSheetBackdrop} from '@gorhom/bottom-sheet';
 import {useDispatch, useSelector} from 'react-redux';
 import Colors from '../../utils/Colors';
 import ModalDragRectangle from '../../../assets/Icons/ModalDragRectangleIcon.svg';
@@ -29,6 +27,7 @@ import {
 } from '../../Redux/Actions/HomeScreen-Actions';
 import Search from '../SearchComponent';
 import SubTopicListComponent from '../SubTopicsListComponent';
+import {CustomBottomSheetModal} from './custom-bottom-sheet-modal';
 
 const FilterModal = (props, ref) => {
   const [appliedFilters, setAppliedFilters] = useState([]);
@@ -126,11 +125,7 @@ const FilterModal = (props, ref) => {
 
         appliedFilters.push(dupItem);
       });
-      setAppliedFiltersCount(
-        appliedFiltersCount -
-          duplicateAppliedFilters.length +
-          duplicateUncheckedFilters.length,
-      );
+      setAppliedFiltersCount(appliedFilters.length);
     }
     setDuplicateAppliedFilters([]);
     setDuplicateUncheckedFilters([]);
@@ -138,18 +133,49 @@ const FilterModal = (props, ref) => {
   };
 
   const handleDataFromSubtopicListCompnt = (updatedSubtopicItem, isChecked) => {
-    if (isChecked) {
-      duplicateAppliedFilters.push(updatedSubtopicItem);
-      appliedFilters.push(updatedSubtopicItem);
-    } else {
-      const dupItem = {...JSON.stringify(updatedSubtopicItem)};
-      let index = appliedFilters.indexOf(updatedSubtopicItem);
-      if (index > -1) {
-        appliedFilters.splice(index, 1);
+    // If it's category modal, implement single selection
+    if (props.isCategoryModal) {
+      if (isChecked) {
+        // Create a new array with only the selected item
+        const singleSelectedFilter = [updatedSubtopicItem];
+        setAppliedFilters(singleSelectedFilter);
+        setAppliedFiltersCount(1);
+        setDuplicateAppliedFilters([updatedSubtopicItem]);
+        setDuplicateUncheckedFilters([]);
+      } else {
+        // If unchecking, clear selection
+        setAppliedFilters([]);
+        setAppliedFiltersCount(0);
+        setDuplicateAppliedFilters([]);
+        setDuplicateUncheckedFilters([updatedSubtopicItem]);
       }
-      duplicateUncheckedFilters.push(updatedSubtopicItem);
+    } else {
+      // Original multi-select behavior
+      const updatedFilters = [...appliedFilters];
+
+      if (isChecked) {
+        const existingIndex = updatedFilters.findIndex(
+          item => item.id === updatedSubtopicItem.id,
+        );
+
+        if (existingIndex === -1) {
+          updatedFilters.push(updatedSubtopicItem);
+          duplicateAppliedFilters.push(updatedSubtopicItem);
+        }
+      } else {
+        const index = updatedFilters.findIndex(
+          item => item.id === updatedSubtopicItem.id,
+        );
+
+        if (index > -1) {
+          updatedFilters.splice(index, 1);
+          duplicateUncheckedFilters.push(updatedSubtopicItem);
+        }
+      }
+
+      setAppliedFilters(updatedFilters);
+      setAppliedFiltersCount(updatedFilters.length);
     }
-    setAppliedFiltersCount(appliedFilters.length);
   };
 
   const handleApplyFilterBtnPress = () => {
@@ -167,9 +193,16 @@ const FilterModal = (props, ref) => {
     openFilterModal();
   }
 
+  const handleSelectAndContinueBtnPress = () => {
+    props.handleParentFn(appliedFilters, appliedFilters.length);
+    dispatch(updateSelectedFiltersAction([...appliedFilters]));
+    handleOnClose(true);
+    setAppliedFilters([]);
+  };
+
   return (
-    <BottomSheetModal
-      ref={sheetRef}
+    <CustomBottomSheetModal
+      bottomSheetRef={sheetRef}
       index={0}
       snapPoints={snapPoints}
       handleComponent={customizedHandleComponent}
@@ -201,16 +234,25 @@ const FilterModal = (props, ref) => {
           inputSearchText={searchInputText}
           data={props.data}
           handleDataFromParentModal={handleDataFromSubtopicListCompnt}
+          isCategoryModal={props.isCategoryModal}
         />
-        <TouchableOpacity onPress={handleApplyFilterBtnPress}>
-          <View style={styles.applyFilterBtnCtn}>
-            <Text style={styles.applyFilterText}>
-              Apply Filters ({appliedFiltersCount}){' '}
-            </Text>
-          </View>
-        </TouchableOpacity>
+        {!props.isCategoryModal ? (
+          <TouchableOpacity onPress={handleApplyFilterBtnPress}>
+            <View style={styles.applyFilterBtnCtn}>
+              <Text style={styles.applyFilterText}>
+                Apply Filters ({appliedFiltersCount}){' '}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity onPress={handleSelectAndContinueBtnPress}>
+            <View style={styles.applyFilterBtnCtn}>
+              <Text style={styles.applyFilterText}>Select and Continue</Text>
+            </View>
+          </TouchableOpacity>
+        )}
       </View>
-    </BottomSheetModal>
+    </CustomBottomSheetModal>
   );
 };
 

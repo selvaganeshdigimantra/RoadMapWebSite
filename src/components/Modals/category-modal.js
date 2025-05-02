@@ -1,5 +1,11 @@
 import React, {useRef, useMemo, useEffect, useState} from 'react';
-import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import {
   BottomSheetBackdrop,
   BottomSheetFlatList,
@@ -13,26 +19,38 @@ import ThinLineIcon from '../../../assets/Icons/ThinLineIcon.svg';
 import GreaterThanArrow from '../../../assets/Icons/GreaterThanArrow.svg';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Search from '../SearchComponent';
-
-const categories = [
-  'Art',
-  'Business',
-  'Culinary',
-  'Design',
-  'Engineering',
-  'Medicine',
-  'Science',
-  'Technology',
-  'Education',
-  'Finance',
-];
+import {useGetTopics} from '../../../apis/apis';
+import {useDispatch, useSelector} from 'react-redux';
+import {
+  toggleFilterModalAction,
+  updateSelectedFiltersAction,
+} from '../../Redux/Actions/HomeScreen-Actions';
+import FilterModal from './FilterModal';
 
 const CategoryModal = ({visible, onClose, navigation}) => {
   const sheetRef = useRef();
-
+  const filterModalRef = useRef();
   const snapPoints = useMemo(() => ['85%'], []);
-
   const [searchText, setSearchText] = useState('');
+  const dispatch = useDispatch();
+  const [selectedCategory, setSelectedCategory] = useState(null);
+
+  // Sample subtopic items for the filter modal - this would typically come from an API based on the category
+  const [subTopicItems, setSubTopicItems] = useState([
+    {id: 1, name: 'DSA', isChecked: false},
+    {id: 2, name: 'Python', isChecked: false},
+    {id: 3, name: 'Java', isChecked: false},
+    {id: 4, name: 'Web3', isChecked: false},
+    {id: 5, name: 'NFTs', isChecked: false},
+    {id: 6, name: 'C++', isChecked: false},
+    {id: 7, name: 'Backend', isChecked: false},
+    {id: 8, name: 'Full Stack Web', isChecked: false},
+    {id: 9, name: 'Ruby', isChecked: false},
+    {id: 10, name: 'Data Structures', isChecked: false},
+    {id: 11, name: 'Object Oriented Programming', isChecked: false},
+  ]);
+
+  const {data: categories, isLoading, error} = useGetTopics();
 
   const handleSearch = text => {
     setSearchText(text);
@@ -41,13 +59,18 @@ const CategoryModal = ({visible, onClose, navigation}) => {
 
   // Filter categories based on search text
   const filteredCategories = useMemo(() => {
+    if (!categories) {
+      return [];
+    }
+
     if (!searchText.trim()) {
       return categories;
     }
+
     return categories.filter(category =>
-      category.toLowerCase().includes(searchText.toLowerCase()),
+      category.name.toLowerCase().includes(searchText.toLowerCase()),
     );
-  }, [searchText]);
+  }, [searchText, categories]);
 
   // Create a custom navigation object that overrides the navigate method
   // This prevents the Search component from navigating away from the modal
@@ -89,79 +112,124 @@ const CategoryModal = ({visible, onClose, navigation}) => {
     <View style={[styles.bottomSheetBackground, style]} />
   );
 
-  return (
-    <CustomBottomSheetModal
-      bottomSheetRef={sheetRef}
-      snapPoints={snapPoints}
-      handleComponent={customizedHandleComponent}
-      backdropComponent={customizedBackdropComponent}
-      backgroundComponent={customBackgroundComponent}
-      handleHeight={wp('8%')}
-      onDismiss={onClose}>
-      <BottomSheetView style={styles.mainContainer}>
-        <View style={styles.headerSection}>
-          <View style={styles.topHeaderContainer}>
-            <Text style={styles.topHeaderText}>Roadmap Categories</Text>
-            <View style={styles.crossIcon}>
-              <TouchableOpacity onPress={onClose} activeOpacity={0.7}>
-                <CrossIconLighter width={'100%'} height={'100%'} />
-              </TouchableOpacity>
-            </View>
-          </View>
-          <View style={styles.lineIconContainer}>
-            <View style={styles.lineIcon}>
-              <ThinLineIcon width={'100%'} height={'100%'} />
-            </View>
-          </View>
-          <Search
-            placeholder="Search for categories"
-            handleParentFn={handleSearch}
-            navigation={modalNavigationRef}
-            marginLeft="0"
-            marginRight="0"
-            marginTop="4"
-          />
-        </View>
+  const handleCategoryPress = item => {
+    setSelectedCategory(item);
+    sheetRef.current?.close();
+    dispatch(toggleFilterModalAction('OPEN_FILTER_MODAL'));
+  };
 
-        <View style={styles.contentSection}>
-          <BottomSheetFlatList
-            data={filteredCategories}
-            renderItem={({item}) => (
-              <TouchableOpacity style={styles.categoryItem} activeOpacity={0.7}>
-                <Text style={styles.categoryText}>{item}</Text>
-                <View style={styles.rightArrowIcon}>
-                  <GreaterThanArrow width={'100%'} height={'100%'} />
+  const handleFilterApply = (filters, filterCount) => {
+    dispatch(updateSelectedFiltersAction([...filters]));
+  };
+
+  const renderContent = () => {
+    if (isLoading) {
+      return (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={Colors.primaryColor} />
+        </View>
+      );
+    }
+
+    if (error) {
+      return (
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>
+            Something went wrong. Please try again later.
+          </Text>
+        </View>
+      );
+    }
+
+    return (
+      <BottomSheetFlatList
+        data={filteredCategories}
+        renderItem={({item}) => (
+          <TouchableOpacity
+            style={styles.categoryItem}
+            activeOpacity={0.7}
+            onPress={() => handleCategoryPress(item)}>
+            <Text style={styles.categoryText}>{item.name}</Text>
+            <View style={styles.rightArrowIcon}>
+              <GreaterThanArrow width={'100%'} height={'100%'} />
+            </View>
+          </TouchableOpacity>
+        )}
+        keyExtractor={item => item.id}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        style={styles.categoriesList}
+        initialNumToRender={10}
+        showsVerticalScrollIndicator={true}
+        removeClippedSubviews={true}
+        windowSize={10}
+        maxToRenderPerBatch={10}
+        updateCellsBatchingPeriod={50}
+      />
+    );
+  };
+
+  return (
+    <>
+      <CustomBottomSheetModal
+        bottomSheetRef={sheetRef}
+        snapPoints={snapPoints}
+        handleComponent={customizedHandleComponent}
+        backdropComponent={customizedBackdropComponent}
+        backgroundComponent={customBackgroundComponent}
+        handleHeight={wp('8%')}
+        onDismiss={onClose}>
+        <BottomSheetView style={styles.mainContainer}>
+          <View style={styles.headerSection}>
+            <View style={styles.topHeaderContainer}>
+              <Text style={styles.topHeaderText}>Roadmap Categories</Text>
+              <View style={styles.crossIcon}>
+                <TouchableOpacity onPress={onClose} activeOpacity={0.7}>
+                  <CrossIconLighter width={'100%'} height={'100%'} />
+                </TouchableOpacity>
+              </View>
+            </View>
+            <View style={styles.lineIconContainer}>
+              <View style={styles.lineIcon}>
+                <ThinLineIcon width={'100%'} height={'100%'} />
+              </View>
+            </View>
+            <Search
+              placeholder="Search for categories"
+              handleParentFn={handleSearch}
+              navigation={modalNavigationRef}
+              marginLeft="0"
+              marginRight="0"
+              marginTop="4"
+            />
+          </View>
+
+          <View style={styles.contentSection}>{renderContent()}</View>
+
+          <View style={styles.footerSection}>
+            <View style={styles.requestContainer}>
+              <Text style={styles.requestText}>
+                Didn't find the category you were looking for?
+              </Text>
+              <TouchableOpacity activeOpacity={0.8}>
+                <View style={styles.requestButton}>
+                  <Text style={styles.requestButtonText}>
+                    Send new category request
+                  </Text>
                 </View>
               </TouchableOpacity>
-            )}
-            keyExtractor={item => item}
-            ItemSeparatorComponent={() => <View style={styles.separator} />}
-            style={styles.categoriesList}
-            initialNumToRender={10}
-            showsVerticalScrollIndicator={true}
-            removeClippedSubviews={true}
-            windowSize={10}
-            maxToRenderPerBatch={10}
-            updateCellsBatchingPeriod={50}
-          />
-        </View>
-
-        <View style={styles.footerSection}>
-          <View style={styles.requestContainer}>
-            <Text style={styles.requestText}>
-              Didn't find the category you were looking for?
-            </Text>
-            <TouchableOpacity activeOpacity={0.8}>
-              <View style={styles.requestButton}>
-                <Text style={styles.requestButtonText}>
-                  Send new category request
-                </Text>
-              </View>
-            </TouchableOpacity>
+            </View>
           </View>
-        </View>
-      </BottomSheetView>
-    </CustomBottomSheetModal>
+        </BottomSheetView>
+      </CustomBottomSheetModal>
+
+      <FilterModal
+        ref={filterModalRef}
+        data={subTopicItems}
+        handleParentFn={handleFilterApply}
+        isCategoryModal
+        topicName={selectedCategory ? selectedCategory.name : 'Category'}
+      />
+    </>
   );
 };
 
@@ -278,5 +346,20 @@ const styles = StyleSheet.create({
     fontFamily: 'BeVietnamProSemiBold',
     fontSize: wp('3.733%'),
     color: Colors.blackShadeFontColor,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorText: {
+    fontSize: wp('4.267%'),
+    color: Colors.errorColor,
+    fontFamily: 'BeVietnamProSemiBold',
   },
 });
