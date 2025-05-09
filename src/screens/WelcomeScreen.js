@@ -35,7 +35,6 @@ function WelcomeScreen(props) {
   const dispatch = useDispatch();
 
   //TODO API loader is yet to implement
-  //TODO: need to decide if we need to welcome user if info already welcomed on another device
   const queryGetTopics = useGetTopics();
   const queryGetUserDetails = useGetUserProfile(userId);
   const updateProfileMutation = useUpdateUserProfile(userId);
