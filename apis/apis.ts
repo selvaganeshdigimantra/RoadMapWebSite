@@ -10,7 +10,7 @@ type GetTopicsResponse = {
 };
 
 type GetUserProfileResponse = {
-  data: {
+  user_profile: {
     id: string;
     full_name: string;
     headline: string;
@@ -19,9 +19,11 @@ type GetUserProfileResponse = {
     instagram_url: string;
     city: string;
     country: string;
+    is_new_user: boolean;
     user_experiences: [];
     user_educations: [];
     created_roadmaps: [];
+    user_interests: number[];
   };
   success: true;
 };
@@ -35,7 +37,7 @@ type userProfileRequest = {
   country?: string;
   linkedin_url?: string;
   instagram_url?: string;
-  interests?: number[];
+  user_interests?: number[];
   user_experiences?: {
     company: string;
     role: string;
@@ -69,7 +71,7 @@ const getUserProfile = async (profileId: string) => {
     const response: GetUserProfileResponse = await client.get(
       endpoint.GET_USER_PROFILE + profileId,
     );
-    return response && response?.data;
+    return response && response?.user_profile;
   } catch (error) {
     console.error('Error fetching topics:', error);
   }

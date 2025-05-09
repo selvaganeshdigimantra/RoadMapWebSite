@@ -58,6 +58,10 @@ function WelcomeScreen(props) {
 
   useEffect(() => {
     if (userData) {
+      if (userData.is_new_user) {
+        dispatch(userWelcomed());
+        props.navigation.navigate(ScreenNames.HomeScreen);
+      }
       setFullName(userData?.full_name);
     }
   }, [userData]);
@@ -96,7 +100,7 @@ function WelcomeScreen(props) {
       last_name: lastName || '',
       headline: bio,
       description: descriptionText,
-      interests: selectedInterests,
+      user_interests: selectedInterests,
       user_experiences: [],
       user_educations: [],
     };
