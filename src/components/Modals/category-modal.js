@@ -40,7 +40,6 @@ const CategoryModal = ({
   const dispatch = useDispatch();
   const [selectedCategory, setSelectedCategory] = useState(null);
 
-  // Sample subtopic items for the filter modal - this would typically come from an API based on the category
   const {data: categories, isLoading, error} = useGetTopics();
   const {data: subtopics} = useGetSubtopics(selectedCategory?.id ?? -1);
 
