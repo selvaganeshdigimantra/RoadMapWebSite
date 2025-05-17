@@ -26,6 +26,13 @@ type GetUserProfileResponse = {
   success: true;
 };
 
+type GetSubtopicsResponse = {
+  subTopics: {
+    id: string;
+    name: string;
+  }[];
+};
+
 type userProfileRequest = {
   first_name: string;
   last_name: string;
@@ -75,6 +82,19 @@ const getUserProfile = async (profileId: string) => {
   }
 };
 
+const getSubtopics = async (topicId: string | number) => {
+  try {
+    const client = await webApiClient();
+    const response: GetSubtopicsResponse = await client.get(
+      `/topic/${topicId}/subtopics`,
+    );
+    return response?.subTopics || [];
+  } catch (error) {
+    console.error('Error fetching subtopics:', error);
+    return [];
+  }
+};
+
 const updateUserProfile = async (userId: string, data: userProfileRequest) => {
   try {
     const client = await webApiClient();
@@ -97,6 +117,24 @@ export function useGetUserProfile(profileId: string) {
   return useQuery({
     queryKey: [profileId, 'user-profile', 'get'],
     queryFn: () => getUserProfile(profileId),
+  });
+}
+
+export function useGetSubtopics(topicId: string | number) {
+  return useQuery({
+    queryKey: ['subtopics', topicId, 'get'],
+    queryFn: () => getSubtopics(topicId),
+    select: data => {
+      if (data && Array.isArray(data)) {
+        return data.map(item => ({
+          ...item,
+          isChecked: false,
+        }));
+      }
+      return data;
+    },
+    enabled: topicId !== -1,
+    staleTime: 5 * 60 * 1000,
   });
 }
 

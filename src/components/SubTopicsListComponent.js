@@ -41,7 +41,7 @@ function SubTopicListComponent(props) {
   return (
     <View style={styles.outerTopicListBox}>
       <ScrollView
-        style={styles.scrollViewStyle}
+        style={{height: props.isButtonVisible ? hp('42%') : hp('45%')}}
         bounces={false}
         alwaysBounceVertical={false}
         showsVerticalScrollIndicator={false}>
@@ -59,8 +59,5 @@ export default SubTopicListComponent;
 const styles = StyleSheet.create({
   outerTopicListBox: {
     marginTop: wp('6.4%'),
-  },
-  scrollViewStyle: {
-    height: hp('45%'),
   },
 });

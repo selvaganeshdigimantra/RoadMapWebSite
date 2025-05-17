@@ -14,20 +14,25 @@ import {
 import CustomBottomSheetModal from './custom-bottom-sheet-modal';
 import Colors from '../../utils/Colors';
 import ModalDragRectangle from '../../../assets/Icons/ModalDragRectangleIcon.svg';
-import CrossIconLighter from '../../../assets/Icons/CrossLighterIcon.svg';
 import ThinLineIcon from '../../../assets/Icons/ThinLineIcon.svg';
 import GreaterThanArrow from '../../../assets/Icons/GreaterThanArrow.svg';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Search from '../SearchComponent';
-import {useGetTopics} from '../../../apis/apis';
-import {useDispatch, useSelector} from 'react-redux';
+import {useGetTopics, useGetSubtopics} from '../../../apis/apis';
+import {useDispatch} from 'react-redux';
+import BackTitleCrossHeader from '../Headers/BackTitleCrossHeader';
 import {
   toggleFilterModalAction,
   updateSelectedFiltersAction,
 } from '../../Redux/Actions/HomeScreen-Actions';
 import FilterModal from './FilterModal';
 
-const CategoryModal = ({visible, onClose, navigation}) => {
+const CategoryModal = ({
+  visible,
+  onClose,
+  navigation,
+  makeCategoryModalVisible,
+}) => {
   const sheetRef = useRef();
   const filterModalRef = useRef();
   const snapPoints = useMemo(() => ['85%'], []);
@@ -36,21 +41,8 @@ const CategoryModal = ({visible, onClose, navigation}) => {
   const [selectedCategory, setSelectedCategory] = useState(null);
 
   // Sample subtopic items for the filter modal - this would typically come from an API based on the category
-  const [subTopicItems, setSubTopicItems] = useState([
-    {id: 1, name: 'DSA', isChecked: false},
-    {id: 2, name: 'Python', isChecked: false},
-    {id: 3, name: 'Java', isChecked: false},
-    {id: 4, name: 'Web3', isChecked: false},
-    {id: 5, name: 'NFTs', isChecked: false},
-    {id: 6, name: 'C++', isChecked: false},
-    {id: 7, name: 'Backend', isChecked: false},
-    {id: 8, name: 'Full Stack Web', isChecked: false},
-    {id: 9, name: 'Ruby', isChecked: false},
-    {id: 10, name: 'Data Structures', isChecked: false},
-    {id: 11, name: 'Object Oriented Programming', isChecked: false},
-  ]);
-
   const {data: categories, isLoading, error} = useGetTopics();
+  const {data: subtopics} = useGetSubtopics(selectedCategory?.id ?? -1);
 
   const handleSearch = text => {
     setSearchText(text);
@@ -71,18 +63,6 @@ const CategoryModal = ({visible, onClose, navigation}) => {
       category.name.toLowerCase().includes(searchText.toLowerCase()),
     );
   }, [searchText, categories]);
-
-  // Create a custom navigation object that overrides the navigate method
-  // This prevents the Search component from navigating away from the modal
-  const modalNavigationRef = useMemo(() => {
-    return {
-      ...navigation,
-      navigate: () => {
-        // Do nothing when navigate is called, keeping the user in the modal
-        // This prevents the search component from navigating away
-      },
-    };
-  }, [navigation]);
 
   useEffect(() => {
     if (visible) {
@@ -119,6 +99,7 @@ const CategoryModal = ({visible, onClose, navigation}) => {
   };
 
   const handleFilterApply = (filters, filterCount) => {
+    onClose();
     dispatch(updateSelectedFiltersAction([...filters]));
   };
 
@@ -179,29 +160,25 @@ const CategoryModal = ({visible, onClose, navigation}) => {
         handleHeight={wp('8%')}
         onDismiss={onClose}>
         <BottomSheetView style={styles.mainContainer}>
-          <View style={styles.headerSection}>
-            <View style={styles.topHeaderContainer}>
-              <Text style={styles.topHeaderText}>Roadmap Categories</Text>
-              <View style={styles.crossIcon}>
-                <TouchableOpacity onPress={onClose} activeOpacity={0.7}>
-                  <CrossIconLighter width={'100%'} height={'100%'} />
-                </TouchableOpacity>
-              </View>
-            </View>
-            <View style={styles.lineIconContainer}>
-              <View style={styles.lineIcon}>
-                <ThinLineIcon width={'100%'} height={'100%'} />
-              </View>
-            </View>
-            <Search
-              placeholder="Search for categories"
-              handleParentFn={handleSearch}
-              navigation={modalNavigationRef}
-              marginLeft="0"
-              marginRight="0"
-              marginTop="4"
+          <View style={styles.lineIconContainer}>
+            <BackTitleCrossHeader
+              navigation={navigation}
+              title="Roadmap Categories"
+              isBackArrowVisible={false}
+              onCrossPress={onClose}
             />
+            <View style={styles.lineIcon}>
+              <ThinLineIcon width={'100%'} height={'100%'} />
+            </View>
           </View>
+          <Search
+            placeholder="Search for categories"
+            handleParentFn={handleSearch}
+            disableOnFocusNavigation
+            marginLeft="0"
+            marginRight="0"
+            marginTop="4"
+          />
 
           <View style={styles.contentSection}>{renderContent()}</View>
 
@@ -224,10 +201,13 @@ const CategoryModal = ({visible, onClose, navigation}) => {
 
       <FilterModal
         ref={filterModalRef}
-        data={subTopicItems}
+        data={subtopics}
         handleParentFn={handleFilterApply}
         isCategoryModal
         topicName={selectedCategory ? selectedCategory.name : 'Category'}
+        navigation={navigation}
+        onCategoryModalClose={onClose}
+        makeCategoryModalVisible={makeCategoryModalVisible}
       />
     </>
   );
@@ -274,7 +254,6 @@ const styles = StyleSheet.create({
   lineIcon: {
     width: wp('100%'),
     height: 1,
-    marginTop: wp('3.2%'),
   },
   mainContainer: {
     flex: 1,

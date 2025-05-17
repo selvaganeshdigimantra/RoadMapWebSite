@@ -28,7 +28,7 @@ import {
 import Search from '../SearchComponent';
 import SubTopicListComponent from '../SubTopicsListComponent';
 import {CustomBottomSheetModal} from './custom-bottom-sheet-modal';
-
+import BackTitleCrossHeader from '../Headers/BackTitleCrossHeader';
 const FilterModal = (props, ref) => {
   const [appliedFilters, setAppliedFilters] = useState([]);
   const selectedFilters = useSelector(
@@ -107,8 +107,9 @@ const FilterModal = (props, ref) => {
   }, []);
 
   const handleOnClose = applyFilterBtnPress => {
+    props.onCategoryModalClose();
     dispatch(toggleFilterModalAction('CLOSE_FILTER_MODAL'));
-    sheetRef.current.close();
+    sheetRef.current?.close();
     if (!applyFilterBtnPress) {
       duplicateAppliedFilters.forEach(item => {
         const index = appliedFilters.findIndex(
@@ -189,9 +190,28 @@ const FilterModal = (props, ref) => {
     openFilterModal();
   }
 
+  const onBackPress = () => {
+    handleOnClose(false);
+    setTimeout(() => {
+      props.makeCategoryModalVisible();
+    }, 300);
+  };
+
   const handleSelectAndContinueBtnPress = () => {
     props.handleParentFn(appliedFilters, appliedFilters.length);
     dispatch(updateSelectedFiltersAction([...appliedFilters]));
+
+    const selectedCategory = props.topicName || 'Category';
+    const selectedSubtopic =
+      appliedFilters.length > 0 ? appliedFilters[0].name : '';
+
+    if (props.navigation) {
+      props.navigation.navigate('AddRoadmapScreen', {
+        selectedCategory: selectedCategory,
+        selectedSubtopic: selectedSubtopic,
+      });
+    }
+
     handleOnClose(true);
     setAppliedFilters([]);
   };
@@ -208,14 +228,24 @@ const FilterModal = (props, ref) => {
       onDismiss={() => handleOnClose(false)}
       handleOnClose={() => handleOnClose(false)}>
       <View style={styles.bottomSheetModalContainer}>
-        <View style={styles.topHeaderContainer}>
-          <Text style={styles.topHeaderText}>Filters: {props.topicName}</Text>
-          <TouchableOpacity onPress={() => handleOnClose(false)}>
-            <View style={styles.crossIcon}>
-              <CrossIconLighter width={'100%'} height={'100%'} />
-            </View>
-          </TouchableOpacity>
-        </View>
+        {props.isCategoryModal ? (
+          <BackTitleCrossHeader
+            navigation={props.navigation}
+            title={'Select topics for ' + props.topicName}
+            isBackArrowVisible
+            onCrossPress={handleOnClose}
+            onBackPress={onBackPress}
+          />
+        ) : (
+          <View style={styles.topHeaderContainer}>
+            <Text style={styles.topHeaderText}>Filters: {props.topicName}</Text>
+            <TouchableOpacity onPress={() => handleOnClose(false)}>
+              <View style={styles.crossIcon}>
+                <CrossIconLighter width={'100%'} height={'100%'} />
+              </View>
+            </TouchableOpacity>
+          </View>
+        )}
         <View style={styles.lineIcon}>
           <ThinLineIcon width={'100%'} height={'100%'} />
         </View>
@@ -223,14 +253,20 @@ const FilterModal = (props, ref) => {
           marginLeft={6.4}
           marginRight={6.4}
           marginTop={6.4}
-          placeholder={'Search'}
+          placeholder={
+            props.isCategoryModal
+              ? 'Search for topics in ' + props.topicName
+              : 'Search'
+          }
           handleParentFn={handleSearchText}
+          disableOnFocusNavigation
         />
         <SubTopicListComponent
           inputSearchText={searchInputText}
-          data={props.data}
+          data={props.data ?? []}
           handleDataFromParentModal={handleDataFromSubtopicListCompnt}
           isCategoryModal={props.isCategoryModal}
+          isButtonVisible
         />
         {!props.isCategoryModal ? (
           <TouchableOpacity onPress={handleApplyFilterBtnPress}>
@@ -286,7 +322,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: wp('5.3334%'),
   },
   lineIcon: {
-    marginTop: wp('3.2%'),
     width: wp('100%'),
     height: 1,
   },
