@@ -1,6 +1,6 @@
 import {useQuery, useMutation, useQueryClient} from '@tanstack/react-query';
 import {webApiClient} from './client/web-api-client';
-import {endpoint} from '../Constant/endpoints';
+import {endpoint} from '../Constant/endpoints.js';
 
 type GetTopicsResponse = {
   topics: {
@@ -60,6 +60,10 @@ type userProfileRequest = {
   }[];
 };
 
+type RegisterSubtopicRequest = {
+  name: string;
+};
+
 const getTopics = async () => {
   try {
     const client = await webApiClient();
@@ -86,7 +90,7 @@ const getSubtopics = async (topicId: string | number) => {
   try {
     const client = await webApiClient();
     const response: GetSubtopicsResponse = await client.get(
-      `/topic/${topicId}/subtopics`,
+      endpoint.GET_SUBTOPICS.replace('{{topicId}}', topicId.toString()),
     );
     return response?.subTopics || [];
   } catch (error) {
@@ -98,10 +102,30 @@ const getSubtopics = async (topicId: string | number) => {
 const updateUserProfile = async (userId: string, data: userProfileRequest) => {
   try {
     const client = await webApiClient();
-    const response = await client.post(`/user/${userId}/update`, data);
+    const response = await client.post(
+      endpoint.UPDATE_USER_PROFILE.replace('{{userId}}', userId),
+      data,
+    );
     return response;
   } catch (error) {
     console.error('Error updating user profile:', error);
+    throw error;
+  }
+};
+
+const registerSubtopic = async (
+  topicId: string | number,
+  data: RegisterSubtopicRequest,
+) => {
+  try {
+    const client = await webApiClient();
+    const response = await client.post(
+      endpoint.REGISTER_SUBTOPIC.replace('{{topicId}}', topicId.toString()),
+      data,
+    );
+    return response;
+  } catch (error) {
+    console.error('Error registering subtopic:', error);
     throw error;
   }
 };
@@ -133,8 +157,6 @@ export function useGetSubtopics(topicId: string | number) {
       }
       return data;
     },
-    enabled: topicId !== -1,
-    staleTime: 5 * 60 * 1000,
   });
 }
 
@@ -151,6 +173,28 @@ export function useUpdateUserProfile(profileId: string) {
     },
     onError: error => {
       console.error('Error updating user profile:', error);
+    },
+  });
+}
+
+export function useRegisterSubtopic() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      topicId,
+      data,
+    }: {
+      topicId: string | number;
+      data: RegisterSubtopicRequest;
+    }) => registerSubtopic(topicId, data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ['subtopics', variables.topicId, 'get'],
+      });
+    },
+    onError: error => {
+      console.error('Error registering subtopic:', error);
     },
   });
 }
