@@ -102,11 +102,6 @@ export function DrawerScreens() {
 
 export const RootStackScreen = ({login, shouldWelcome}) => (
   <RootStack.Navigator headerMode="none">
-    <RootStack.Screen
-      name={ScreenNames.ErrorScreen}
-      component={ErrorScreen}
-      options={{headerShown: false}}
-    />
     {login ? (
       shouldWelcome ? (
         <RootStack.Screen
@@ -128,6 +123,11 @@ export const RootStackScreen = ({login, shouldWelcome}) => (
         options={{headerShown: false}}
       />
     )}
+    <RootStack.Screen
+      name={ScreenNames.ErrorScreen}
+      component={ErrorScreen}
+      options={{headerShown: false}}
+    />
   </RootStack.Navigator>
 );
 

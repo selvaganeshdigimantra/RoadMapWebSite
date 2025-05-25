@@ -1,4 +1,4 @@
-import {navigateToErrorScreen} from '../../src/utils/navigateToErrorScreen';
+import {handleAPIError} from '../../src/utils/handleAPIError';
 
 type HttpMethod = <ResponseType = unknown>(
   url: RequestInfo,
@@ -93,7 +93,7 @@ const fetchWrapper = async <ResponseType = unknown>(
     if (!response.ok) {
       const error = await HttpError.build(url, actualConfig, response);
       error.logToConsole();
-      navigateToErrorScreen(navigation, response);
+      handleAPIError(navigation, response);
       throw error;
     }
 
@@ -105,7 +105,8 @@ const fetchWrapper = async <ResponseType = unknown>(
       return text as unknown as ResponseType;
     }
   } catch (err: any) {
-    navigateToErrorScreen(navigation, err);
+    //TODO error handling should also show toast message
+    handleAPIError(navigation, err);
     throw err;
   }
 };
