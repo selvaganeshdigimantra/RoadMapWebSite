@@ -7,24 +7,10 @@ import ScreenNames from '../../Constant/ScreenNames';
 const ErrorScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const {errorType = 'UNKNOWN', message} = route.params || {};
-
-  let title = 'Something Went Wrong';
-  let description =
-    "We couldn't complete your request. Please try again later.";
-
-  if (errorType === 'NO_INTERNET') {
-    title = 'No Internet Connection';
-    description = 'Please check your internet connection and try again.';
-  } else if (errorType === '400') {
-    title = 'Unauthorized';
-    description = 'You are not authorized to access this resource.';
-  } else if (errorType === '500') {
-    title = 'Server Error';
-    description = 'A server error occurred. Please try again later.';
-  } else if (message) {
-    description = message;
-  }
+  const {
+    title = 'Something Went Wrong',
+    description = "We couldn't complete your request. Please try again later.",
+  } = route.params || {};
 
   return (
     <View style={styles.container}>
