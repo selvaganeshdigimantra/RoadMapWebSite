@@ -88,6 +88,7 @@ function WelcomeScreen(props) {
   );
 
   const handleGetStarted = useCallback(async () => {
+    setLoading(true);
     const [firstName, lastName] = fullName.split(' ');
     const selectedInterests = renderTopicsListArr
       .filter(topic => topic.isChecked)
@@ -109,6 +110,7 @@ function WelcomeScreen(props) {
     });
 
     dispatch(userWelcomed());
+    setLoading(false);
     props.navigation.navigate(ScreenNames.HomeScreen);
   }, [
     fullName,
