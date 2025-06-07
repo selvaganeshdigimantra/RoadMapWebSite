@@ -120,6 +120,10 @@ function WelcomeScreen(props) {
     props.navigation,
   ]);
 
+  if (queryGetTopics.isLoading || queryGetUserDetails.isLoading) {
+    return <Loader />;
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>

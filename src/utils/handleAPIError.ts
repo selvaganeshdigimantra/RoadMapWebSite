@@ -1,7 +1,6 @@
 export function handleAPIError(navigation: any, errorOrResponse: any) {
   if (navigation && typeof navigation.navigate === 'function') {
     let errorType = 'UNKNOWN';
-    let message = '';
     let title = 'Something Went Wrong';
     let description =
       "We couldn't complete your request. Please try again later.";
@@ -37,16 +36,10 @@ export function handleAPIError(navigation: any, errorOrResponse: any) {
       description = 'Please check your internet connection and try again.';
     }
 
-    if (errorOrResponse?.message) {
-      message = errorOrResponse.message;
-      description = errorOrResponse.message;
-    }
-
     //TODO error handling should also show toast message
 
     navigation.navigate('ErrorScreen', {
       errorType,
-      message,
       title,
       description,
     });

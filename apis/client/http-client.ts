@@ -105,8 +105,6 @@ const fetchWrapper = async <ResponseType = unknown>(
       return text as unknown as ResponseType;
     }
   } catch (err: any) {
-    //TODO error handling should also show toast message
-    handleAPIError(navigation, err);
     throw err;
   }
 };
