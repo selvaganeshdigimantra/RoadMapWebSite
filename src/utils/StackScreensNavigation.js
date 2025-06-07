@@ -15,7 +15,6 @@ import Colors from './Colors';
 import ScreenNames from '../../Constant/ScreenNames';
 import WelcomeScreen from '../screens/WelcomeScreen';
 import SearchScreen from '../screens/SearchScreen';
-import ErrorScreen from '../screens/ErrorScreen';
 
 const Stack = createNativeStackNavigator();
 const RootStack = createNativeStackNavigator();
@@ -79,11 +78,6 @@ export const HomeStackScreens = ({navigation, route}) => {
         component={SearchScreen}
         options={{headerShown: false}}
       />
-      <Stack.Screen
-        name={ScreenNames.ErrorScreen}
-        component={ErrorScreen}
-        options={{headerShown: false}}
-      />
     </HomeStack.Navigator>
   );
 };
@@ -123,11 +117,6 @@ export const RootStackScreen = ({login, shouldWelcome}) => (
         options={{headerShown: false}}
       />
     )}
-    <RootStack.Screen
-      name={ScreenNames.ErrorScreen}
-      component={ErrorScreen}
-      options={{headerShown: false}}
-    />
   </RootStack.Navigator>
 );
 

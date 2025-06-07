@@ -1,5 +1,3 @@
-import {handleAPIError} from '../../src/utils/handleAPIError';
-
 type HttpMethod = <ResponseType = unknown>(
   url: RequestInfo,
   config?: RequestInit,
@@ -42,6 +40,7 @@ export class HttpError extends Error {
     const error = new HttpError(message);
     error.url = url;
     error.requestConfig = requestConfig;
+    error.rawResponse = rawResponse;
     // converts the response into a plain object so it can be logged in the console and added to the DOM
     error.response = {
       headers: Object.fromEntries(rawResponse.headers),
@@ -73,8 +72,8 @@ export class HttpError extends Error {
 
 const fetchWrapper = async <ResponseType = unknown>(
   url: RequestInfo,
+
   config: RequestInit & {body?: any},
-  navigation?: any,
 ): Promise<ResponseType> => {
   const actualConfig: RequestInit = {
     ...config,
@@ -85,29 +84,23 @@ const fetchWrapper = async <ResponseType = unknown>(
   if (config.body && !isFormData) {
     actualConfig.body = JSON.stringify(config.body);
   }
+  const response = await fetch(url, {
+    ...actualConfig,
+  });
+
+  if (!response.ok) {
+    const error = await HttpError.build(url, actualConfig, response);
+    error.logToConsole();
+    throw error;
+  }
+
+  // try to parse response as JSON. If it fails, return the raw response string
+  const text = await response.text();
   try {
-    const response = await fetch(url, {
-      ...actualConfig,
-    });
-
-    if (!response.ok) {
-      const error = await HttpError.build(url, actualConfig, response);
-      error.logToConsole();
-      handleAPIError(navigation, response);
-      throw error;
-    }
-
-    const text = await response.text();
-    try {
-      const json = JSON.parse(text);
-      return json;
-    } catch {
-      return text as unknown as ResponseType;
-    }
-  } catch (err: any) {
-    //TODO error handling should also show toast message
-    handleAPIError(navigation, err);
-    throw err;
+    const json = JSON.parse(text);
+    return json;
+  } catch {
+    return text as unknown as ResponseType;
   }
 };
 
@@ -133,20 +126,15 @@ export function createHttpClient(
   baseUrl: RequestInfo,
   defaultHeaders: object = {},
   defaultConfig?: () => RequestInit,
-  navigation?: any, // Pass navigation if available
 ): HttpClient {
   return {
     get: (url, config) =>
-      fetchWrapper(
-        `${baseUrl}${url}`,
-        {
-          method: 'GET',
-          ...defaultConfig?.(),
-          ...config,
-          headers: Object.assign({}, defaultHeaders, config?.headers),
-        },
-        navigation,
-      ),
+      fetchWrapper(`${baseUrl}${url}`, {
+        method: 'GET',
+        ...defaultConfig?.(),
+        ...config,
+        headers: Object.assign({}, defaultHeaders, config?.headers),
+      }),
     post: (url, body, config) =>
       fetchWrapper(
         `${baseUrl}${url}`,
@@ -155,7 +143,6 @@ export function createHttpClient(
           ...config,
           headers: Object.assign({}, defaultHeaders, config?.headers),
         }),
-        navigation,
       ),
     put: (url, body, config) =>
       fetchWrapper(
@@ -164,7 +151,6 @@ export function createHttpClient(
           ...config,
           headers: Object.assign({}, defaultHeaders, config?.headers),
         }),
-        navigation,
       ),
     patch: (url, body, config) =>
       fetchWrapper(
@@ -174,18 +160,13 @@ export function createHttpClient(
           ...config,
           headers: Object.assign({}, defaultHeaders, config?.headers),
         }),
-        navigation,
       ),
     delete: (url, config) =>
-      fetchWrapper(
-        `${baseUrl}${url}`,
-        {
-          method: 'DELETE',
-          ...defaultConfig?.(),
-          ...config,
-          headers: Object.assign({}, defaultHeaders, config?.headers),
-        },
-        navigation,
-      ),
+      fetchWrapper(`${baseUrl}${url}`, {
+        method: 'DELETE',
+        ...defaultConfig?.(),
+        ...config,
+        headers: Object.assign({}, defaultHeaders, config?.headers),
+      }),
   };
 }
