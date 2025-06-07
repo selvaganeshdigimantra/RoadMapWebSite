@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useMemo, useCallback} from 'react';
 import {
   View,
   StyleSheet,
@@ -19,148 +19,125 @@ import {
   toggleFilterModalAction,
   updateSelectedFiltersAction,
 } from '../Redux/Actions/HomeScreen-Actions';
+import {useGetSubtopics} from '../../apis/apis';
+import Loader from '../components/Loader';
 
 function TopicScreen(props) {
-  const topicName = props.route.params.topicName;
+  const {topicName, topicId} = props.route.params;
   const dispatch = useDispatch();
   const selectedFilters = useSelector(
     state => state.selectedFiltersReducer.filters,
   );
   const [filterNo, setFilterNo] = useState(0);
   const [showFilterTag, setShowFilterTag] = useState(false);
-  const [subTopicListArrSt, setShowTopicListArrSt] = useState([]);
-  const [subTopicItemsSt, setSubTopicItemsSt] = useState([]);
+  const [filteredSubtopics, setFilteredSubtopics] = useState([]);
 
-  const subTopicListArr = [
-    {id: 1, name: 'DSA', isChecked: false},
-    {id: 2, name: 'Python', isChecked: false},
-    {id: 3, name: 'Java', isChecked: false},
-    {id: 6, name: 'C++', isChecked: false},
-    {id: 9, name: 'Ruby', isChecked: false},
-  ];
+  const {data: subtopicsData, isLoading} = useGetSubtopics(topicId);
 
-  const subTopicItems = [
-    {id: 1, name: 'DSA', isChecked: false},
-    {id: 2, name: 'Python', isChecked: false},
-    {id: 3, name: 'Java', isChecked: false},
-    {id: 4, name: 'Web3', isChecked: false},
-    {id: 5, name: 'NFTs', isChecked: false},
-    {id: 6, name: 'C++', isChecked: false},
-    {id: 7, name: 'Backend', isChecked: false},
-    {id: 8, name: 'Full Stack Web', isChecked: false},
-    {id: 9, name: 'Ruby', isChecked: false},
-    {id: 10, name: 'Data Structures', isChecked: false},
-    {id: 11, name: 'Object Oriented Programming', isChecked: false},
-  ];
+  const subtopicList = useMemo(() => {
+    return subtopicsData || [];
+  }, [subtopicsData]);
 
-  const [renderSubtopicListArr, setRenderSubtopicListArr] = useState([]);
-  const [renderSubTopicItems, setRenderSubTopicItems] = useState([]);
+  const displaySubtopics = useMemo(() => {
+    if (showFilterTag) {
+      return selectedFilters;
+    }
+    return filteredSubtopics.length > 0 ? filteredSubtopics : subtopicList;
+  }, [showFilterTag, selectedFilters, filteredSubtopics, subtopicList]);
 
-  subTopicListArrSt.map(item => {
-    const dupItem = {...item};
-    dupItem.isChecked = false;
-    subTopicListArr.push(dupItem);
-    return null;
-  });
-
-  subTopicItemsSt.map(item => {
-    const dupItem = {...item};
-    dupItem.isChecked = false;
-    subTopicItems.push(dupItem);
-    return null;
-  });
+  const modalSubtopics = useMemo(() => {
+    return filteredSubtopics.length > 0 ? filteredSubtopics : subtopicList;
+  }, [filteredSubtopics, subtopicList]);
 
   useEffect(() => {
     if (selectedFilters.length !== 0) {
-      let duplicateRenderSubTopicArr = [];
-      if (showFilterTag) {
-        duplicateRenderSubTopicArr = [...subTopicItems];
-      } else {
-        duplicateRenderSubTopicArr = [...subTopicListArr];
-      }
+      let remainingSubtopics = [...subtopicList];
 
       selectedFilters.forEach(item => {
         const itemDup = {...item};
         itemDup.isChecked = false;
-        const index = duplicateRenderSubTopicArr.findIndex(
+        const index = remainingSubtopics.findIndex(
           obj => JSON.stringify(obj) === JSON.stringify(itemDup),
         );
         if (index > -1) {
-          duplicateRenderSubTopicArr.splice(index, 1);
+          remainingSubtopics.splice(index, 1);
         }
       });
 
-      if (showFilterTag) {
-        setRenderSubtopicListArr([...selectedFilters]);
+      setFilteredSubtopics([...selectedFilters, ...remainingSubtopics]);
+    } else {
+      setFilteredSubtopics([...subtopicList]);
+    }
+  }, [selectedFilters, subtopicList]);
+
+  const handleFilterModalFn = useCallback(
+    (updatedSubtopicArr, filterNoArg) => {
+      if (updatedSubtopicArr.length !== 0) {
+        setFilteredSubtopics([...updatedSubtopicArr]);
+        setFilterNo(filterNoArg);
+        setShowFilterTag(true);
       } else {
-        setRenderSubtopicListArr([
-          ...selectedFilters,
-          ...duplicateRenderSubTopicArr,
-        ]);
+        setFilteredSubtopics([...subtopicList]);
+        setFilterNo(0);
+        setShowFilterTag(false);
       }
-      setRenderSubTopicItems([
-        ...selectedFilters,
-        ...duplicateRenderSubTopicArr,
-      ]);
-    } else {
-      setRenderSubtopicListArr([...subTopicListArr]);
-      setRenderSubTopicItems([...subTopicItems]);
-    }
-  }, [selectedFilters]);
+    },
+    [subtopicList],
+  );
 
-  const handleFilterModalFn = (updatedSubtopicArr, filterNoArg) => {
-    if (updatedSubtopicArr.length !== 0) {
-      setRenderSubtopicListArr([...updatedSubtopicArr]);
-      setFilterNo(filterNoArg);
-      setShowFilterTag(true);
-    } else {
-      setRenderSubTopicItems([...subTopicListArr]);
-      setFilterNo(0);
-      setShowFilterTag(false);
-    }
-  };
-
-  const handleFilterTagPress = () => {
-    const duplicateRenderSubTopicArr = [...subTopicItems];
+  const handleFilterTagPress = useCallback(() => {
+    const remainingSubtopics = [...subtopicList];
     selectedFilters.forEach(item => {
       const itemDup = {...item};
       itemDup.isChecked = false;
-      const index = duplicateRenderSubTopicArr.findIndex(
+      const index = remainingSubtopics.findIndex(
         obj => JSON.stringify(obj) === JSON.stringify(itemDup),
       );
       if (index > -1) {
-        duplicateRenderSubTopicArr.splice(index, 1);
+        remainingSubtopics.splice(index, 1);
       }
     });
 
-    setRenderSubTopicItems([...selectedFilters, ...duplicateRenderSubTopicArr]);
+    setFilteredSubtopics([...selectedFilters, ...remainingSubtopics]);
     dispatch(toggleFilterModalAction('OPEN_FILTER_MODAL'));
-  };
+  }, [subtopicList, selectedFilters, dispatch]);
 
-  const handleSubtopicTagFn = (item, isChecked) => {
-    let duplicateFilterArrChecked = [];
-    if (showFilterTag || (!showFilterTag && !isChecked)) {
-      duplicateFilterArrChecked = [...selectedFilters];
+  const handleSubtopicTagFn = useCallback(
+    (item, isChecked) => {
+      let duplicateFilterArrChecked = [];
+      if (showFilterTag || (!showFilterTag && !isChecked)) {
+        duplicateFilterArrChecked = [...selectedFilters];
 
-      const index = duplicateFilterArrChecked.indexOf(item);
-      if (index > -1) {
-        duplicateFilterArrChecked.splice(index, 1);
+        const index = duplicateFilterArrChecked.indexOf(item);
+        if (index > -1) {
+          duplicateFilterArrChecked.splice(index, 1);
+        }
+      } else {
+        duplicateFilterArrChecked = [...selectedFilters];
+        const dupItem = {...item};
+        dupItem.isChecked = isChecked;
+        duplicateFilterArrChecked.push(dupItem);
       }
-    } else {
-      duplicateFilterArrChecked = [...selectedFilters];
-      const dupItem = {...item};
-      dupItem.isChecked = isChecked;
-      duplicateFilterArrChecked.push(dupItem);
-    }
-    dispatch(updateSelectedFiltersAction([...duplicateFilterArrChecked]));
-    setFilterNo(duplicateFilterArrChecked.length);
-    if (duplicateFilterArrChecked.length === 0) {
-      setFilterNo(0);
-      setShowFilterTag(false);
-      setRenderSubtopicListArr([...subTopicListArr]);
-      dispatch(updateSelectedFiltersAction([]));
-    }
-  };
+      dispatch(updateSelectedFiltersAction([...duplicateFilterArrChecked]));
+      setFilterNo(duplicateFilterArrChecked.length);
+      if (duplicateFilterArrChecked.length === 0) {
+        setFilterNo(0);
+        setShowFilterTag(false);
+        setFilteredSubtopics([...subtopicList]);
+        dispatch(updateSelectedFiltersAction([]));
+      }
+    },
+    [showFilterTag, selectedFilters, dispatch, subtopicList],
+  );
+
+  if (subtopicList && subtopicList?.length === 0) {
+    //TODO show No subtopics found message screen here
+    return;
+  }
+
+  if (isLoading) {
+    return <Loader />;
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -189,7 +166,7 @@ function TopicScreen(props) {
                 <FilterTag title={`Filters (${filterNo})`} />
               </TouchableOpacity>
             ) : null}
-            {renderSubtopicListArr.map(item => (
+            {displaySubtopics.map(item => (
               <SubtopicTag
                 key={item.id}
                 item={item}
@@ -230,7 +207,7 @@ function TopicScreen(props) {
         <View style={styles.emptyContainer} />
       </ScrollView>
       <FilterModal
-        data={renderSubTopicItems}
+        data={modalSubtopics}
         handleParentFn={handleFilterModalFn}
         topicName={topicName}
       />
