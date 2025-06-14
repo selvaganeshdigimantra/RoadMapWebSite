@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState, useMemo, useCallback} from 'react';
 import {
   StyleSheet,
   View,
@@ -6,6 +6,7 @@ import {
   Platform,
   ScrollView,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -22,32 +23,91 @@ import CommentIcon from '../../assets/Icons/CommentIcon.svg';
 import BookmarkFilledIcon from '../../assets/Icons/BookmarkFilledIcon.svg';
 import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
 import {useRoute} from '@react-navigation/native';
+import {usePublishRoadmap} from '../../apis/apis';
+import {currentUser} from '../utils/AuthListener';
 
 //TODO text in description cutting from right.
 //TODO text align should be proper in paaragraphs
 //TODO back button in BackScreenHeader navigating to different screen
 //TODO toggle insightful/comment/bookmark And edit/puiblish buttons based on respenctive page conditions
 function ViewRoadmapScreen() {
+  const [isPublishing, setIsPublishing] = useState(false);
+
   const roadmapStepsData = useSelector(
     state => state.addRoadmapStepsDataReducer.roadmapStepsData,
   );
-  const roadmapStepsDataDuplicate = [...roadmapStepsData];
-  const roadmapStepDataFirstObject = roadmapStepsDataDuplicate[0];
-  const roadmapStepsDataArrlength = roadmapStepsDataDuplicate.length;
-  const roadmapStepsRenderMapDataArr = roadmapStepsDataDuplicate.splice(
-    1,
-    roadmapStepsDataArrlength,
+
+  const publishRoadmapMutation = usePublishRoadmap();
+
+  const roadmapStepsDataDuplicate = useMemo(
+    () => [...roadmapStepsData],
+    [roadmapStepsData],
   );
+  const roadmapStepDataFirstObject = useMemo(
+    () => roadmapStepsDataDuplicate[0],
+    [roadmapStepsDataDuplicate],
+  );
+  const roadmapStepsDataArrlength = roadmapStepsDataDuplicate.length;
+  const roadmapStepsRenderMapDataArr = useMemo(
+    () => roadmapStepsDataDuplicate.splice(1, roadmapStepsDataArrlength),
+    [roadmapStepsDataDuplicate, roadmapStepsDataArrlength],
+  );
+
   const route = useRoute();
-  const {showPublishButton} = route.params;
+  const {showPublishButton, selectedSubtopic} = route.params || {};
 
-  const handlePublishOnPress = props => {
-    //TODO write logic here for on press publish button
-  };
+  const transformRoadmapData = useCallback(() => {
+    const roadmapSteps = roadmapStepsRenderMapDataArr.map(step => ({
+      heading: step.stepTitle || '',
+      description: step.stepDescription || '',
+      duration: step.stepDurationNumber || 0,
+      linked_roadmap_id: step.existingRoadmap ? 1 : null,
+    }));
 
-  const handleEditOnPress = props => {
+    const user = currentUser();
+    const authorId = user ? user.uid : -1;
+
+    const subtopicId = selectedSubtopic?.id ? selectedSubtopic?.id : -1;
+
+    return {
+      author_id: authorId,
+      subtopic_id: subtopicId,
+      heading: roadmapStepDataFirstObject.roadmapTitle || '',
+      description: roadmapStepDataFirstObject.roadmapDescription || '',
+      roadmap_steps: roadmapSteps,
+    };
+  }, [
+    roadmapStepsRenderMapDataArr,
+    roadmapStepDataFirstObject,
+    selectedSubtopic,
+  ]);
+
+  //TODO Currently using alerts, it should be replaced by toast messages
+  const handlePublishOnPress = useCallback(async () => {
+    try {
+      setIsPublishing(true);
+
+      const roadmapData = transformRoadmapData();
+
+      await publishRoadmapMutation.mutateAsync(roadmapData);
+
+      Alert.alert('Success', 'Your roadmap has been published successfully!', [
+        {
+          text: 'OK',
+        },
+      ]);
+    } catch (error) {
+      Alert.alert('Error', 'Failed to publish roadmap. Please try again.', [
+        {text: 'OK'},
+      ]);
+    } finally {
+      setIsPublishing(false);
+    }
+  }, [transformRoadmapData, publishRoadmapMutation]);
+
+  const handleEditOnPress = useCallback(() => {
     //TODO write logic here for on press edit button
-  };
+  }, []);
 
   //TODO remove comments in future
   return (
@@ -110,9 +170,25 @@ function ViewRoadmapScreen() {
                 <Text style={styles.editText}>Edit</Text>
               </View>
             </TouchableOpacity>
-            <TouchableOpacity onPress={handlePublishOnPress}>
-              <View style={styles.publishContainer}>
-                <Text style={styles.publishText}>Publish</Text>
+            <TouchableOpacity
+              onPress={handlePublishOnPress}
+              disabled={isPublishing || publishRoadmapMutation.isPending}>
+              <View
+                style={[
+                  styles.publishContainer,
+                  (isPublishing || publishRoadmapMutation.isPending) &&
+                    styles.publishContainerDisabled,
+                ]}>
+                <Text
+                  style={[
+                    styles.publishText,
+                    (isPublishing || publishRoadmapMutation.isPending) &&
+                      styles.publishTextDisabled,
+                  ]}>
+                  {isPublishing || publishRoadmapMutation.isPending
+                    ? 'Publishing...'
+                    : 'Publish'}
+                </Text>
               </View>
             </TouchableOpacity>
           </View>
@@ -256,5 +332,13 @@ const styles = StyleSheet.create({
     fontFamily: 'BeVietnamProSemiBold',
     fontSize: wp('4.2667%'),
     color: Colors.whiteBackgroundColor,
+  },
+  publishContainerDisabled: {
+    backgroundColor: Colors.greyShadeFontColor,
+    opacity: 0.6,
+  },
+  publishTextDisabled: {
+    color: Colors.whiteBackgroundColor,
+    opacity: 0.8,
   },
 });

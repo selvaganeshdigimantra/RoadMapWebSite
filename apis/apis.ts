@@ -64,6 +64,25 @@ type RegisterSubtopicRequest = {
   name: string;
 };
 
+type PublishRoadmapRequest = {
+  author_id: number;
+  subtopic_id: number;
+  heading: string;
+  description: string;
+  roadmap_steps: {
+    heading: string;
+    description: string;
+    duration: number;
+    linked_roadmap_id?: number | null;
+  }[];
+};
+
+type PublishRoadmapResponse = {
+  success: boolean;
+  roadmap_id?: number;
+  message?: string;
+};
+
 const getTopics = async () => {
   try {
     const client = await webApiClient();
@@ -126,6 +145,20 @@ const registerSubtopic = async (
     return response;
   } catch (error) {
     console.error('Error registering subtopic:', error);
+    throw error;
+  }
+};
+
+const publishRoadmap = async (data: PublishRoadmapRequest) => {
+  try {
+    const client = await webApiClient();
+    const response: PublishRoadmapResponse = await client.post(
+      endpoint.PUBLISH_ROADMAP,
+      data,
+    );
+    return response;
+  } catch (error) {
+    console.error('Error publishing roadmap:', error);
     throw error;
   }
 };
@@ -195,6 +228,22 @@ export function useRegisterSubtopic() {
     },
     onError: error => {
       console.error('Error registering subtopic:', error);
+    },
+  });
+}
+
+export function usePublishRoadmap() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: PublishRoadmapRequest) => publishRoadmap(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['topics', 'get'],
+      });
+    },
+    onError: error => {
+      console.error('Error publishing roadmap:', error);
     },
   });
 }
