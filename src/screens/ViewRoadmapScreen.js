@@ -25,6 +25,8 @@ import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
 import {useRoute} from '@react-navigation/native';
 import {usePublishRoadmap} from '../../apis/apis';
 import {currentUser} from '../utils/AuthListener';
+import CommentBottomSheet from '../components/Modals/CommentBottomSheet';
+import {useComments} from '../common-hook/useComments';
 
 //TODO text in description cutting from right.
 //TODO text align should be proper in paaragraphs
@@ -32,6 +34,14 @@ import {currentUser} from '../utils/AuthListener';
 //TODO toggle insightful/comment/bookmark And edit/puiblish buttons based on respenctive page conditions
 function ViewRoadmapScreen() {
   const [isPublishing, setIsPublishing] = useState(false);
+
+  const {
+    comments,
+    isCommentModalVisible,
+    handleCommentPress,
+    handleCloseCommentModal,
+    handleAddComment,
+  } = useComments();
 
   const roadmapStepsData = useSelector(
     state => state.addRoadmapStepsDataReducer.roadmapStepsData,
@@ -214,6 +224,7 @@ function ViewRoadmapScreen() {
                       <CommentIcon width={'100%'} height={'100%'} />
                     }
                     showNumber
+                    onPress={handleCommentPress}
                   />
                 </View>
               </View>
@@ -230,6 +241,13 @@ function ViewRoadmapScreen() {
           </View>
         )}
       </ScrollView>
+
+      <CommentBottomSheet
+        visible={isCommentModalVisible}
+        onClose={handleCloseCommentModal}
+        comments={comments}
+        onAddComment={handleAddComment}
+      />
     </SafeAreaView>
   );
 }

@@ -9,74 +9,97 @@ import InsightfulFilledIcon from '../../assets/Icons/InsightfulFilledIcon.svg';
 import CommentIcon from '../../assets/Icons/CommentIcon.svg';
 import BookmarkFilledIcon from '../../assets/Icons/BookmarkFilledIcon.svg';
 import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
+import CommentBottomSheet from './Modals/CommentBottomSheet';
+import {useComments} from '../common-hook/useComments';
 
 //TODO : bullet point used in below code should be centered aligned
 function RoadmapPreviewBox(props) {
+  const {
+    comments,
+    isCommentModalVisible,
+    handleCommentPress,
+    handleCloseCommentModal,
+    handleAddComment,
+  } = useComments();
+
   return (
-    <View style={styles.outsideContainer}>
-      <TouchableOpacity
-        activeOpacity={1.0}
-        onPress={() =>
-          props.navigation.navigate('ViewRoadmapScreen', {
-            showPublishButton: false,
-          })
-        }>
-        <View style={styles.container}>
-          <View style={styles.insideContainer}>
-            <HeaderProfileComponent
-              personName={'Keerti Reddy'}
-              heading={'Software Engineer @ Google'}
-            />
-            <Text numberOfLines={2} style={styles.headingTextStyle}>
-              How I Landed Job At Google
-            </Text>
-            <Text numberOfLines={2} style={styles.descriptionTextStyle}>
-              This is story of how I landed the job. I didn't have much
-              full-time work experience but my projects...
-            </Text>
-            <Text numberOfLines={1} style={styles.dateAndTimeTextStyle}>
-              Today <Text style={styles.bulletPointTextStyle}> {'\u2B24'}</Text>{' '}
-              12:30PM{' '}
-              <Text style={styles.bulletPointTextStyle}> {'\u2B24'} </Text> 12
-              months duration
-            </Text>
-            <View style={styles.buttonConatiner}>
-              <View style={styles.leftSieButtonContainer}>
-                <IconAndInfoButton
-                  number={props.numberOfInsightfuls}
-                  UnfilledIcon={
-                    <InsightfulUnfilledIcon width={'100%'} height={'100%'} />
-                  }
-                  filledIcon={
-                    <InsightfulFilledIcon width={'100%'} height={'100%'} />
-                  }
-                  showNumber
-                />
-                <View style={styles.leftSieSecondButtonContainer}>
+    <>
+      <View style={styles.outsideContainer}>
+        <TouchableOpacity
+          activeOpacity={1.0}
+          onPress={() =>
+            props.navigation.navigate('ViewRoadmapScreen', {
+              showPublishButton: false,
+            })
+          }>
+          <View style={styles.container}>
+            <View style={styles.insideContainer}>
+              <HeaderProfileComponent
+                personName={'Keerti Reddy'}
+                heading={'Software Engineer @ Google'}
+              />
+              <Text numberOfLines={2} style={styles.headingTextStyle}>
+                How I Landed Job At Google
+              </Text>
+              <Text numberOfLines={2} style={styles.descriptionTextStyle}>
+                This is story of how I landed the job. I didn't have much
+                full-time work experience but my projects...
+              </Text>
+              <Text numberOfLines={1} style={styles.dateAndTimeTextStyle}>
+                Today{' '}
+                <Text style={styles.bulletPointTextStyle}> {'\u2B24'}</Text>{' '}
+                12:30PM{' '}
+                <Text style={styles.bulletPointTextStyle}> {'\u2B24'} </Text> 12
+                months duration
+              </Text>
+              <View style={styles.buttonConatiner}>
+                <View style={styles.leftSieButtonContainer}>
                   <IconAndInfoButton
-                    number={props.numberOfComments}
-                    filledIcon={<CommentIcon width={'100%'} height={'100%'} />}
+                    number={props.numberOfInsightfuls}
                     UnfilledIcon={
-                      <CommentIcon width={'100%'} height={'100%'} />
+                      <InsightfulUnfilledIcon width={'100%'} height={'100%'} />
+                    }
+                    filledIcon={
+                      <InsightfulFilledIcon width={'100%'} height={'100%'} />
                     }
                     showNumber
                   />
+                  <View style={styles.leftSieSecondButtonContainer}>
+                    <IconAndInfoButton
+                      number={props.numberOfComments}
+                      filledIcon={
+                        <CommentIcon width={'100%'} height={'100%'} />
+                      }
+                      UnfilledIcon={
+                        <CommentIcon width={'100%'} height={'100%'} />
+                      }
+                      showNumber
+                      onPress={handleCommentPress}
+                    />
+                  </View>
                 </View>
+                <IconAndInfoButton
+                  filledIcon={
+                    <BookmarkFilledIcon width={'100%'} height={'100%'} />
+                  }
+                  UnfilledIcon={
+                    <BookmarkUnfilledIcon width={'100%'} height={'100%'} />
+                  }
+                  showNumber={false}
+                />
               </View>
-              <IconAndInfoButton
-                filledIcon={
-                  <BookmarkFilledIcon width={'100%'} height={'100%'} />
-                }
-                UnfilledIcon={
-                  <BookmarkUnfilledIcon width={'100%'} height={'100%'} />
-                }
-                showNumber={false}
-              />
             </View>
           </View>
-        </View>
-      </TouchableOpacity>
-    </View>
+        </TouchableOpacity>
+      </View>
+
+      <CommentBottomSheet
+        visible={isCommentModalVisible}
+        onClose={handleCloseCommentModal}
+        comments={comments}
+        onAddComment={handleAddComment}
+      />
+    </>
   );
 }
 

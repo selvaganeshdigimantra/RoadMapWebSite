@@ -6,8 +6,16 @@ import Colors from '../../utils/Colors';
 function IconAndInfoButton(props) {
   const [pressed, setPressed] = useState(false);
 
+  const handlePress = () => {
+    if (props.onPress) {
+      props.onPress();
+    } else {
+      setPressed(!pressed);
+    }
+  };
+
   return (
-    <TouchableOpacity activeOpacity={1.0} onPress={() => setPressed(!pressed)}>
+    <TouchableOpacity activeOpacity={1.0} onPress={handlePress}>
       <View style={styles.container}>
         {pressed ? (
           <View style={styles.iconStyle}>{props.filledIcon}</View>
