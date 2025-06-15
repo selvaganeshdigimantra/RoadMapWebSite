@@ -10,4 +10,5 @@ export default {
   SignupScreen: 'SignupScreen',
   WelcomeScreen: 'WelcomeScreen',
   SearchScreen: 'SearchScreen',
+  ErrorScreen: 'ErrorScreen',
 };
