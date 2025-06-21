@@ -27,7 +27,7 @@ import {useRoute} from '@react-navigation/native';
 //TODO text align should be proper in paaragraphs
 //TODO back button in BackScreenHeader navigating to different screen
 //TODO toggle insightful/comment/bookmark And edit/puiblish buttons based on respenctive page conditions
-function ViewRoadmapScreen() {
+function ViewRoadmapScreen(props) {
   const roadmapStepsData = useSelector(
     state => state.addRoadmapStepsDataReducer.roadmapStepsData,
   );
@@ -52,7 +52,7 @@ function ViewRoadmapScreen() {
   //TODO remove comments in future
   return (
     <SafeAreaView style={styles.container}>
-      <BackScreenHeader />
+      <BackScreenHeader navigation={props.navigation} />
       <ScrollView
         style={styles.scrollViewStyle}
         showsHorizontalScrollIndicator={false}>
