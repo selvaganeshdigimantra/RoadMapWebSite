@@ -9,7 +9,7 @@
 /* Begin PBXBuildFile section */
 		00E356F31AD99517003FC87E /* roadmapTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 00E356F21AD99517003FC87E /* roadmapTests.m */; };
 		0C80B921A6F3F58F76C31292 /* libPods-roadmap.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-roadmap.a */; };
-		106CF4F52D8819FD00181564 /* main.jsbundle in Resources */ = {isa = PBXBuildFile; fileRef = 106CF4F42D8819FD00181564 /* main.jsbundle */; };
+		10A52AC32DD471B900433933 /* main.jsbundle in Resources */ = {isa = PBXBuildFile; fileRef = 10A52AC22DD471B900433933 /* main.jsbundle */; };
 		10A5B1492D3B91290091D111 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 10A5B1482D3B91290091D111 /* GoogleService-Info.plist */; };
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
@@ -36,7 +36,7 @@
 		00E356EE1AD99517003FC87E /* roadmapTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = roadmapTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		00E356F21AD99517003FC87E /* roadmapTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = roadmapTests.m; sourceTree = "<group>"; };
-		106CF4F42D8819FD00181564 /* main.jsbundle */ = {isa = PBXFileReference; lastKnownFileType = text; path = main.jsbundle; sourceTree = "<group>"; };
+		10A52AC22DD471B900433933 /* main.jsbundle */ = {isa = PBXFileReference; lastKnownFileType = text; path = main.jsbundle; sourceTree = "<group>"; };
 		10A5B1482D3B91290091D111 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* roadmap.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = roadmap.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = roadmap/AppDelegate.h; sourceTree = "<group>"; };
@@ -139,7 +139,7 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
-				106CF4F42D8819FD00181564 /* main.jsbundle */,
+				10A52AC22DD471B900433933 /* main.jsbundle */,
 				10A5B1482D3B91290091D111 /* GoogleService-Info.plist */,
 				13B07FAE1A68108700A75B9A /* roadmap */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
@@ -269,7 +269,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				106CF4F52D8819FD00181564 /* main.jsbundle in Resources */,
+				10A52AC32DD471B900433933 /* main.jsbundle in Resources */,
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				50EEB43B5D4B4620A7A1599E /* BeVietnamProBold.ttf in Resources */,

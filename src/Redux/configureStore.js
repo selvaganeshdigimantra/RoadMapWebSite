@@ -13,7 +13,7 @@ import {
   selectedFiltersReducer,
 } from './Reducers/HomeScreen-Reducer';
 
-const whitelistStateArray = [];
+const whitelistStateArray = ['authReducer'];
 
 const allReducersList = {
   durationModalVisibleReducer,
