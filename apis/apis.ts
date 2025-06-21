@@ -2,6 +2,42 @@ import {useQuery, useMutation, useQueryClient} from '@tanstack/react-query';
 import {webApiClient} from './client/web-api-client';
 import {endpoint} from '../Constant/endpoints.js';
 
+type User = {
+  id: string;
+  full_name: string;
+  headline: string;
+  description: string;
+  linkedin_url: string;
+  instagram_url: string;
+  city: string;
+  country: string;
+  user_experiences: [];
+  user_educations: [];
+  created_roadmaps: [];
+};
+
+type Step = {
+  id: number;
+  heading: string;
+  description: string;
+  duration: number;
+  linked_roadmap: Roadmap;
+};
+
+type Roadmap = {
+  id: number;
+  author: User;
+  heading: string;
+  description: string;
+  created_at: string;
+  duration_in_seconds: number;
+  number_of_likes: number;
+  number_of_comments: number;
+  is_saved: boolean;
+  can_edit: boolean;
+  steps: Step[];
+};
+
 type GetTopicsResponse = {
   topics: {
     id: string;
@@ -10,20 +46,8 @@ type GetTopicsResponse = {
 };
 
 type GetUserProfileResponse = {
-  data: {
-    id: string;
-    full_name: string;
-    headline: string;
-    description: string;
-    linkedin_url: string;
-    instagram_url: string;
-    city: string;
-    country: string;
-    user_experiences: [];
-    user_educations: [];
-    created_roadmaps: [];
-  };
-  success: true;
+  data: User;
+  success: boolean;
 };
 
 type GetSubtopicsResponse = {
@@ -31,6 +55,16 @@ type GetSubtopicsResponse = {
     id: string;
     name: string;
   }[];
+};
+
+type getTopMapsResponse = {
+  roadmaps: Roadmap[];
+  success: boolean;
+};
+
+type getRecommendedMapsResponse = {
+  roadmaps: Roadmap[];
+  success: boolean;
 };
 
 type userProfileRequest = {
@@ -99,6 +133,30 @@ const getSubtopics = async (topicId: string | number) => {
   }
 };
 
+const getTopMaps = async () => {
+  try {
+    const client = await webApiClient();
+    const response: getTopMapsResponse = await client.get(
+      endpoint.GET_TOP_MAPS.replace('{{maximumSize}}', '3'),
+    );
+    return response?.roadmaps || [];
+  } catch (error) {
+    console.error('Error fetching top maps:', error);
+  }
+};
+
+const getRecommendedMaps = async () => {
+  try {
+    const client = await webApiClient();
+    const response: getRecommendedMapsResponse = await client.get(
+      endpoint.GET_RECOMMENDED_MAPS.replace('{{maximumSize}}', '3'),
+    );
+    return response?.roadmaps || [];
+  } catch (error) {
+    console.error('Error fetching recommended maps:', error);
+  }
+};
+
 const updateUserProfile = async (userId: string, data: userProfileRequest) => {
   try {
     const client = await webApiClient();
@@ -157,6 +215,20 @@ export function useGetSubtopics(topicId: string | number) {
       }
       return data;
     },
+  });
+}
+
+export function useGetTopMaps() {
+  return useQuery({
+    queryKey: ['topMaps', 'get'],
+    queryFn: () => getTopMaps(),
+  });
+}
+
+export function useGetRecommendedMaps() {
+  return useQuery({
+    queryKey: ['recommendedMaps', 'get'],
+    queryFn: () => getRecommendedMaps(),
   });
 }
 
