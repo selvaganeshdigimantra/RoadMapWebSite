@@ -100,7 +100,6 @@ const getSubtopics = async (topicId: string | number, navigation?: any) => {
     return response?.subTopics || [];
   } catch (error) {
     console.error('Error fetching subtopics:', error);
-    return [];
   }
 };
 
@@ -125,7 +124,7 @@ const registerSubtopic = async (
 export function useGetSubtopics(topicId: string | number) {
   const navigation = useNavigation();
   return useQuery({
-    queryKey: ['subtopics', topicId, 'get'],
+    queryKey: ['subtopics', topicId.toString(), 'get'],
     queryFn: () => getSubtopics(topicId, navigation),
     select: data => {
       if (data && Array.isArray(data)) {
@@ -186,7 +185,7 @@ export function useRegisterSubtopic() {
     }) => registerSubtopic(topicId, data, navigation),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
-        queryKey: ['subtopics', variables.topicId, 'get'],
+        queryKey: ['subtopics', variables.topicId.toString(), 'get'],
       });
     },
     onError: error => {
