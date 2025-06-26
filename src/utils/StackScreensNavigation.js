@@ -5,6 +5,7 @@ import {createDrawerNavigator} from '@react-navigation/drawer';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import HomeScreen from '../../src/screens/HomeScreen';
 import ProfileScreen from '../../src/screens/ProfileScreen';
+import EditProfileScreen from '../screens/EditProfileScreen';
 import AddRoadmapScreen from '../screens/AddRoadmapScreen';
 import TopicScreen from '../../src/screens/TopicScreen';
 import ViewRoadmapScreen from '../screens/ViewRoadmapScreen';
@@ -27,7 +28,8 @@ export const HomeStackScreens = ({navigation, route}) => {
     const routeName = getFocusedRouteNameFromRoute(route);
     if (
       routeName === ScreenNames.ViewRoadmapScreen ||
-      routeName === ScreenNames.LoginScreen
+      routeName === ScreenNames.LoginScreen ||
+      routeName === ScreenNames.EditProfileScreen
     ) {
       navigation.setOptions({tabBarStyle: {display: 'none'}});
     } else {
@@ -66,6 +68,11 @@ export const HomeStackScreens = ({navigation, route}) => {
       <Stack.Screen
         name={ScreenNames.ProfileScreen}
         component={ProfileScreen}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name={ScreenNames.EditProfileScreen}
+        component={EditProfileScreen}
         options={{headerShown: false}}
       />
       <Stack.Screen
