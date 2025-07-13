@@ -40,7 +40,7 @@ const CategoryModal = ({
   const dispatch = useDispatch();
   const [selectedCategory, setSelectedCategory] = useState(null);
 
-  const {data: categories, isLoading, error} = useGetTopics();
+  const {data: categories, isLoading} = useGetTopics();
   const {data: subtopics} = useGetSubtopics(selectedCategory?.id ?? -1);
 
   const handleSearch = text => {
@@ -107,16 +107,6 @@ const CategoryModal = ({
       return (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={Colors.primaryColor} />
-        </View>
-      );
-    }
-
-    if (error) {
-      return (
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>
-            Something went wrong. Please try again later.
-          </Text>
         </View>
       );
     }

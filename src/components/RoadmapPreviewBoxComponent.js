@@ -9,71 +9,108 @@ import InsightfulFilledIcon from '../../assets/Icons/InsightfulFilledIcon.svg';
 import CommentIcon from '../../assets/Icons/CommentIcon.svg';
 import BookmarkFilledIcon from '../../assets/Icons/BookmarkFilledIcon.svg';
 import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
+import CommentBottomSheet from './Modals/CommentBottomSheet';
+import {useComments} from '../common-hook/useComments';
 
 //TODO : bullet point used in below code should be centered aligned
 function RoadmapPreviewBox(props) {
+  const {
+    comments,
+    isCommentModalVisible,
+    handleCommentPress,
+    handleCloseCommentModal,
+    handleAddComment,
+  } = useComments();
+
   return (
-    <View style={styles.outsideContainer}>
-      <TouchableOpacity
-        activeOpacity={1.0}
-        onPress={() =>
-          props.navigation.navigate('ViewRoadmapScreen', {
-            showPublishButton: false,
-          })
-        }>
-        <View style={styles.container}>
-          <View style={styles.insideContainer}>
-            <HeaderProfileComponent userDetails={props.roadmap.author} />
-            <Text numberOfLines={2} style={styles.headingTextStyle}>
-              {props.roadmap.heading}
-            </Text>
-            <Text numberOfLines={2} style={styles.descriptionTextStyle}>
-              {props.roadmap.description}
-            </Text>
-            <Text numberOfLines={1} style={styles.dateAndTimeTextStyle}>
-              {props.roadmap.creation_date}{' '}
-              <Text style={styles.bulletPointTextStyle}> {'\u2B24'}</Text>{' '}
-              {props.roadmap.creation_time}{' '}
-              <Text style={styles.bulletPointTextStyle}> {'\u2B24'} </Text>{' '}
-              {props.roadmap.duration} duration
-            </Text>
-            <View style={styles.buttonConatiner}>
-              <View style={styles.leftSieButtonContainer}>
-                <IconAndInfoButton
-                  number={props.roadmap.number_of_likes}
-                  UnfilledIcon={
-                    <InsightfulUnfilledIcon width={'100%'} height={'100%'} />
-                  }
-                  filledIcon={
-                    <InsightfulFilledIcon width={'100%'} height={'100%'} />
-                  }
-                  showNumber
-                />
-                <View style={styles.leftSieSecondButtonContainer}>
+    <>
+      <View style={styles.outsideContainer}>
+        <TouchableOpacity
+          activeOpacity={1.0}
+          onPress={() =>
+            props?.navigation?.navigate('ViewRoadmapScreen', {
+              showPublishButton: false,
+            })
+          }>
+          <View style={styles.container}>
+            <View style={styles.insideContainer}>
+              <HeaderProfileComponent userDetails={props?.roadmap?.author} />
+              <Text numberOfLines={2} style={styles.headingTextStyle}>
+                {props?.roadmap?.heading}
+              </Text>
+              <Text numberOfLines={2} style={styles.descriptionTextStyle}>
+                {props?.roadmap?.description}
+              </Text>
+              <Text numberOfLines={1} style={styles.dateAndTimeTextStyle}>
+                {props?.roadmap?.creation_date}{' '}
+                <Text style={styles.bulletPointTextStyle}> {'\u2B24'}</Text>{' '}
+                {props?.roadmap?.creation_time}{' '}
+                <Text style={styles.bulletPointTextStyle}> {'\u2B24'} </Text>{' '}
+                {props?.roadmap?.duration} duration
+              </Text>
+              <View style={styles.buttonConatiner}>
+                <View style={styles.leftSieButtonContainer}>
                   <IconAndInfoButton
-                    number={props.roadmap.number_of_comments}
-                    filledIcon={<CommentIcon width={'100%'} height={'100%'} />}
+                    number={props?.roadmap?.number_of_likes}
                     UnfilledIcon={
-                      <CommentIcon width={'100%'} height={'100%'} />
+                      <InsightfulUnfilledIcon width={'100%'} height={'100%'} />
+                    }
+                    filledIcon={
+                      <InsightfulFilledIcon width={'100%'} height={'100%'} />
                     }
                     showNumber
                   />
+                  <View style={styles.leftSieSecondButtonContainer}>
+                    <IconAndInfoButton
+                      number={props?.roadmap?.number_of_comments}
+                      UnfilledIcon={
+                        <InsightfulUnfilledIcon
+                          width={'100%'}
+                          height={'100%'}
+                        />
+                      }
+                      filledIcon={
+                        <InsightfulFilledIcon width={'100%'} height={'100%'} />
+                      }
+                      showNumber
+                    />
+                    <View style={styles.leftSieSecondButtonContainer}>
+                      <IconAndInfoButton
+                        number={props?.numberOfComments}
+                        filledIcon={
+                          <CommentIcon width={'100%'} height={'100%'} />
+                        }
+                        UnfilledIcon={
+                          <CommentIcon width={'100%'} height={'100%'} />
+                        }
+                        showNumber
+                        onPress={handleCommentPress}
+                      />
+                    </View>
+                  </View>
+                  <IconAndInfoButton
+                    filledIcon={
+                      <BookmarkFilledIcon width={'100%'} height={'100%'} />
+                    }
+                    UnfilledIcon={
+                      <BookmarkUnfilledIcon width={'100%'} height={'100%'} />
+                    }
+                    showNumber={false}
+                  />
                 </View>
               </View>
-              <IconAndInfoButton
-                filledIcon={
-                  <BookmarkFilledIcon width={'100%'} height={'100%'} />
-                }
-                UnfilledIcon={
-                  <BookmarkUnfilledIcon width={'100%'} height={'100%'} />
-                }
-                showNumber={false}
-              />
             </View>
           </View>
-        </View>
-      </TouchableOpacity>
-    </View>
+        </TouchableOpacity>
+      </View>
+
+      <CommentBottomSheet
+        visible={isCommentModalVisible}
+        onClose={handleCloseCommentModal}
+        comments={comments}
+        onAddComment={handleAddComment}
+      />
+    </>
   );
 }
 
@@ -84,7 +121,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.whiteBackgroundColor,
     zIndex: 20,
   },
-  //add shadow in ios , done for android
+  //add top border shadow in ios , done for android
   container: {
     marginRight: wp('6.4%'),
     marginLeft: wp('6.4%'),
@@ -98,7 +135,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.whiteBackgroundColor,
     marginTop: wp('0.5%'),
     borderTopColor: Colors.blackShadowColor,
-    borderTopWidth: Platform.OS === 'ios' ? 1 : 0,
+    // borderTopWidth: Platform.OS === 'ios' ? 1 : 0,
   },
   insideContainer: {
     marginRight: wp('4.267%'),

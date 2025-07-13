@@ -37,6 +37,10 @@ const FilterModal = (props, ref) => {
   const [appliedFiltersCount, setAppliedFiltersCount] = useState(
     selectedFilters.length,
   );
+  // TEMPORARY STATE TRACKING: duplicateAppliedFilters tracks items that user has selected
+  // but not yet committed (applied). This enables rollback functionality - if user cancels
+  // the modal without applying, we can remove these temporary selections and restore
+  // the previous state. Essential for "Cancel" vs "Apply" user experience.
   const [duplicateAppliedFilters, setDuplicateAppliedFilters] = useState([]);
   const [duplicateUncheckedFilters, setDuplicateUncheckedFilters] = useState(
     [],
@@ -138,36 +142,46 @@ const FilterModal = (props, ref) => {
   const handleDataFromSubtopicListCompnt = (updatedSubtopicItem, isChecked) => {
     if (props.isCategoryModal) {
       if (isChecked) {
+        // SINGLE SELECTION MODE: For category modals, only one item can be selected at a time
+        // This ensures that when a user selects a new category/topic, it replaces any previously selected one
+        // rather than adding to a collection of selected items
         const singleSelectedFilter = [updatedSubtopicItem];
         setAppliedFilters(singleSelectedFilter);
         setAppliedFiltersCount(1);
+
+        // Track this selection for state management and potential rollback scenarios
+        // duplicateAppliedFilters keeps track of newly selected items that haven't been committed yet
         setDuplicateAppliedFilters([updatedSubtopicItem]);
+
+        // Clear any previously unchecked items since we're now selecting something new
         setDuplicateUncheckedFilters([]);
       } else {
+        // DESELECTION: When user unchecks the currently selected item in category modal
+        // Clear all selections since category modal only allows single selection
         setAppliedFilters([]);
         setAppliedFiltersCount(0);
+
+        // Clear the applied filters tracking since nothing is selected anymore
         setDuplicateAppliedFilters([]);
+
+        // Track this item as unchecked for potential state rollback if user cancels the modal
         setDuplicateUncheckedFilters([updatedSubtopicItem]);
       }
     } else {
       const updatedFilters = [...appliedFilters];
 
-      if (isChecked) {
-        const existingIndex = updatedFilters.findIndex(
-          item => item.id === updatedSubtopicItem.id,
-        );
+      let existingIndex = updatedFilters.findIndex(
+        item => item.id === updatedSubtopicItem.id,
+      );
 
+      if (isChecked) {
         if (existingIndex === -1) {
           updatedFilters.push(updatedSubtopicItem);
           duplicateAppliedFilters.push(updatedSubtopicItem);
         }
       } else {
-        const index = updatedFilters.findIndex(
-          item => item.id === updatedSubtopicItem.id,
-        );
-
-        if (index > -1) {
-          updatedFilters.splice(index, 1);
+        if (existingIndex > -1) {
+          updatedFilters.splice(existingIndex, 1);
           duplicateUncheckedFilters.push(updatedSubtopicItem);
         }
       }
@@ -204,8 +218,7 @@ const FilterModal = (props, ref) => {
     dispatch(updateSelectedFiltersAction([...appliedFilters]));
 
     const selectedCategory = props.topicName || 'Category';
-    const selectedSubtopic =
-      appliedFilters.length > 0 ? appliedFilters[0].name : '';
+    const selectedSubtopic = appliedFilters.length > 0 ? appliedFilters[0] : '';
 
     if (props.navigation) {
       props.navigation.navigate('AddRoadmapScreen', {

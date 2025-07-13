@@ -80,7 +80,6 @@ function LoginScreen(props) {
         }
         setLoading(false);
       });
-    dispatch(authReducerAction(true));
   };
 
   const handleLoginWithGoogleSign = async () => {
@@ -96,6 +95,7 @@ function LoginScreen(props) {
         'firebase ID Token after login with google: ',
         firebaseIdToken,
       );
+      dispatch(authReducerAction(true));
       setLoading(false);
     } catch (error) {
       console.log('error is: ', error);

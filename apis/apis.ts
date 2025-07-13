@@ -1,6 +1,7 @@
 import {useQuery, useMutation, useQueryClient} from '@tanstack/react-query';
 import {webApiClient} from './client/web-api-client';
-import {endpoint} from '../Constant/endpoints.js';
+import {endpoint} from '../Constant/endpoints';
+import {useNavigation} from '@react-navigation/native';
 
 type User = {
   id: string;
@@ -46,7 +47,7 @@ type GetTopicsResponse = {
 };
 
 type GetUserProfileResponse = {
-  data: User;
+  user_profile: User;
   success: boolean;
 };
 
@@ -76,7 +77,7 @@ type userProfileRequest = {
   country?: string;
   linkedin_url?: string;
   instagram_url?: string;
-  interests?: number[];
+  user_interests?: number[];
   user_experiences?: {
     company: string;
     role: string;
@@ -98,56 +99,42 @@ type RegisterSubtopicRequest = {
   name: string;
 };
 
-const getTopics = async () => {
-  try {
-    const client = await webApiClient();
-    const response: GetTopicsResponse = await client.get(endpoint.GET_TOPICS);
-    return response && response?.topics;
-  } catch (error) {
-    console.error('Error fetching topics:', error);
-  }
+type PublishRoadmapRequest = {
+  author_id: number;
+  subtopic_id: number;
+  heading: string;
+  description: string;
+  roadmap_steps: {
+    heading: string;
+    description: string;
+    duration: number;
+    linked_roadmap_id?: number | null;
+  }[];
 };
 
-const getUserProfile = async (profileId: string) => {
-  try {
-    const client = await webApiClient();
-    const response: GetUserProfileResponse = await client.get(
-      endpoint.GET_USER_PROFILE + profileId,
-    );
-    return response && response?.data;
-  } catch (error) {
-    console.error('Error fetching topics:', error);
-  }
+type PublishRoadmapResponse = {
+  success: boolean;
+  roadmap_id?: number;
+  message?: string;
 };
 
-const getSubtopics = async (topicId: string | number) => {
-  try {
-    const client = await webApiClient();
-    const response: GetSubtopicsResponse = await client.get(
-      endpoint.GET_SUBTOPICS.replace('{{topicId}}', topicId.toString()),
-    );
-    return response?.subTopics || [];
-  } catch (error) {
-    console.error('Error fetching subtopics:', error);
-    return [];
-  }
+const getTopics = async (navigation?: any) => {
+  const client = await webApiClient(navigation);
+  const response: GetTopicsResponse = await client.get(endpoint.GET_TOPICS);
+  return response && response?.topics;
 };
 
-const getTopMaps = async () => {
-  try {
-    const client = await webApiClient();
-    const response: getTopMapsResponse = await client.get(
-      endpoint.GET_TOP_MAPS.replace('{{maximumSize}}', '3'),
-    );
-    return response?.roadmaps || [];
-  } catch (error) {
-    console.error('Error fetching top maps:', error);
-  }
+const getTopMaps = async (navigation?: any) => {
+  const client = await webApiClient(navigation);
+  const response: getTopMapsResponse = await client.get(
+    endpoint.GET_TOP_MAPS.replace('{{maximumSize}}', '3'),
+  );
+  return response?.roadmaps || [];
 };
 
-const getRecommendedMaps = async () => {
+const getRecommendedMaps = async (navigation?: any) => {
   try {
-    const client = await webApiClient();
+    const client = await webApiClient(navigation);
     const response: getRecommendedMapsResponse = await client.get(
       endpoint.GET_RECOMMENDED_MAPS.replace('{{maximumSize}}', '3'),
     );
@@ -156,56 +143,64 @@ const getRecommendedMaps = async () => {
     console.error('Error fetching recommended maps:', error);
   }
 };
+const getUserProfile = async (profileId: string, navigation?: any) => {
+  const client = await webApiClient(navigation);
+  const response: GetUserProfileResponse = await client.get(
+    endpoint.GET_USER_PROFILE + profileId,
+  );
+  return response && response?.user_profile;
+};
 
-const updateUserProfile = async (userId: string, data: userProfileRequest) => {
-  try {
-    const client = await webApiClient();
-    const response = await client.post(
-      endpoint.UPDATE_USER_PROFILE.replace('{{userId}}', userId),
-      data,
-    );
-    return response;
-  } catch (error) {
-    console.error('Error updating user profile:', error);
-    throw error;
-  }
+const updateUserProfile = async (
+  userId: string,
+  data: userProfileRequest,
+  navigation?: any,
+) => {
+  const client = await webApiClient(navigation);
+  const response = await client.post(`/user/${userId}/update`, data);
+  return response;
+};
+
+const getSubtopics = async (topicId: string | number, navigation?: any) => {
+  const client = await webApiClient(navigation);
+  const response: GetSubtopicsResponse = await client.get(
+    endpoint.GET_SUBTOPICS.replace('{{topicId}}', topicId.toString()),
+  );
+  return response?.subTopics || [];
 };
 
 const registerSubtopic = async (
   topicId: string | number,
   data: RegisterSubtopicRequest,
+  navigation?: any,
 ) => {
+  const client = await webApiClient(navigation);
+  const response = await client.post(
+    endpoint.REGISTER_SUBTOPIC.replace('{{topicId}}', topicId.toString()),
+    data,
+  );
+  return response;
+};
+
+const publishRoadmap = async (data: PublishRoadmapRequest) => {
   try {
     const client = await webApiClient();
-    const response = await client.post(
-      endpoint.REGISTER_SUBTOPIC.replace('{{topicId}}', topicId.toString()),
+    const response: PublishRoadmapResponse = await client.post(
+      endpoint.PUBLISH_ROADMAP,
       data,
     );
     return response;
   } catch (error) {
-    console.error('Error registering subtopic:', error);
+    console.error('Error publishing roadmap:', error);
     throw error;
   }
 };
 
-export function useGetTopics() {
-  return useQuery({
-    queryKey: ['topics', 'get'],
-    queryFn: getTopics,
-  });
-}
-
-export function useGetUserProfile(profileId: string) {
-  return useQuery({
-    queryKey: [profileId, 'user-profile', 'get'],
-    queryFn: () => getUserProfile(profileId),
-  });
-}
-
 export function useGetSubtopics(topicId: string | number) {
+  const navigation = useNavigation();
   return useQuery({
-    queryKey: ['subtopics', topicId, 'get'],
-    queryFn: () => getSubtopics(topicId),
+    queryKey: ['subtopics', topicId.toString(), 'get'],
+    queryFn: () => getSubtopics(topicId, navigation),
     select: data => {
       if (data && Array.isArray(data)) {
         return data.map(item => ({
@@ -219,25 +214,43 @@ export function useGetSubtopics(topicId: string | number) {
 }
 
 export function useGetTopMaps() {
+  const navigation = useNavigation();
   return useQuery({
     queryKey: ['topMaps', 'get'],
-    queryFn: () => getTopMaps(),
+    queryFn: () => getTopMaps(navigation),
   });
 }
 
 export function useGetRecommendedMaps() {
+  const navigation = useNavigation();
   return useQuery({
     queryKey: ['recommendedMaps', 'get'],
-    queryFn: () => getRecommendedMaps(),
+    queryFn: () => getRecommendedMaps(navigation),
+  });
+}
+export function useGetTopics() {
+  const navigation = useNavigation();
+  return useQuery({
+    queryKey: ['topics', 'get'],
+    queryFn: () => getTopics(navigation),
+  });
+}
+
+export function useGetUserProfile(profileId: string) {
+  const navigation = useNavigation();
+  return useQuery({
+    queryKey: [profileId, 'user-profile', 'get'],
+    queryFn: () => getUserProfile(profileId, navigation),
   });
 }
 
 export function useUpdateUserProfile(profileId: string) {
   const queryClient = useQueryClient();
+  const navigation = useNavigation();
 
   return useMutation({
     mutationFn: ({userId, data}: {userId: string; data: userProfileRequest}) =>
-      updateUserProfile(userId, data),
+      updateUserProfile(userId, data, navigation),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [profileId, 'user-profile', 'get'],
@@ -251,7 +264,7 @@ export function useUpdateUserProfile(profileId: string) {
 
 export function useRegisterSubtopic() {
   const queryClient = useQueryClient();
-
+  const navigation = useNavigation();
   return useMutation({
     mutationFn: ({
       topicId,
@@ -259,14 +272,23 @@ export function useRegisterSubtopic() {
     }: {
       topicId: string | number;
       data: RegisterSubtopicRequest;
-    }) => registerSubtopic(topicId, data),
+    }) => registerSubtopic(topicId, data, navigation),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
-        queryKey: ['subtopics', variables.topicId, 'get'],
+        queryKey: ['subtopics', variables.topicId.toString(), 'get'],
       });
     },
     onError: error => {
       console.error('Error registering subtopic:', error);
+    },
+  });
+}
+
+export function usePublishRoadmap() {
+  return useMutation({
+    mutationFn: (data: PublishRoadmapRequest) => publishRoadmap(data),
+    onError: error => {
+      console.error('Error publishing roadmap:', error);
     },
   });
 }
