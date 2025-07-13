@@ -121,6 +121,7 @@ function AddRoadmapScreen(props) {
   };
 
   const validateRoadmapData = useCallback(() => {
+    //TODO check implementation why we need Array[0] why not object ?
     const roadmapData = roadmapStepsDataArray[0]; // First object contains title and description
     const roadmapSteps = roadmapStepsDataArray.slice(1); //index 0 contains title and description
 
