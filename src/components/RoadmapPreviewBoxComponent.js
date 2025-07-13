@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.whiteBackgroundColor,
     zIndex: 20,
   },
-  //add shadow in ios , done for android
+  //add top border shadow in ios , done for android
   container: {
     marginRight: wp('6.4%'),
     marginLeft: wp('6.4%'),
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.whiteBackgroundColor,
     marginTop: wp('0.5%'),
     borderTopColor: Colors.blackShadowColor,
-    borderTopWidth: Platform.OS === 'ios' ? 1 : 0,
+    // borderTopWidth: Platform.OS === 'ios' ? 1 : 0,
   },
   insideContainer: {
     marginRight: wp('4.267%'),

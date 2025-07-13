@@ -28,9 +28,7 @@ function SubTopicListComponent(props) {
         item.isChecked = false;
       });
 
-      if (!isChecked) {
-        itemList[index].isChecked = true;
-      }
+      itemList[index].isChecked = true;
     } else {
       itemList[index].isChecked = !isChecked;
     }

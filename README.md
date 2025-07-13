@@ -96,7 +96,7 @@ Here’s an expanded guide that incorporates the React Native-specific instructi
 
   If build fails with error "Command PhaseScriptExecution failed with a nonzero exit code", follow https://stackoverflow.com/questions/53289524/xcode-10-2-1-command-phasescriptexecution-failed-with-a-nonzero-exit-code
 
-  If you get error in device "No bundle URL present Make sure you’re running a packager server or have included a .jsbundle file", follow https://stackoverflow.com/questions/77245530/from-xcode-only-no-bundle-url-present-make-sure-you-re-running-a-packager-ser
+  If you get error in device "No bundle URL present Make sure you’re running a packager server or have included a .jsbundle file", follow https://stackoverflow.com/questions/77245530/from-xcode-only-no-bundle-url-present-make-sure-you-re-running-a-packager-ser (You will have to run npx react-native bundle --entry-file index.js --platform ios --dev false --bundle-output ios/main.jsbundle --assets-dest ios to reflect any changes made by you) (TODO: need to find solution so that we don't have to run this again and again)
 
 ### Modifying and Developing the App
 

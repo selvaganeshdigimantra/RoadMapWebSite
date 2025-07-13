@@ -32,17 +32,9 @@ import {useComments} from '../common-hook/useComments';
 //TODO text align should be proper in paaragraphs
 //TODO back button in BackScreenHeader navigating to different screen
 //TODO toggle insightful/comment/bookmark And edit/puiblish buttons based on respenctive page conditions
-function ViewRoadmapScreen() {
+
+function ViewRoadmapScreen(props) {
   const [isPublishing, setIsPublishing] = useState(false);
-
-  const {
-    comments,
-    isCommentModalVisible,
-    handleCommentPress,
-    handleCloseCommentModal,
-    handleAddComment,
-  } = useComments();
-
   const roadmapStepsData = useSelector(
     state => state.addRoadmapStepsDataReducer.roadmapStepsData,
   );
@@ -92,6 +84,14 @@ function ViewRoadmapScreen() {
     selectedSubtopic,
   ]);
 
+  const {
+    comments,
+    isCommentModalVisible,
+    handleCommentPress,
+    handleCloseCommentModal,
+    handleAddComment,
+  } = useComments();
+
   //TODO Currently using alerts, it should be replaced by toast messages
   const handlePublishOnPress = useCallback(async () => {
     try {
@@ -122,7 +122,7 @@ function ViewRoadmapScreen() {
   //TODO remove comments in future
   return (
     <SafeAreaView style={styles.container}>
-      <BackScreenHeader />
+      <BackScreenHeader navigation={props.navigation} />
       <ScrollView
         style={styles.scrollViewStyle}
         showsHorizontalScrollIndicator={false}>
