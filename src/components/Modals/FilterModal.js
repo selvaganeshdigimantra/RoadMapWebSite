@@ -218,8 +218,7 @@ const FilterModal = (props, ref) => {
     dispatch(updateSelectedFiltersAction([...appliedFilters]));
 
     const selectedCategory = props.topicName || 'Category';
-    const selectedSubtopic =
-      appliedFilters.length > 0 ? appliedFilters[0].name : '';
+    const selectedSubtopic = appliedFilters.length > 0 ? appliedFilters[0] : '';
 
     if (props.navigation) {
       props.navigation.navigate('AddRoadmapScreen', {

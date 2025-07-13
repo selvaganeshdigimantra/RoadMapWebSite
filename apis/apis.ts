@@ -67,6 +67,25 @@ type RegisterSubtopicRequest = {
   name: string;
 };
 
+type PublishRoadmapRequest = {
+  author_id: number;
+  subtopic_id: number;
+  heading: string;
+  description: string;
+  roadmap_steps: {
+    heading: string;
+    description: string;
+    duration: number;
+    linked_roadmap_id?: number | null;
+  }[];
+};
+
+type PublishRoadmapResponse = {
+  success: boolean;
+  roadmap_id?: number;
+  message?: string;
+};
+
 const getTopics = async (navigation?: any) => {
   const client = await webApiClient(navigation);
   const response: GetTopicsResponse = await client.get(endpoint.GET_TOPICS);
@@ -110,6 +129,20 @@ const registerSubtopic = async (
     data,
   );
   return response;
+};
+
+const publishRoadmap = async (data: PublishRoadmapRequest) => {
+  try {
+    const client = await webApiClient();
+    const response: PublishRoadmapResponse = await client.post(
+      endpoint.PUBLISH_ROADMAP,
+      data,
+    );
+    return response;
+  } catch (error) {
+    console.error('Error publishing roadmap:', error);
+    throw error;
+  }
 };
 
 export function useGetSubtopics(topicId: string | number) {
@@ -181,6 +214,15 @@ export function useRegisterSubtopic() {
     },
     onError: error => {
       console.error('Error registering subtopic:', error);
+    },
+  });
+}
+
+export function usePublishRoadmap() {
+  return useMutation({
+    mutationFn: (data: PublishRoadmapRequest) => publishRoadmap(data),
+    onError: error => {
+      console.error('Error publishing roadmap:', error);
     },
   });
 }

@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useCallback} from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   TextInput,
   ScrollView,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import {useSelector, useDispatch} from 'react-redux';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
@@ -44,8 +45,8 @@ function AddRoadmapScreen(props) {
       if (props.route.params.selectedCategory) {
         setSelectedCategory(props.route.params.selectedCategory);
       }
-      if (props.route.params.selectedSubtopic) {
-        setSelectedSubtopic(props.route.params.selectedSubtopic);
+      if (props.route.params.selectedSubtopic.name) {
+        setSelectedSubtopic(props.route.params.selectedSubtopic.name);
       }
     }
   }, [props.route]);
@@ -118,6 +119,95 @@ function AddRoadmapScreen(props) {
   const handleCategoryModalClose = () => {
     setCategoryModalVisible(false);
   };
+
+  const validateRoadmapData = useCallback(() => {
+    //TODO check implementation why we need Array[0] why not object ?
+    const roadmapData = roadmapStepsDataArray[0]; // First object contains title and description
+    const roadmapSteps = roadmapStepsDataArray.slice(1); //index 0 contains title and description
+
+    //TODO curently Added Alerts, it should be replaced by toast messages
+    if (!roadmapData.roadmapTitle?.trim()) {
+      Alert.alert('Missing Title', 'Please add a title for your roadmap');
+      return false;
+    }
+
+    if (!roadmapData.roadmapDescription?.trim()) {
+      Alert.alert(
+        'Missing Description',
+        'Please add a description for your roadmap',
+      );
+      return false;
+    }
+
+    if (!selectedCategory || !selectedSubtopic) {
+      Alert.alert(
+        'Missing Category',
+        'Please select a category and subtopic for your roadmap',
+      );
+      return false;
+    }
+
+    if (roadmapSteps.length === 0) {
+      Alert.alert(
+        'Missing Steps',
+        'Please add at least one step to your roadmap',
+      );
+      return false;
+    }
+
+    for (let i = 0; i < roadmapSteps.length; i++) {
+      const step = roadmapSteps[i];
+
+      if (!step.stepTitle?.trim()) {
+        Alert.alert(
+          'Incomplete Step',
+          `Please add a title for Step ${step.stepNo}`,
+        );
+        return false;
+      }
+
+      if (!step.stepDescription?.trim()) {
+        Alert.alert(
+          'Incomplete Step',
+          `Please add a description for Step ${step.stepNo}`,
+        );
+        return false;
+      }
+
+      if (!step.stepDurationNumber || step.stepDurationNumber <= 0) {
+        Alert.alert(
+          'Missing Duration',
+          `Please set a duration for Step ${step.stepNo}`,
+        );
+        return false;
+      }
+
+      if (!step.stepDuration?.trim()) {
+        Alert.alert(
+          'Missing Duration Unit',
+          `Please select a duration unit (days/weeks/months) for Step ${step.stepNo}`,
+        );
+        return false;
+      }
+    }
+
+    return true;
+  }, [roadmapStepsDataArray, selectedCategory, selectedSubtopic]);
+
+  const handleReviewAndPublish = useCallback(() => {
+    if (validateRoadmapData()) {
+      props.navigation.navigate('ViewRoadmapScreen', {
+        showPublishButton: true,
+        selectedCategory,
+        selectedSubtopic: props?.route?.params?.selectedSubtopic,
+      });
+    }
+  }, [
+    validateRoadmapData,
+    props.navigation,
+    selectedCategory,
+    props?.route?.params?.selectedSubtopic,
+  ]);
 
   //TODO do not show Review and Publish button when keyboard is visible
 
@@ -205,12 +295,7 @@ function AddRoadmapScreen(props) {
         </TouchableOpacity>
       </ScrollView>
 
-      <TouchableOpacity
-        onPress={() =>
-          props.navigation.navigate('ViewRoadmapScreen', {
-            showPublishButton: true,
-          })
-        }>
+      <TouchableOpacity onPress={handleReviewAndPublish}>
         <View style={styles.reviewAndPublishContainer}>
           <Text style={styles.reviewAndPublishText}>Review And Publish</Text>
         </View>
