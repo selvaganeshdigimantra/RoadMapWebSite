@@ -1,4 +1,5 @@
 import React, {useEffect, useState, useCallback} from 'react';
+import {useDispatch} from 'react-redux';
 import {
   SafeAreaView,
   StyleSheet,
@@ -9,6 +10,7 @@ import {
   ScrollView,
 } from 'react-native';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {userWelcomed} from '../Redux/Actions/AppJS-Actions';
 import MainLogoHeader from '../components/Headers/MainLogoHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
@@ -27,10 +29,10 @@ function WelcomeScreen(props) {
   const [fullName, setFullName] = useState('');
   const [bio, setBio] = useState('');
   const [loader, setLoading] = useState(false);
-  const [descriptionCharLength, setDescriptionCharLength] = useState(0);
   const [descriptionText, setDescriptionText] = useState('');
   const [renderTopicsListArr, setRenderTopicsListArr] = useState([]);
   const userId = currentUser().uid;
+  const dispatch = useDispatch();
 
   //TODO API loader is yet to implement
   const queryGetTopics = useGetTopics();
@@ -55,6 +57,10 @@ function WelcomeScreen(props) {
 
   useEffect(() => {
     if (userData) {
+      if (userData.is_new_user) {
+        dispatch(userWelcomed());
+        props.navigation.navigate(ScreenNames.HomeScreen);
+      }
       setFullName(userData?.full_name);
     }
   }, [userData]);
@@ -82,7 +88,6 @@ function WelcomeScreen(props) {
   );
 
   const handleGetStarted = useCallback(async () => {
-    setLoading(true);
     const [firstName, lastName] = fullName.split(' ');
     const selectedInterests = renderTopicsListArr
       .filter(topic => topic.isChecked)
@@ -93,7 +98,7 @@ function WelcomeScreen(props) {
       last_name: lastName || '',
       headline: bio,
       description: descriptionText,
-      interests: selectedInterests,
+      user_interests: selectedInterests,
       user_experiences: [],
       user_educations: [],
     };
@@ -103,7 +108,7 @@ function WelcomeScreen(props) {
       data: updateData,
     });
 
-    setLoading(false);
+    dispatch(userWelcomed());
     props.navigation.navigate(ScreenNames.HomeScreen);
   }, [
     fullName,
@@ -114,6 +119,10 @@ function WelcomeScreen(props) {
     userId,
     props.navigation,
   ]);
+
+  if (queryGetTopics.isLoading || queryGetUserDetails.isLoading) {
+    return <Loader />;
+  }
 
   return (
     <SafeAreaView style={styles.container}>
