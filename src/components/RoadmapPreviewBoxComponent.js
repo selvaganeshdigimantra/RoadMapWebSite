@@ -60,44 +60,25 @@ function RoadmapPreviewBox(props) {
                     }
                     showNumber
                   />
-                  <View style={styles.leftSieSecondButtonContainer}>
-                    <IconAndInfoButton
-                      number={props?.roadmap?.number_of_comments}
-                      UnfilledIcon={
-                        <InsightfulUnfilledIcon
-                          width={'100%'}
-                          height={'100%'}
-                        />
-                      }
-                      filledIcon={
-                        <InsightfulFilledIcon width={'100%'} height={'100%'} />
-                      }
-                      showNumber
-                    />
-                    <View style={styles.leftSieSecondButtonContainer}>
-                      <IconAndInfoButton
-                        number={props?.numberOfComments}
-                        filledIcon={
-                          <CommentIcon width={'100%'} height={'100%'} />
-                        }
-                        UnfilledIcon={
-                          <CommentIcon width={'100%'} height={'100%'} />
-                        }
-                        showNumber
-                        onPress={handleCommentPress}
-                      />
-                    </View>
-                  </View>
                   <IconAndInfoButton
-                    filledIcon={
-                      <BookmarkFilledIcon width={'100%'} height={'100%'} />
-                    }
+                    number={props?.roadmap?.number_of_comments}
+                    filledIcon={<CommentIcon width={'100%'} height={'100%'} />}
                     UnfilledIcon={
-                      <BookmarkUnfilledIcon width={'100%'} height={'100%'} />
+                      <CommentIcon width={'100%'} height={'100%'} />
                     }
-                    showNumber={false}
+                    showNumber
+                    onPress={handleCommentPress}
                   />
                 </View>
+                <IconAndInfoButton
+                  filledIcon={
+                    <BookmarkFilledIcon width={'100%'} height={'100%'} />
+                  }
+                  UnfilledIcon={
+                    <BookmarkUnfilledIcon width={'100%'} height={'100%'} />
+                  }
+                  showNumber={false}
+                />
               </View>
             </View>
           </View>
@@ -178,6 +159,7 @@ const styles = StyleSheet.create({
   },
   leftSieButtonContainer: {
     flexDirection: 'row',
+    gap: wp('3.2%'),
   },
   leftSieSecondButtonContainer: {
     marginLeft: wp('3.2%'),
