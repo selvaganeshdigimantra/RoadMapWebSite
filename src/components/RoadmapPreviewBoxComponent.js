@@ -28,34 +28,30 @@ function RoadmapPreviewBox(props) {
         <TouchableOpacity
           activeOpacity={1.0}
           onPress={() =>
-            props.navigation.navigate('ViewRoadmapScreen', {
+            props?.navigation?.navigate('ViewRoadmapScreen', {
               showPublishButton: false,
             })
           }>
           <View style={styles.container}>
             <View style={styles.insideContainer}>
-              <HeaderProfileComponent
-                personName={'Keerti Reddy'}
-                heading={'Software Engineer @ Google'}
-              />
+              <HeaderProfileComponent userDetails={props?.roadmap?.author} />
               <Text numberOfLines={2} style={styles.headingTextStyle}>
-                How I Landed Job At Google
+                {props?.roadmap?.heading}
               </Text>
               <Text numberOfLines={2} style={styles.descriptionTextStyle}>
-                This is story of how I landed the job. I didn't have much
-                full-time work experience but my projects...
+                {props?.roadmap?.description}
               </Text>
               <Text numberOfLines={1} style={styles.dateAndTimeTextStyle}>
-                Today{' '}
+                {props?.roadmap?.creation_date}{' '}
                 <Text style={styles.bulletPointTextStyle}> {'\u2B24'}</Text>{' '}
-                12:30PM{' '}
-                <Text style={styles.bulletPointTextStyle}> {'\u2B24'} </Text> 12
-                months duration
+                {props?.roadmap?.creation_time}{' '}
+                <Text style={styles.bulletPointTextStyle}> {'\u2B24'} </Text>{' '}
+                {props?.roadmap?.duration} duration
               </Text>
               <View style={styles.buttonConatiner}>
                 <View style={styles.leftSieButtonContainer}>
                   <IconAndInfoButton
-                    number={props.numberOfInsightfuls}
+                    number={props?.roadmap?.number_of_likes}
                     UnfilledIcon={
                       <InsightfulUnfilledIcon width={'100%'} height={'100%'} />
                     }
@@ -64,19 +60,15 @@ function RoadmapPreviewBox(props) {
                     }
                     showNumber
                   />
-                  <View style={styles.leftSieSecondButtonContainer}>
-                    <IconAndInfoButton
-                      number={props.numberOfComments}
-                      filledIcon={
-                        <CommentIcon width={'100%'} height={'100%'} />
-                      }
-                      UnfilledIcon={
-                        <CommentIcon width={'100%'} height={'100%'} />
-                      }
-                      showNumber
-                      onPress={handleCommentPress}
-                    />
-                  </View>
+                  <IconAndInfoButton
+                    number={props?.roadmap?.number_of_comments}
+                    filledIcon={<CommentIcon width={'100%'} height={'100%'} />}
+                    UnfilledIcon={
+                      <CommentIcon width={'100%'} height={'100%'} />
+                    }
+                    showNumber
+                    onPress={handleCommentPress}
+                  />
                 </View>
                 <IconAndInfoButton
                   filledIcon={
@@ -167,6 +159,7 @@ const styles = StyleSheet.create({
   },
   leftSieButtonContainer: {
     flexDirection: 'row',
+    gap: wp('3.2%'),
   },
   leftSieSecondButtonContainer: {
     marginLeft: wp('3.2%'),

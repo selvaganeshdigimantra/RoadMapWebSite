@@ -15,12 +15,20 @@ import Search from '../components/SearchComponent';
 import TopicTag from '../components/Tags/TopicTag';
 import BulbIcon from '../../assets/Icons/BulbIcon.svg';
 import ScreenNames from '../../Constant/ScreenNames';
-import {useGetTopics} from '../../apis/apis';
+import {
+  useGetRecommendedMaps,
+  useGetTopics,
+  useGetTopMaps,
+} from '../../apis/apis';
 import Loader from '../components/Loader';
 
 function HomeScreen(props) {
-  const {data: topicsData, isLoading} = useGetTopics();
+  const {data: topicsData, isLoading: isGetTopicsLoading} = useGetTopics();
+  const {data: topMaps, isLoading: isGetTopMapsLoading} = useGetTopMaps();
+  const {data: recommendedMaps, isLoading: isGetRecommendedMapsLoading} =
+    useGetRecommendedMaps();
 
+  // TODO: need to move functionality to apis.ts
   const topicListArr = useMemo(() => {
     return topicsData || [];
   }, [topicsData]);
@@ -36,7 +44,11 @@ function HomeScreen(props) {
     [props.navigation],
   );
 
-  if (isLoading) {
+  if (
+    isGetTopicsLoading ||
+    isGetTopMapsLoading ||
+    isGetRecommendedMapsLoading
+  ) {
     return <Loader />;
   }
 
@@ -92,21 +104,13 @@ function HomeScreen(props) {
             </Text>
           </View>
           <View style={styles.top3MapFromThisWeekRoadmaps}>
-            <RoadmapPreviewBox
-              numberOfInsightfuls="1.9k"
-              numberOfComments="987"
-              navigation={props.navigation}
-            />
-            <RoadmapPreviewBox
-              numberOfInsightfuls="2.1k"
-              numberOfComments="945"
-              navigation={props.navigation}
-            />
-            <RoadmapPreviewBox
-              numberOfInsightfuls="5.9k"
-              numberOfComments="847"
-              navigation={props.navigation}
-            />
+            {topMaps.map(item => (
+              <RoadmapPreviewBox
+                key={item.id}
+                roadmap={item}
+                navigation={props.navigation}
+              />
+            ))}
           </View>
 
           <View style={styles.recommendedForYouContainer}>
@@ -117,21 +121,13 @@ function HomeScreen(props) {
           </View>
 
           <View style={styles.recommendedForYouRoadmaps}>
-            <RoadmapPreviewBox
-              numberOfInsightfuls="1.9k"
-              numberOfComments="987"
-              navigation={props.navigation}
-            />
-            <RoadmapPreviewBox
-              numberOfInsightfuls="2.1k"
-              numberOfComments="945"
-              navigation={props.navigation}
-            />
-            <RoadmapPreviewBox
-              numberOfInsightfuls="5.9k"
-              numberOfComments="847"
-              navigation={props.navigation}
-            />
+            {recommendedMaps.map(item => (
+              <RoadmapPreviewBox
+                key={item.id}
+                roadmap={item}
+                navigation={props?.navigation}
+              />
+            ))}
           </View>
 
           <View style={styles.emptyContainer} />

@@ -2,6 +2,47 @@ import {useQuery, useMutation, useQueryClient} from '@tanstack/react-query';
 import {webApiClient} from './client/web-api-client';
 import {endpoint} from '../Constant/endpoints';
 import {useNavigation} from '@react-navigation/native';
+import {
+  formatDuration,
+  getDayLabel,
+  getTimeInTwelveHourFormat,
+} from '../src/utils/TimeFormatter';
+
+type User = {
+  id: string;
+  full_name: string;
+  headline: string;
+  description: string;
+  linkedin_url: string;
+  instagram_url: string;
+  city: string;
+  country: string;
+  user_experiences: [];
+  user_educations: [];
+  created_roadmaps: [];
+};
+
+type Step = {
+  id: number;
+  heading: string;
+  description: string;
+  duration: number;
+  linked_roadmap: Roadmap;
+};
+
+type Roadmap = {
+  id: number;
+  author: User;
+  heading: string;
+  description: string;
+  created_at: string;
+  duration_in_seconds: number;
+  number_of_likes: number;
+  number_of_comments: number;
+  is_saved: boolean;
+  can_edit: boolean;
+  steps: Step[];
+};
 
 type GetTopicsResponse = {
   topics: {
@@ -11,22 +52,25 @@ type GetTopicsResponse = {
 };
 
 type GetUserProfileResponse = {
-  user_profile: {
+  user_profile: User;
+  success: boolean;
+};
+
+type GetSubtopicsResponse = {
+  subTopics: {
     id: string;
-    full_name: string;
-    headline: string;
-    description: string;
-    linkedin_url: string;
-    instagram_url: string;
-    city: string;
-    country: string;
-    is_new_user: boolean;
-    user_experiences: [];
-    user_educations: [];
-    created_roadmaps: [];
-    user_interests: number[];
-  };
-  success: true;
+    name: string;
+  }[];
+};
+
+type getTopMapsResponse = {
+  roadmaps: Roadmap[];
+  success: boolean;
+};
+
+type getRecommendedMapsResponse = {
+  roadmaps: Roadmap[];
+  success: boolean;
 };
 
 type userProfileRequest = {
@@ -53,13 +97,6 @@ type userProfileRequest = {
     major: string;
     start_year: number | null;
     end_year: number | null;
-  }[];
-};
-
-type GetSubtopicsResponse = {
-  subTopics: {
-    id: string;
-    name: string;
   }[];
 };
 
@@ -92,6 +129,27 @@ const getTopics = async (navigation?: any) => {
   return response && response?.topics;
 };
 
+const getTopMaps = async (navigation?: any) => {
+  const client = await webApiClient(navigation);
+  // TODO: move hardcoded 3 value to contants file once created
+  const response: getTopMapsResponse = await client.get(
+    endpoint.GET_TOP_MAPS.replace('{{maximumSize}}', '3'),
+  );
+  return response?.roadmaps || [];
+};
+
+const getRecommendedMaps = async (navigation?: any) => {
+  try {
+    const client = await webApiClient(navigation);
+    // TODO: move hardcoded 3 value to contants file once created
+    const response: getRecommendedMapsResponse = await client.get(
+      endpoint.GET_RECOMMENDED_MAPS.replace('{{maximumSize}}', '3'),
+    );
+    return response?.roadmaps || [];
+  } catch (error) {
+    console.error('Error fetching recommended maps:', error);
+  }
+};
 const getUserProfile = async (profileId: string, navigation?: any) => {
   const client = await webApiClient(navigation);
   const response: GetUserProfileResponse = await client.get(
@@ -162,6 +220,43 @@ export function useGetSubtopics(topicId: string | number) {
   });
 }
 
+export function useGetTopMaps() {
+  const navigation = useNavigation();
+  return useQuery({
+    queryKey: ['top-maps', 'get'],
+    queryFn: () => getTopMaps(navigation),
+    select: data => {
+      if (data && Array.isArray(data)) {
+        return (data || []).map(item => ({
+          ...item,
+          duration: formatDuration(item.duration_in_seconds),
+          creation_time: getTimeInTwelveHourFormat(item.created_at),
+          creation_date: getDayLabel(item.created_at),
+        }));
+      }
+      return data;
+    },
+  });
+}
+
+export function useGetRecommendedMaps() {
+  const navigation = useNavigation();
+  return useQuery({
+    queryKey: ['recommended-maps', 'get'],
+    queryFn: () => getRecommendedMaps(navigation),
+    select: data => {
+      if (data && Array.isArray(data)) {
+        return (data || []).map(item => ({
+          ...item,
+          duration: formatDuration(item.duration_in_seconds),
+          creation_time: getTimeInTwelveHourFormat(item.created_at),
+          creation_date: getDayLabel(item.created_at),
+        }));
+      }
+      return data;
+    },
+  });
+}
 export function useGetTopics() {
   const navigation = useNavigation();
   return useQuery({
