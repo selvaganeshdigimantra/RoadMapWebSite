@@ -5,6 +5,8 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
+  TextInput,
+  Modal,
 } from 'react-native';
 import {
   BottomSheetBackdrop,
@@ -16,6 +18,7 @@ import Colors from '../../utils/Colors';
 import ModalDragRectangle from '../../../assets/Icons/ModalDragRectangleIcon.svg';
 import ThinLineIcon from '../../../assets/Icons/ThinLineIcon.svg';
 import GreaterThanArrow from '../../../assets/Icons/GreaterThanArrow.svg';
+import CrossIcon from '../../../assets/Icons/CrossIcon.svg';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Search from '../SearchComponent';
 import {useGetTopics, useGetSubtopics} from '../../../apis/apis';
@@ -39,6 +42,9 @@ const CategoryModal = ({
   const [searchText, setSearchText] = useState('');
   const dispatch = useDispatch();
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [isNewCategoryModalVisible, setIsNewCategoryModalVisible] =
+    useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
 
   const {data: categories, isLoading, error} = useGetTopics();
   const {data: subtopics} = useGetSubtopics(selectedCategory?.id ?? -1);
@@ -102,11 +108,29 @@ const CategoryModal = ({
     dispatch(updateSelectedFiltersAction([...filters]));
   };
 
+  const handleNewCategoryRequest = () => {
+    setIsNewCategoryModalVisible(true);
+  };
+
+  const handleCloseNewCategoryModal = () => {
+    setIsNewCategoryModalVisible(false);
+    setNewCategoryName('');
+  };
+
+  const handleSubmitNewCategory = () => {
+    if (newCategoryName?.trim()) {
+      // TODO: Implement API call to submit new category request
+      console.log('Submitting new category request:', newCategoryName);
+      handleCloseNewCategoryModal();
+      // Show success message or handle response
+    }
+  };
+
   const renderContent = () => {
     if (isLoading) {
       return (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Colors.primaryColor} />
+          <ActivityIndicator size="large" color={Colors.navyBluethemeColor} />
         </View>
       );
     }
@@ -186,7 +210,9 @@ const CategoryModal = ({
               <Text style={styles.requestText}>
                 Didn't find the category you were looking for?
               </Text>
-              <TouchableOpacity activeOpacity={0.8}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={handleNewCategoryRequest}>
                 <View style={styles.requestButton}>
                   <Text style={styles.requestButtonText}>
                     Send new category request
@@ -208,6 +234,52 @@ const CategoryModal = ({
         onCategoryModalClose={onClose}
         makeCategoryModalVisible={makeCategoryModalVisible}
       />
+
+      {/* New Category Request Modal */}
+      <Modal
+        visible={isNewCategoryModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={handleCloseNewCategoryModal}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.newCategoryModalContainer}>
+            <View style={styles.newCategoryModalHeader}>
+              <Text style={styles.newCategoryModalTitle}>
+                New category request
+              </Text>
+              <TouchableOpacity
+                onPress={handleCloseNewCategoryModal}
+                style={styles.closeButton}>
+                <CrossIcon width={wp('6%')} height={wp('6%')} />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.newCategoryModalSubtitle}>
+              Please enter the name of new category below
+            </Text>
+
+            <TextInput
+              style={styles.newCategoryInput}
+              value={newCategoryName}
+              onChangeText={setNewCategoryName}
+              placeholder="Enter category name"
+              placeholderTextColor={Colors.greyShadeFontColor}
+              autoFocus={true}
+            />
+
+            <TouchableOpacity
+              style={[
+                styles.submitButton,
+                !newCategoryName?.trim() && styles.submitButtonDisabled,
+              ]}
+              onPress={handleSubmitNewCategory}
+              disabled={!newCategoryName?.trim()}
+              activeOpacity={0.8}>
+              <Text style={styles.submitButtonText}>Submit request</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </>
   );
 };
@@ -337,7 +409,76 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: wp('4.267%'),
-    color: Colors.errorColor,
+    color: Colors.blackShadeFontColor,
     fontFamily: 'BeVietnamProSemiBold',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: wp('5%'),
+  },
+  newCategoryModalContainer: {
+    backgroundColor: Colors.whiteBackgroundColor,
+    borderRadius: wp('4%'),
+    padding: wp('6%'),
+    width: '100%',
+    maxWidth: wp('90%'),
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  newCategoryModalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: wp('4%'),
+  },
+  newCategoryModalTitle: {
+    fontSize: wp('5.3%'),
+    fontFamily: 'BeVietnamProSemiBold',
+    color: Colors.blackShadeFontColor,
+  },
+  closeButton: {
+    padding: wp('1%'),
+  },
+  newCategoryModalSubtitle: {
+    fontSize: wp('4%'),
+    fontFamily: 'BeVietnamProRegular',
+    color: Colors.blackShadeFontColor,
+    marginBottom: wp('6%'),
+    lineHeight: wp('5.5%'),
+  },
+  newCategoryInput: {
+    borderWidth: 1,
+    borderColor: Colors.greyBorderColor,
+    borderRadius: wp('2%'),
+    padding: wp('4%'),
+    fontSize: wp('4.2%'),
+    fontFamily: 'BeVietnamProRegular',
+    color: Colors.blackShadeFontColor,
+    marginBottom: wp('6%'),
+    backgroundColor: Colors.whiteBackgroundColor,
+  },
+  submitButton: {
+    backgroundColor: Colors.navyBluethemeColor,
+    borderRadius: wp('2%'),
+    paddingVertical: wp('4%'),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  submitButtonDisabled: {
+    backgroundColor: Colors.greyBorderColor,
+  },
+  submitButtonText: {
+    fontSize: wp('4.2%'),
+    fontFamily: 'BeVietnamProSemiBold',
+    color: Colors.whiteBackgroundColor,
   },
 });
