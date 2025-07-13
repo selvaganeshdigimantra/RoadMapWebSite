@@ -92,15 +92,11 @@ const updateUserProfile = async (
 };
 
 const getSubtopics = async (topicId: string | number, navigation?: any) => {
-  try {
-    const client = await webApiClient(navigation);
-    const response: GetSubtopicsResponse = await client.get(
-      endpoint.GET_SUBTOPICS.replace('{{topicId}}', topicId.toString()),
-    );
-    return response?.subTopics || [];
-  } catch (error) {
-    console.error('Error fetching subtopics:', error);
-  }
+  const client = await webApiClient(navigation);
+  const response: GetSubtopicsResponse = await client.get(
+    endpoint.GET_SUBTOPICS.replace('{{topicId}}', topicId.toString()),
+  );
+  return response?.subTopics || [];
 };
 
 const registerSubtopic = async (
@@ -108,17 +104,12 @@ const registerSubtopic = async (
   data: RegisterSubtopicRequest,
   navigation?: any,
 ) => {
-  try {
-    const client = await webApiClient(navigation);
-    const response = await client.post(
-      endpoint.REGISTER_SUBTOPIC.replace('{{topicId}}', topicId.toString()),
-      data,
-    );
-    return response;
-  } catch (error) {
-    console.error('Error registering subtopic:', error);
-    throw error;
-  }
+  const client = await webApiClient(navigation);
+  const response = await client.post(
+    endpoint.REGISTER_SUBTOPIC.replace('{{topicId}}', topicId.toString()),
+    data,
+  );
+  return response;
 };
 
 export function useGetSubtopics(topicId: string | number) {
