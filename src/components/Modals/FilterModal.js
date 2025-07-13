@@ -111,7 +111,9 @@ const FilterModal = (props, ref) => {
   }, []);
 
   const handleOnClose = applyFilterBtnPress => {
-    props.onCategoryModalClose();
+    if (props.isCategoryModal) {
+      props.onCategoryModalClose();
+    }
     dispatch(toggleFilterModalAction('CLOSE_FILTER_MODAL'));
     sheetRef.current?.close();
     if (!applyFilterBtnPress) {

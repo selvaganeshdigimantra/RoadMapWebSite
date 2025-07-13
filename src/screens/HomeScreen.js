@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useMemo, useCallback} from 'react';
 import {
   View,
   StyleSheet,
@@ -15,23 +15,31 @@ import Search from '../components/SearchComponent';
 import TopicTag from '../components/Tags/TopicTag';
 import BulbIcon from '../../assets/Icons/BulbIcon.svg';
 import ScreenNames from '../../Constant/ScreenNames';
+import {useGetTopics} from '../../apis/apis';
+import Loader from '../components/Loader';
 
 function HomeScreen(props) {
-  const topicListArr = [
-    {id: 1, name: 'Engineering'},
-    {id: 2, name: 'Medical'},
-    {id: 3, name: 'Banking'},
-    {id: 4, name: 'Design'},
-    {id: 5, name: 'Architecture'},
-    {id: 6, name: 'Teaching'},
-  ];
+  const {data: topicsData, isLoading} = useGetTopics();
 
-  const handleTopicTagOnPress = topicItem => {
-    const data = {
-      topicName: topicItem.name,
-    };
-    props.navigation.navigate(ScreenNames.TopicScreen, data);
-  };
+  const topicListArr = useMemo(() => {
+    return topicsData || [];
+  }, [topicsData]);
+
+  const handleTopicTagOnPress = useCallback(
+    topicItem => {
+      const data = {
+        topicName: topicItem.name,
+        topicId: topicItem.id,
+      };
+      props.navigation.navigate(ScreenNames.TopicScreen, data);
+    },
+    [props.navigation],
+  );
+
+  if (isLoading) {
+    return <Loader />;
+  }
+
   return (
     <View style={styles.container}>
       <SafeAreaView>
@@ -66,6 +74,7 @@ function HomeScreen(props) {
                 <View style={styles.emptyTopicTagView} />
                 {topicListArr.map(item => (
                   <TopicTag
+                    key={item.id}
                     topicItem={item}
                     navigation={props.navigation}
                     handleParentFn={handleTopicTagOnPress}
