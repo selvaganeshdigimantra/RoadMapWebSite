@@ -233,15 +233,8 @@ export function useRegisterSubtopic() {
 }
 
 export function usePublishRoadmap() {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: (data: PublishRoadmapRequest) => publishRoadmap(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['topics', 'get'],
-      });
-    },
     onError: error => {
       console.error('Error publishing roadmap:', error);
     },
