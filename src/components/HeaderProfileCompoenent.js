@@ -13,10 +13,10 @@ function HeaderProfileComponent(props) {
       </View>
       <View style={styles.profileInfo}>
         <Text numberOfLines={1} style={styles.profileNameTextStyle}>
-          {props.userDetails.full_name}
+          {props?.userDetails?.full_name}
         </Text>
         <Text numberOfLines={1} style={styles.profileHeadlineTextStyle}>
-          {props.userDetails.headline}
+          {props?.userDetails?.headline}
         </Text>
       </View>
     </View>

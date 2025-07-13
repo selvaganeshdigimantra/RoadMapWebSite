@@ -2,6 +2,11 @@ import {useQuery, useMutation, useQueryClient} from '@tanstack/react-query';
 import {webApiClient} from './client/web-api-client';
 import {endpoint} from '../Constant/endpoints';
 import {useNavigation} from '@react-navigation/native';
+import {
+  formatDuration,
+  getDayLabel,
+  getTimeInTwelveHourFormat,
+} from '../src/utils/TimeFormatter';
 
 type User = {
   id: string;
@@ -126,6 +131,7 @@ const getTopics = async (navigation?: any) => {
 
 const getTopMaps = async (navigation?: any) => {
   const client = await webApiClient(navigation);
+  // TODO: move hardcoded 3 value to contants file once created
   const response: getTopMapsResponse = await client.get(
     endpoint.GET_TOP_MAPS.replace('{{maximumSize}}', '3'),
   );
@@ -135,6 +141,7 @@ const getTopMaps = async (navigation?: any) => {
 const getRecommendedMaps = async (navigation?: any) => {
   try {
     const client = await webApiClient(navigation);
+    // TODO: move hardcoded 3 value to contants file once created
     const response: getRecommendedMapsResponse = await client.get(
       endpoint.GET_RECOMMENDED_MAPS.replace('{{maximumSize}}', '3'),
     );
@@ -216,16 +223,38 @@ export function useGetSubtopics(topicId: string | number) {
 export function useGetTopMaps() {
   const navigation = useNavigation();
   return useQuery({
-    queryKey: ['topMaps', 'get'],
+    queryKey: ['top-maps', 'get'],
     queryFn: () => getTopMaps(navigation),
+    select: data => {
+      if (data && Array.isArray(data)) {
+        return (data || []).map(item => ({
+          ...item,
+          duration: formatDuration(item.duration_in_seconds),
+          creation_time: getTimeInTwelveHourFormat(item.created_at),
+          creation_date: getDayLabel(item.created_at),
+        }));
+      }
+      return data;
+    },
   });
 }
 
 export function useGetRecommendedMaps() {
   const navigation = useNavigation();
   return useQuery({
-    queryKey: ['recommendedMaps', 'get'],
+    queryKey: ['recommended-maps', 'get'],
     queryFn: () => getRecommendedMaps(navigation),
+    select: data => {
+      if (data && Array.isArray(data)) {
+        return (data || []).map(item => ({
+          ...item,
+          duration: formatDuration(item.duration_in_seconds),
+          creation_time: getTimeInTwelveHourFormat(item.created_at),
+          creation_date: getDayLabel(item.created_at),
+        }));
+      }
+      return data;
+    },
   });
 }
 export function useGetTopics() {

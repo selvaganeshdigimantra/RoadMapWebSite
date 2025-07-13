@@ -21,42 +21,17 @@ import {
   useGetTopMaps,
 } from '../../apis/apis';
 import Loader from '../components/Loader';
-import {
-  formatDuration,
-  getDayLabel,
-  getTimeInTwelveHourFormat,
-} from '../utils/TimeFormatter';
 
 function HomeScreen(props) {
   const {data: topicsData, isLoading: isGetTopicsLoading} = useGetTopics();
-  const {data: topMapsResponse, isLoading: isGetTopMapsLoading} =
-    useGetTopMaps();
-  const {
-    data: recommendedMapsResponse,
-    isLoading: isGetRecommendedMapsLoading,
-  } = useGetRecommendedMaps();
+  const {data: topMaps, isLoading: isGetTopMapsLoading} = useGetTopMaps();
+  const {data: recommendedMaps, isLoading: isGetRecommendedMapsLoading} =
+    useGetRecommendedMaps();
 
+  // TODO: need to move functionality to apis.ts
   const topicListArr = useMemo(() => {
     return topicsData || [];
   }, [topicsData]);
-
-  const topMaps = useMemo(() => {
-    return (topMapsResponse || []).map(item => ({
-      ...item,
-      duration: formatDuration(item.duration_in_seconds),
-      creation_time: getTimeInTwelveHourFormat(item.created_at),
-      creation_date: getDayLabel(item.created_at),
-    }));
-  }, [topMapsResponse]);
-
-  const recommendedMaps = useMemo(() => {
-    return (recommendedMapsResponse || []).map(item => ({
-      ...item,
-      duration: formatDuration(item.duration_in_seconds),
-      creation_time: getTimeInTwelveHourFormat(item.created_at),
-      creation_date: getDayLabel(item.created_at),
-    }));
-  }, [recommendedMapsResponse]);
 
   const handleTopicTagOnPress = useCallback(
     topicItem => {
@@ -150,7 +125,7 @@ function HomeScreen(props) {
               <RoadmapPreviewBox
                 key={item.id}
                 roadmap={item}
-                navigation={props.navigation}
+                navigation={props?.navigation}
               />
             ))}
           </View>
