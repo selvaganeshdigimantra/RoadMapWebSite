@@ -23,9 +23,9 @@ export const useComments = () => {
           prevComments.map(comment => {
             if (comment.id === replyToCommentId) {
               const newReply = {
-                id: Date.now(), // In real app, this would come from backend
-                userName: 'Current User', // In real app, this would come from user context
-                timeAgo: 'now',
+                id: Date.now(), // TODO: need to discuss how to handle IDs in real app
+                userName: 'Current User', // TODO In real app, this would come from user context
+                timeAgo: 'now', // TODO : check if this is harcoded or dynamic
                 text: commentText,
               };
               return {
