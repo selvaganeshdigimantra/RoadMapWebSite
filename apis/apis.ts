@@ -56,6 +56,17 @@ type userProfileRequest = {
   }[];
 };
 
+type GetSubtopicsResponse = {
+  subTopics: {
+    id: string;
+    name: string;
+  }[];
+};
+
+type RegisterSubtopicRequest = {
+  name: string;
+};
+
 const getTopics = async (navigation?: any) => {
   const client = await webApiClient(navigation);
   const response: GetTopicsResponse = await client.get(endpoint.GET_TOPICS);
@@ -79,6 +90,44 @@ const updateUserProfile = async (
   const response = await client.post(`/user/${userId}/update`, data);
   return response;
 };
+
+const getSubtopics = async (topicId: string | number, navigation?: any) => {
+  const client = await webApiClient(navigation);
+  const response: GetSubtopicsResponse = await client.get(
+    endpoint.GET_SUBTOPICS.replace('{{topicId}}', topicId.toString()),
+  );
+  return response?.subTopics || [];
+};
+
+const registerSubtopic = async (
+  topicId: string | number,
+  data: RegisterSubtopicRequest,
+  navigation?: any,
+) => {
+  const client = await webApiClient(navigation);
+  const response = await client.post(
+    endpoint.REGISTER_SUBTOPIC.replace('{{topicId}}', topicId.toString()),
+    data,
+  );
+  return response;
+};
+
+export function useGetSubtopics(topicId: string | number) {
+  const navigation = useNavigation();
+  return useQuery({
+    queryKey: ['subtopics', topicId.toString(), 'get'],
+    queryFn: () => getSubtopics(topicId, navigation),
+    select: data => {
+      if (data && Array.isArray(data)) {
+        return data.map(item => ({
+          ...item,
+          isChecked: false,
+        }));
+      }
+      return data;
+    },
+  });
+}
 
 export function useGetTopics() {
   const navigation = useNavigation();
@@ -110,6 +159,28 @@ export function useUpdateUserProfile(profileId: string) {
     },
     onError: error => {
       console.error('Error updating user profile:', error);
+    },
+  });
+}
+
+export function useRegisterSubtopic() {
+  const queryClient = useQueryClient();
+  const navigation = useNavigation();
+  return useMutation({
+    mutationFn: ({
+      topicId,
+      data,
+    }: {
+      topicId: string | number;
+      data: RegisterSubtopicRequest;
+    }) => registerSubtopic(topicId, data, navigation),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ['subtopics', variables.topicId.toString(), 'get'],
+      });
+    },
+    onError: error => {
+      console.error('Error registering subtopic:', error);
     },
   });
 }

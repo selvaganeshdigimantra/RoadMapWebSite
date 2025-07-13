@@ -1,5 +1,11 @@
 import React, {useRef, useMemo, useEffect, useState} from 'react';
-import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import {
   BottomSheetBackdrop,
   BottomSheetFlatList,
@@ -8,31 +14,34 @@ import {
 import CustomBottomSheetModal from './custom-bottom-sheet-modal';
 import Colors from '../../utils/Colors';
 import ModalDragRectangle from '../../../assets/Icons/ModalDragRectangleIcon.svg';
-import CrossIconLighter from '../../../assets/Icons/CrossLighterIcon.svg';
 import ThinLineIcon from '../../../assets/Icons/ThinLineIcon.svg';
 import GreaterThanArrow from '../../../assets/Icons/GreaterThanArrow.svg';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Search from '../SearchComponent';
+import {useGetTopics, useGetSubtopics} from '../../../apis/apis';
+import {useDispatch} from 'react-redux';
+import BackTitleCrossHeader from '../Headers/BackTitleCrossHeader';
+import {
+  toggleFilterModalAction,
+  updateSelectedFiltersAction,
+} from '../../Redux/Actions/HomeScreen-Actions';
+import FilterModal from './FilterModal';
 
-const categories = [
-  'Art',
-  'Business',
-  'Culinary',
-  'Design',
-  'Engineering',
-  'Medicine',
-  'Science',
-  'Technology',
-  'Education',
-  'Finance',
-];
-
-const CategoryModal = ({visible, onClose, navigation}) => {
+const CategoryModal = ({
+  visible,
+  onClose,
+  navigation,
+  makeCategoryModalVisible,
+}) => {
   const sheetRef = useRef();
-
+  const filterModalRef = useRef();
   const snapPoints = useMemo(() => ['85%'], []);
-
   const [searchText, setSearchText] = useState('');
+  const dispatch = useDispatch();
+  const [selectedCategory, setSelectedCategory] = useState(null);
+
+  const {data: categories, isLoading} = useGetTopics();
+  const {data: subtopics} = useGetSubtopics(selectedCategory?.id ?? -1);
 
   const handleSearch = text => {
     setSearchText(text);
@@ -41,25 +50,18 @@ const CategoryModal = ({visible, onClose, navigation}) => {
 
   // Filter categories based on search text
   const filteredCategories = useMemo(() => {
+    if (!categories) {
+      return [];
+    }
+
     if (!searchText.trim()) {
       return categories;
     }
-    return categories.filter(category =>
-      category.toLowerCase().includes(searchText.toLowerCase()),
-    );
-  }, [searchText]);
 
-  // Create a custom navigation object that overrides the navigate method
-  // This prevents the Search component from navigating away from the modal
-  const modalNavigationRef = useMemo(() => {
-    return {
-      ...navigation,
-      navigate: () => {
-        // Do nothing when navigate is called, keeping the user in the modal
-        // This prevents the search component from navigating away
-      },
-    };
-  }, [navigation]);
+    return categories.filter(category =>
+      category.name.toLowerCase().includes(searchText.toLowerCase()),
+    );
+  }, [searchText, categories]);
 
   useEffect(() => {
     if (visible) {
@@ -89,26 +91,71 @@ const CategoryModal = ({visible, onClose, navigation}) => {
     <View style={[styles.bottomSheetBackground, style]} />
   );
 
-  return (
-    <CustomBottomSheetModal
-      bottomSheetRef={sheetRef}
-      snapPoints={snapPoints}
-      handleComponent={customizedHandleComponent}
-      backdropComponent={customizedBackdropComponent}
-      backgroundComponent={customBackgroundComponent}
-      handleHeight={wp('8%')}
-      onDismiss={onClose}>
-      <BottomSheetView style={styles.mainContainer}>
-        <View style={styles.headerSection}>
-          <View style={styles.topHeaderContainer}>
-            <Text style={styles.topHeaderText}>Roadmap Categories</Text>
-            <View style={styles.crossIcon}>
-              <TouchableOpacity onPress={onClose} activeOpacity={0.7}>
-                <CrossIconLighter width={'100%'} height={'100%'} />
-              </TouchableOpacity>
+  const handleCategoryPress = item => {
+    setSelectedCategory(item);
+    sheetRef.current?.close();
+    dispatch(toggleFilterModalAction('OPEN_FILTER_MODAL'));
+  };
+
+  const handleFilterApply = (filters, filterCount) => {
+    onClose();
+    dispatch(updateSelectedFiltersAction([...filters]));
+  };
+
+  const renderContent = () => {
+    if (isLoading) {
+      return (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={Colors.primaryColor} />
+        </View>
+      );
+    }
+
+    return (
+      <BottomSheetFlatList
+        data={filteredCategories}
+        renderItem={({item}) => (
+          <TouchableOpacity
+            style={styles.categoryItem}
+            activeOpacity={0.7}
+            onPress={() => handleCategoryPress(item)}>
+            <Text style={styles.categoryText}>{item.name}</Text>
+            <View style={styles.rightArrowIcon}>
+              <GreaterThanArrow width={'100%'} height={'100%'} />
             </View>
-          </View>
+          </TouchableOpacity>
+        )}
+        keyExtractor={item => item.id}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        style={styles.categoriesList}
+        initialNumToRender={10}
+        showsVerticalScrollIndicator={true}
+        removeClippedSubviews={true}
+        windowSize={10}
+        maxToRenderPerBatch={10}
+        updateCellsBatchingPeriod={50}
+      />
+    );
+  };
+
+  return (
+    <>
+      <CustomBottomSheetModal
+        bottomSheetRef={sheetRef}
+        snapPoints={snapPoints}
+        handleComponent={customizedHandleComponent}
+        backdropComponent={customizedBackdropComponent}
+        backgroundComponent={customBackgroundComponent}
+        handleHeight={wp('8%')}
+        onDismiss={onClose}>
+        <BottomSheetView style={styles.mainContainer}>
           <View style={styles.lineIconContainer}>
+            <BackTitleCrossHeader
+              navigation={navigation}
+              title="Roadmap Categories"
+              isBackArrowVisible={false}
+              onCrossPress={onClose}
+            />
             <View style={styles.lineIcon}>
               <ThinLineIcon width={'100%'} height={'100%'} />
             </View>
@@ -116,52 +163,42 @@ const CategoryModal = ({visible, onClose, navigation}) => {
           <Search
             placeholder="Search for categories"
             handleParentFn={handleSearch}
-            navigation={modalNavigationRef}
+            disableOnFocusNavigation
             marginLeft="0"
             marginRight="0"
             marginTop="4"
           />
-        </View>
 
-        <View style={styles.contentSection}>
-          <BottomSheetFlatList
-            data={filteredCategories}
-            renderItem={({item}) => (
-              <TouchableOpacity style={styles.categoryItem} activeOpacity={0.7}>
-                <Text style={styles.categoryText}>{item}</Text>
-                <View style={styles.rightArrowIcon}>
-                  <GreaterThanArrow width={'100%'} height={'100%'} />
+          <View style={styles.contentSection}>{renderContent()}</View>
+
+          <View style={styles.footerSection}>
+            <View style={styles.requestContainer}>
+              <Text style={styles.requestText}>
+                Didn't find the category you were looking for?
+              </Text>
+              <TouchableOpacity activeOpacity={0.8}>
+                <View style={styles.requestButton}>
+                  <Text style={styles.requestButtonText}>
+                    Send new category request
+                  </Text>
                 </View>
               </TouchableOpacity>
-            )}
-            keyExtractor={item => item}
-            ItemSeparatorComponent={() => <View style={styles.separator} />}
-            style={styles.categoriesList}
-            initialNumToRender={10}
-            showsVerticalScrollIndicator={true}
-            removeClippedSubviews={true}
-            windowSize={10}
-            maxToRenderPerBatch={10}
-            updateCellsBatchingPeriod={50}
-          />
-        </View>
-
-        <View style={styles.footerSection}>
-          <View style={styles.requestContainer}>
-            <Text style={styles.requestText}>
-              Didn't find the category you were looking for?
-            </Text>
-            <TouchableOpacity activeOpacity={0.8}>
-              <View style={styles.requestButton}>
-                <Text style={styles.requestButtonText}>
-                  Send new category request
-                </Text>
-              </View>
-            </TouchableOpacity>
+            </View>
           </View>
-        </View>
-      </BottomSheetView>
-    </CustomBottomSheetModal>
+        </BottomSheetView>
+      </CustomBottomSheetModal>
+
+      <FilterModal
+        ref={filterModalRef}
+        data={subtopics}
+        handleParentFn={handleFilterApply}
+        isCategoryModal
+        topicName={selectedCategory ? selectedCategory.name : 'Category'}
+        navigation={navigation}
+        onCategoryModalClose={onClose}
+        makeCategoryModalVisible={makeCategoryModalVisible}
+      />
+    </>
   );
 };
 
@@ -206,7 +243,6 @@ const styles = StyleSheet.create({
   lineIcon: {
     width: wp('100%'),
     height: 1,
-    marginTop: wp('3.2%'),
   },
   mainContainer: {
     flex: 1,
@@ -278,5 +314,20 @@ const styles = StyleSheet.create({
     fontFamily: 'BeVietnamProSemiBold',
     fontSize: wp('3.733%'),
     color: Colors.blackShadeFontColor,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorText: {
+    fontSize: wp('4.267%'),
+    color: Colors.errorColor,
+    fontFamily: 'BeVietnamProSemiBold',
   },
 });

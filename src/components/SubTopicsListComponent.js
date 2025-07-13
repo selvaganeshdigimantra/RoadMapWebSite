@@ -22,14 +22,24 @@ function SubTopicListComponent(props) {
 
   const handleSubtopicListItemFn = (index, isChecked) => {
     const itemList = [...subTopicItems];
-    itemList[index].isChecked = !isChecked;
+
+    if (props.isCategoryModal) {
+      itemList.forEach(item => {
+        item.isChecked = false;
+      });
+
+      itemList[index].isChecked = true;
+    } else {
+      itemList[index].isChecked = !isChecked;
+    }
+
     setSubTopicItems(itemList);
     props.handleDataFromParentModal(itemList[index], !isChecked);
   };
   return (
     <View style={styles.outerTopicListBox}>
       <ScrollView
-        style={styles.scrollViewStyle}
+        style={{height: props.isButtonVisible ? hp('42%') : hp('45%')}}
         bounces={false}
         alwaysBounceVertical={false}
         showsVerticalScrollIndicator={false}>
@@ -47,8 +57,5 @@ export default SubTopicListComponent;
 const styles = StyleSheet.create({
   outerTopicListBox: {
     marginTop: wp('6.4%'),
-  },
-  scrollViewStyle: {
-    height: hp('45%'),
   },
 });

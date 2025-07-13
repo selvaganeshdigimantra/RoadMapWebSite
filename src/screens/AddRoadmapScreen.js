@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import {
   View,
   Text,
@@ -24,6 +24,8 @@ import {roadmapStepsDataLiveUpdaterFunction} from '../utils/AddRoadmapStepsDataU
 
 function AddRoadmapScreen(props) {
   const [descriptionCharLength, setDescriptionCharLength] = useState(0);
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedSubtopic, setSelectedSubtopic] = useState('');
   const addRoadmapStepsArray = useSelector(
     state => state.addRoadmapStepsDataReducer.roadmapStepsComponentArray,
   );
@@ -36,6 +38,17 @@ function AddRoadmapScreen(props) {
   const maxDescriptionChars = 2000;
   const dispatch = useDispatch();
   const [isCategoryModalVisible, setCategoryModalVisible] = useState(false);
+
+  useEffect(() => {
+    if (props.route && props.route.params) {
+      if (props.route.params.selectedCategory) {
+        setSelectedCategory(props.route.params.selectedCategory);
+      }
+      if (props.route.params.selectedSubtopic) {
+        setSelectedSubtopic(props.route.params.selectedSubtopic);
+      }
+    }
+  }, [props.route]);
 
   const handleTitleTextInput = (titleText, roadmapStepDataArrayProp) => {
     const stepNo = 0;
@@ -98,7 +111,7 @@ function AddRoadmapScreen(props) {
     dispatch(addRoadmapLastStepAction(lastStepNoProp + 1));
   };
 
-  const handleCategoryButtonPress = () => {
+  const makeCategoryModalVisible = () => {
     setCategoryModalVisible(true);
   };
 
@@ -132,11 +145,24 @@ function AddRoadmapScreen(props) {
 
         <View style={styles.categoryContainer}>
           <Text style={styles.headlineText}>Category for this roadmap</Text>
-          <TouchableOpacity
-            style={styles.categoryButton}
-            onPress={handleCategoryButtonPress}>
-            <Text style={styles.categoryButtonText}>Select category</Text>
-          </TouchableOpacity>
+          {selectedCategory && selectedSubtopic ? (
+            <View style={styles.selectedCategoryContainer}>
+              <Text style={styles.selectedCategoryText}>
+                {selectedCategory} | {selectedSubtopic}
+              </Text>
+              <View>
+                <TouchableOpacity onPress={makeCategoryModalVisible}>
+                  <Text style={styles.editCategoryText}>Change</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={styles.categoryButton}
+              onPress={makeCategoryModalVisible}>
+              <Text style={styles.categoryButtonText}>Select category</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         <View style={styles.descriptionContainer}>
@@ -192,11 +218,14 @@ function AddRoadmapScreen(props) {
 
       <DurationModal />
 
-      <CategoryModal
-        visible={isCategoryModalVisible}
-        onClose={handleCategoryModalClose}
-        navigation={props.navigation}
-      />
+      {isCategoryModalVisible && (
+        <CategoryModal
+          visible={isCategoryModalVisible}
+          onClose={handleCategoryModalClose}
+          navigation={props.navigation}
+          makeCategoryModalVisible={makeCategoryModalVisible}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -311,6 +340,23 @@ const styles = StyleSheet.create({
     marginRight: wp('6.4%'),
     borderRadius: wp('1.334%'),
   },
+  selectedCategoryContainer: {
+    width: wp('87.2%'),
+    height: wp('16%'),
+    marginTop: wp('2.1334%'),
+    alignItems: 'center',
+    borderRadius: wp('1.3334%'),
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: Colors.lightGreyBackgroundColor,
+    paddingLeft: wp('6.4%'),
+    paddingRight: wp('6.4%'),
+  },
+  editCategoryText: {
+    fontFamily: 'BeVietnamProSemiBold',
+    fontSize: wp('3.733%'),
+    color: Colors.navyBluethemeColor,
+  },
   categoryButton: {
     width: wp('87.2%'),
     height: wp('16%'),
@@ -321,6 +367,11 @@ const styles = StyleSheet.create({
     borderRadius: wp('1.3334%'),
   },
   categoryButtonText: {
+    fontFamily: 'BeVietnamProSemiBold',
+    fontSize: wp('3.733%'),
+    color: Colors.blackShadeFontColor,
+  },
+  selectedCategoryText: {
     fontFamily: 'BeVietnamProSemiBold',
     fontSize: wp('3.733%'),
     color: Colors.blackShadeFontColor,

@@ -33,7 +33,11 @@ function Search(props) {
           placeholder={props.placeholder}
           value={text}
           onChangeText={handleOnChange}
-          onFocus={() => props.navigation.navigate(ScreenNames.SearchScreen)}
+          onFocus={() =>
+            props?.disableOnFocusNavigation
+              ? null
+              : props.navigation.navigate(ScreenNames.SearchScreen)
+          }
         />
       </View>
     </View>
