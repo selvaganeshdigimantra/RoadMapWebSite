@@ -1,6 +1,7 @@
 // Edit Profile Screen Constants
 
 // Profile form initial data
+//TODO Remove the static data when edit profile API is implemented
 const EDIT_PROFILE_INITIAL_FORM_DATA = {
   fullName: 'John Doe',
   bio: 'Software Engineer @ Dunout',
@@ -84,7 +85,7 @@ const EDIT_PROFILE_WORD_COUNT_LIMIT = 2000;
 const EDIT_PROFILE_WORD_COUNT_DISPLAY = '2000/2000 words';
 
 // Profile year range settings
-const EDIT_PROFILE_YEAR_RANGE_START = 1970;
+const EDIT_PROFILE_YEAR_RANGE_START = 1940;
 
 // Profile dropdown types
 const EDIT_PROFILE_DROPDOWN_TYPES = {

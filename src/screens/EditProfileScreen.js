@@ -21,19 +21,16 @@ import CrossIcon from '../../assets/Icons/CrossIcon.svg';
 import BackTitleCrossHeader from '../components/Headers/BackTitleCrossHeader';
 import SubtopicTag from '../components/Tags/SubtopicTag';
 import Loader from '../components/Loader';
-import {
-  useGetTopics,
-  useGetUserProfile,
-  useUpdateUserProfile,
-} from '../../apis/apis';
+import {useGetTopics, useUpdateUserProfile} from '../../apis/apis';
 import {currentUser} from '../utils/AuthListener';
 import * as CONSTANT from '../../Constant/constant';
 
-const EditProfileScreen = ({navigation}) => {
+const EditProfileScreen = ({navigation, route}) => {
   const [formData, setFormData] = useState(
     CONSTANT?.EDIT_PROFILE_INITIAL_FORM_DATA,
   );
-  const [renderInterestsListArr, setRenderInterestsListArr] = useState([]);
+  const {userData} = route?.params;
+  const [interestedList, setInterestedList] = useState([]);
   const [workExperiences, setWorkExperiences] = useState(
     CONSTANT?.EDIT_PROFILE_INITIAL_WORK_EXPERIENCES,
   );
@@ -41,22 +38,19 @@ const EditProfileScreen = ({navigation}) => {
     CONSTANT?.EDIT_PROFILE_INITIAL_EDUCATIONS,
   );
 
-  const [dropdownVisible, setDropdownVisible] = useState({
+  const [dropdownProperties, setDropdownProperties] = useState({
     visible: false,
     type: '', // 'startMonth', 'startYear', 'endMonth', 'endYear'
     itemId: null,
     itemType: null, // 'experience' or 'education'
   });
 
-  const months = useMemo(() => CONSTANT?.EDIT_PROFILE_MONTHS, []);
   const years = useMemo(() => CONSTANT?.generateEditProfileYearsArray(), []);
 
   const userId = currentUser()?.uid;
   const queryGetTopics = useGetTopics();
-  const queryGetUserProfile = useGetUserProfile(userId);
   const updateProfileMutation = useUpdateUserProfile(userId);
   const topicsData = queryGetTopics.data;
-  const userData = queryGetUserProfile.data;
 
   const handleTopicItemsAPI = useCallback(async argQueryResponse => {
     if (argQueryResponse && argQueryResponse.length > 0) {
@@ -68,7 +62,7 @@ const EditProfileScreen = ({navigation}) => {
           item?.name,
         );
       });
-      setRenderInterestsListArr(topicItemsData);
+      setInterestedList(topicItemsData);
     }
   }, []);
 
@@ -99,10 +93,14 @@ const EditProfileScreen = ({navigation}) => {
             id: index + 1,
             role: exp?.role || '',
             company: exp?.company || '',
-            startMonth: exp?.start_month ? months?.[exp?.start_month - 1] : '',
+            startMonth: exp?.start_month
+              ? CONSTANT?.EDIT_PROFILE_MONTHS?.[exp?.start_month - 1]
+              : '',
             startYear: exp?.start_year ? exp?.start_year?.toString() : '',
             isCurrentWork: !exp?.end_month && !exp?.end_year,
-            endMonth: exp?.end_month ? months?.[exp?.end_month - 1] : '',
+            endMonth: exp?.end_month
+              ? CONSTANT?.EDIT_PROFILE_MONTHS?.[exp?.end_month - 1]
+              : '',
             endYear: exp?.end_year ? exp?.end_year?.toString() : '',
           }),
         );
@@ -124,7 +122,7 @@ const EditProfileScreen = ({navigation}) => {
         setEducations(formattedEducations);
       }
     }
-  }, [userData, months]);
+  }, [userData]);
 
   const handleInputChange = useCallback((field, value) => {
     setFormData(prev => ({
@@ -135,15 +133,15 @@ const EditProfileScreen = ({navigation}) => {
 
   const handleInterestTagFn = useCallback(
     (item, isChecked) => {
-      const updatedInterests = renderInterestsListArr?.map(interest => {
+      const updatedInterests = interestedList?.map(interest => {
         if (interest?.id === item?.id) {
           return {...interest, isChecked};
         }
         return interest;
       });
-      setRenderInterestsListArr(updatedInterests);
+      setInterestedList(updatedInterests);
     },
-    [renderInterestsListArr],
+    [interestedList],
   );
 
   const handleWorkExperienceChange = useCallback((id, field, value) => {
@@ -168,10 +166,7 @@ const EditProfileScreen = ({navigation}) => {
   }, []);
 
   const addWorkExperience = useCallback(() => {
-    const newId =
-      workExperiences?.length > 0
-        ? Math.max(...workExperiences?.map(exp => exp?.id)) + 1
-        : 1;
+    const newId = workExperiences?.length > 0 ? workExperiences?.length + 1 : 1;
     const newExperience = {
       id: newId,
       ...CONSTANT?.EDIT_PROFILE_EMPTY_WORK_EXPERIENCE,
@@ -181,10 +176,6 @@ const EditProfileScreen = ({navigation}) => {
 
   const deleteWorkExperience = useCallback(id => {
     setWorkExperiences(prev => {
-      // Don't allow deletion if there's only one experience left
-      if (prev?.length <= 1) {
-        return prev;
-      }
       return prev?.filter(exp => exp?.id !== id);
     });
   }, []);
@@ -197,19 +188,12 @@ const EditProfileScreen = ({navigation}) => {
 
   const deleteEducation = useCallback(id => {
     setEducations(prev => {
-      // Don't allow deletion if there's only one education left
-      if (prev?.length <= 1) {
-        return prev;
-      }
       return prev?.filter(edu => edu?.id !== id);
     });
   }, []);
 
   const addEducation = useCallback(() => {
-    const newId =
-      educations?.length > 0
-        ? Math.max(...educations?.map(edu => edu?.id)) + 1
-        : 1;
+    const newId = educations?.length > 0 ? educations?.length + 1 : 1;
     const newEducation = {
       id: newId,
       ...CONSTANT?.EDIT_PROFILE_EMPTY_EDUCATION,
@@ -223,7 +207,7 @@ const EditProfileScreen = ({navigation}) => {
       itemId,
       itemType = CONSTANT?.EDIT_PROFILE_ITEM_TYPES?.EXPERIENCE,
     ) => {
-      setDropdownVisible({
+      setDropdownProperties({
         visible: true,
         type,
         itemId,
@@ -234,7 +218,7 @@ const EditProfileScreen = ({navigation}) => {
   );
 
   const hideDropdown = useCallback(() => {
-    setDropdownVisible({
+    setDropdownProperties({
       visible: false,
       type: '',
       itemId: null,
@@ -244,7 +228,7 @@ const EditProfileScreen = ({navigation}) => {
 
   const handleDropdownSelect = useCallback(
     value => {
-      const {type, itemId, itemType} = dropdownVisible || {};
+      const {type, itemId, itemType} = dropdownProperties || {};
       if (itemType === CONSTANT?.EDIT_PROFILE_ITEM_TYPES?.EXPERIENCE) {
         handleWorkExperienceChange(itemId, type, value);
       } else if (itemType === CONSTANT?.EDIT_PROFILE_ITEM_TYPES?.EDUCATION) {
@@ -253,7 +237,7 @@ const EditProfileScreen = ({navigation}) => {
       hideDropdown();
     },
     [
-      dropdownVisible,
+      dropdownProperties,
       handleWorkExperienceChange,
       handleEducationChange,
       hideDropdown,
@@ -273,12 +257,12 @@ const EditProfileScreen = ({navigation}) => {
   );
 
   const getDropdownData = useMemo(() => {
-    const {type} = dropdownVisible || {};
+    const {type} = dropdownProperties || {};
     if (
       type === CONSTANT?.EDIT_PROFILE_DROPDOWN_TYPES?.START_MONTH ||
       type === CONSTANT?.EDIT_PROFILE_DROPDOWN_TYPES?.END_MONTH
     ) {
-      return months;
+      return CONSTANT?.EDIT_PROFILE_MONTHS;
     } else if (
       type === CONSTANT?.EDIT_PROFILE_DROPDOWN_TYPES?.START_YEAR ||
       type === CONSTANT?.EDIT_PROFILE_DROPDOWN_TYPES?.END_YEAR
@@ -286,11 +270,11 @@ const EditProfileScreen = ({navigation}) => {
       return years;
     }
     return [];
-  }, [dropdownVisible, months, years]);
+  }, [dropdownProperties, years]);
 
   const handleSave = useCallback(async () => {
     const [firstName, lastName] = formData?.fullName?.split(' ') || [];
-    const selectedInterests = renderInterestsListArr
+    const selectedInterests = interestedList
       ?.filter(interest => interest?.isChecked)
       ?.map(interest => parseInt(interest?.id));
 
@@ -301,13 +285,13 @@ const EditProfileScreen = ({navigation}) => {
         company: exp?.company,
         role: exp?.role,
         start_month: exp?.startMonth
-          ? months?.indexOf(exp?.startMonth) + 1
+          ? CONSTANT?.EDIT_PROFILE_MONTHS?.indexOf(exp?.startMonth) + 1
           : null,
         start_year: exp?.startYear ? parseInt(exp?.startYear) : null,
         end_month: exp?.isCurrentWork
           ? null
           : exp?.endMonth
-          ? months?.indexOf(exp?.endMonth) + 1
+          ? CONSTANT?.EDIT_PROFILE_MONTHS?.indexOf(exp?.endMonth) + 1
           : null,
         end_year: exp?.isCurrentWork
           ? null
@@ -347,10 +331,9 @@ const EditProfileScreen = ({navigation}) => {
     navigation?.goBack();
   }, [
     formData,
-    renderInterestsListArr,
+    interestedList,
     workExperiences,
     educations,
-    months,
     navigation,
     userId,
     updateProfileMutation,
@@ -472,7 +455,7 @@ const EditProfileScreen = ({navigation}) => {
               Select your content interests
             </Text>
             <View style={styles.subtopicsView}>
-              {renderInterestsListArr?.map(item => (
+              {interestedList?.map(item => (
                 <View style={styles.subtopicItem} key={item?.id}>
                   <SubtopicTag
                     item={item}
@@ -680,6 +663,7 @@ const EditProfileScreen = ({navigation}) => {
           </View>
 
           {/* Education */}
+          {/* TODO: Add IS_CURRENT_STUDY field for education fields*/}
           <View style={styles.educationSection}>
             <Text style={styles.sectionTitle}>Education</Text>
 
@@ -834,13 +818,13 @@ const EditProfileScreen = ({navigation}) => {
         </View>
       </ScrollView>
 
-      {(queryGetTopics?.isLoading ||
-        queryGetUserProfile?.isLoading ||
-        updateProfileMutation?.isPending) && <Loader />}
+      {(queryGetTopics?.isLoading || updateProfileMutation?.isPending) && (
+        <Loader />
+      )}
 
       {/* Dropdown Modal */}
       <Modal
-        visible={dropdownVisible?.visible}
+        visible={dropdownProperties?.visible}
         transparent={true}
         animationType="fade"
         onRequestClose={hideDropdown}>
@@ -851,7 +835,7 @@ const EditProfileScreen = ({navigation}) => {
           <View style={styles.dropdownModal}>
             <Text style={styles.dropdownModalTitle}>
               Select{' '}
-              {dropdownVisible?.type?.includes('Month') ? 'Month' : 'Year'}
+              {dropdownProperties?.type?.includes('Month') ? 'Month' : 'Year'}
             </Text>
             <FlatList
               data={getDropdownData}
