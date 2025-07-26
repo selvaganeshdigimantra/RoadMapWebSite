@@ -6,6 +6,7 @@ import {
   Text,
   Platform,
   ScrollView,
+  TouchableOpacity,
 } from 'react-native';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import LogoAndSideBarMenuHeader from '../components/Headers/LogoAndSideBarMenuHeader';
@@ -21,8 +22,15 @@ import EducationProfileIcon from '../../assets/Icons/EducationProfileIcon.svg';
 import WorkExperienceProfileComponent from '../components/WorkExperienceProfileComponent';
 import EducationProfileComponent from '../components/EducationProfileComponent';
 import RoadmapPreviewBox from '../components/RoadmapPreviewBoxComponent';
+import ScreenNames from '../../Constant/ScreenNames';
+import {currentUser} from '../utils/AuthListener';
+import {useGetUserProfile} from '../../apis/apis';
 
 function ProfileScreen(props) {
+  const userId = currentUser()?.uid;
+  const queryGetUserProfile = useGetUserProfile(userId);
+  const userData = queryGetUserProfile.data;
+
   return (
     <SafeAreaView style={styles.container}>
       <LogoAndSideBarMenuHeader />
@@ -48,9 +56,16 @@ function ProfileScreen(props) {
               </View>
             </View>
           </View>
-          <View style={styles.editProfileButton}>
+          <TouchableOpacity
+            style={styles.editProfileButton}
+            onPress={() =>
+              props?.navigation?.navigate(ScreenNames?.EditProfileScreen, {
+                userData: userData,
+              })
+            }
+            activeOpacity={0.7}>
             <Text style={styles.editProfileButtonText}>Edit Profile</Text>
-          </View>
+          </TouchableOpacity>
 
           <View style={styles.shadowContainer}>
             <View style={styles.aboutMeOuterContainer}>
@@ -233,16 +248,17 @@ const styles = StyleSheet.create({
     marginBottom: wp('6.4%'),
   },
   editProfileButton: {
+    width: wp('87.2%'),
+    height: wp('16%'),
     backgroundColor: Colors.lightBlueButtonColor,
-    height: wp('13.34%'),
-    justifyContent: 'center',
-    alignItems: 'center',
     marginTop: wp('6.4%'),
-    borderRadius: wp('1.334%'),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: wp('1.3334%'),
   },
   editProfileButtonText: {
-    fontSize: wp('3.734%'),
-    fontFamily: 'BeVietnamProMedium',
+    fontFamily: 'BeVietnamProSemiBold',
+    fontSize: wp('4.2667%'),
     color: Colors.blackShadeFontColor,
   },
   aboutMeOuterContainer: {
