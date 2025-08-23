@@ -22,6 +22,8 @@ import {
   addRoadmapLastStepAction,
 } from '../Redux/Actions/AddRoadmapScreen-Actions';
 import {roadmapStepsDataLiveUpdaterFunction} from '../utils/AddRoadmapStepsDataUtils';
+import {useGetUserProfile} from '../../apis/apis';
+import {currentUser} from '../utils/AuthListener';
 
 function AddRoadmapScreen(props) {
   const [descriptionCharLength, setDescriptionCharLength] = useState(0);
@@ -39,6 +41,9 @@ function AddRoadmapScreen(props) {
   const maxDescriptionChars = 2000;
   const dispatch = useDispatch();
   const [isCategoryModalVisible, setCategoryModalVisible] = useState(false);
+  const userId = currentUser().uid;
+  const queryGetUserDetails = useGetUserProfile(userId);
+  const user = queryGetUserDetails.data;
 
   useEffect(() => {
     if (props.route && props.route.params) {
@@ -120,8 +125,59 @@ function AddRoadmapScreen(props) {
     setCategoryModalVisible(false);
   };
 
+  const transformToRoadmap = useCallback(() => {
+    if (!roadmapStepsDataArray || roadmapStepsDataArray.length === 0)
+      return null;
+
+    const {roadmapTitle, roadmapDescription} = roadmapStepsDataArray[0];
+    const roadmapSteps = roadmapStepsDataArray.slice(1);
+
+    // TODO: Solve this properly and move to helper method
+    const durationToSeconds = (num, unit) => {
+      switch (unit.toLowerCase()) {
+        case 'hour':
+          return num * 3600;
+        case 'day':
+          return num * 86400;
+        case 'week':
+          return num * 604800;
+        case 'month':
+          return num * 2592000; // approx 30 days
+        default:
+          return num; // fallback (raw value)
+      }
+    };
+
+    const steps = roadmapSteps.map((step, idx) => ({
+      id: idx + 1,
+      heading: step.stepTitle,
+      description: step.stepDescription,
+      duration: durationToSeconds(step.stepDurationNumber, step.stepDuration),
+      linked_roadmap: step.existingRoadmap || null,
+    }));
+
+    const totalDuration = steps.reduce((acc, step) => acc + step.duration, 0);
+
+    const roadmap = {
+      id: null,
+      author: user,
+      heading: roadmapTitle,
+      description: roadmapDescription,
+      created_at: new Date().toISOString(),
+      duration_in_seconds: totalDuration,
+      number_of_likes: 0,
+      number_of_comments: 0,
+      is_saved: false,
+      can_edit: true,
+      steps,
+    };
+
+    return roadmap;
+  }, [roadmapStepsDataArray, selectedCategory, selectedSubtopic]);
+
   const validateRoadmapData = useCallback(() => {
-    //TODO check implementation why we need Array[0] why not object ?
+    //TODO there is no reason we need Array[0] as description and not object, this is just poor code.
+    //  We need to store it as object in state.
     const roadmapData = roadmapStepsDataArray[0]; // First object contains title and description
     const roadmapSteps = roadmapStepsDataArray.slice(1); //index 0 contains title and description
 
@@ -200,6 +256,7 @@ function AddRoadmapScreen(props) {
         showPublishButton: true,
         selectedCategory,
         selectedSubtopic: props?.route?.params?.selectedSubtopic,
+        roadmap: transformToRoadmap(),
       });
     }
   }, [

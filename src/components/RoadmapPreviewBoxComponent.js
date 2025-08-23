@@ -30,6 +30,7 @@ function RoadmapPreviewBox(props) {
           onPress={() =>
             props?.navigation?.navigate('ViewRoadmapScreen', {
               showPublishButton: false,
+              roadmap: props?.roadmap,
             })
           }>
           <View style={styles.container}>
