@@ -11,7 +11,7 @@ const getHeaders = async () => {
 export const webApiClient = async navigation => {
   const headers = await getHeaders();
   return createHttpClient(
-    'http://ec2-3-110-84-181.ap-south-1.compute.amazonaws.com:8080',
+    'http://ec2-43-204-147-143.ap-south-1.compute.amazonaws.com:8080',
     headers,
     undefined,
     navigation,

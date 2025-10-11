@@ -1,4 +1,4 @@
-import React, {useState, useMemo, useCallback} from 'react';
+import React, {useState, useCallback} from 'react';
 import {
   StyleSheet,
   View,
@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {useSelector} from 'react-redux';
 import HeaderProfileComponent from '../components/HeaderProfileCompoenent';
 import BackScreenHeader from '../components/Headers/BackScreenHeader';
 import HorizontalThickRoad from '../../assets/Icons/horizonatlThickRoad.svg';
@@ -24,7 +23,6 @@ import BookmarkFilledIcon from '../../assets/Icons/BookmarkFilledIcon.svg';
 import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
 import {useRoute} from '@react-navigation/native';
 import {usePublishRoadmap} from '../../apis/apis';
-import {currentUser} from '../utils/AuthListener';
 import CommentBottomSheet from '../components/Modals/CommentBottomSheet';
 import {useComments} from '../common-hook/useComments';
 
@@ -35,54 +33,23 @@ import {useComments} from '../common-hook/useComments';
 
 function ViewRoadmapScreen(props) {
   const [isPublishing, setIsPublishing] = useState(false);
-  const roadmapStepsData = useSelector(
-    state => state.addRoadmapStepsDataReducer.roadmapStepsData,
-  );
 
   const publishRoadmapMutation = usePublishRoadmap();
 
-  const roadmapStepsDataDuplicate = useMemo(
-    () => [...roadmapStepsData],
-    [roadmapStepsData],
-  );
-  const roadmapStepDataFirstObject = useMemo(
-    () => roadmapStepsDataDuplicate[0],
-    [roadmapStepsDataDuplicate],
-  );
-  const roadmapStepsDataArrlength = roadmapStepsDataDuplicate.length;
-  const roadmapStepsRenderMapDataArr = useMemo(
-    () => roadmapStepsDataDuplicate.splice(1, roadmapStepsDataArrlength),
-    [roadmapStepsDataDuplicate, roadmapStepsDataArrlength],
-  );
-
   const route = useRoute();
-  const {showPublishButton, selectedSubtopic} = route.params || {};
+  const {roadmap, showPublishButton, selectedSubtopic} = route.params || {};
 
   const transformRoadmapData = useCallback(() => {
-    const roadmapSteps = roadmapStepsRenderMapDataArr.map(step => ({
-      heading: step.stepTitle || '',
-      description: step.stepDescription || '',
-      duration: step.stepDurationNumber || 0,
-      linked_roadmap_id: step.existingRoadmap ? 1 : null,
-    }));
-
-    const user = currentUser();
-    const authorId = user ? user.uid : -1;
-
     const subtopicId = selectedSubtopic?.id ? selectedSubtopic?.id : -1;
 
     return {
-      author_id: authorId,
+      author_id: roadmap.author.id,
       subtopic_id: subtopicId,
-      heading: roadmapStepDataFirstObject.roadmapTitle || '',
-      description: roadmapStepDataFirstObject.roadmapDescription || '',
-      roadmap_steps: roadmapSteps,
+      heading: roadmap.heading,
+      description: roadmap.description,
+      roadmap_steps: roadmap.steps,
     };
-  }, [
-    roadmapStepsRenderMapDataArr,
-    roadmapStepDataFirstObject,
-    selectedSubtopic,
-  ]);
+  }, [selectedSubtopic]);
 
   const {
     comments,
@@ -127,10 +94,7 @@ function ViewRoadmapScreen(props) {
         style={styles.scrollViewStyle}
         showsHorizontalScrollIndicator={false}>
         <View style={styles.profileHeader}>
-          <HeaderProfileComponent
-            personName={'Keerti Reddy'}
-            heading={'Software Engineer @ Google'}
-          />
+          <HeaderProfileComponent userDetails={roadmap?.author} />
           <Text numberOfLines={1} style={styles.dateAndTimeTextStyle}>
             Today <Text style={styles.bulletPointTextStyle}> {'\u2B24'}</Text>{' '}
             12:30PM{' '}
@@ -141,7 +105,7 @@ function ViewRoadmapScreen(props) {
         <View style={styles.topicAndDescriptionComponent}>
           <Text style={styles.headingTextStyle}>
             {/* How I Landed Job At Google */}
-            {roadmapStepDataFirstObject.roadmapTitle}
+            {roadmap?.heading}
           </Text>
           <Text style={styles.descriptionTextStyle}>
             {/* This is the story of how I landed the job. I didn’t have much 
@@ -149,7 +113,7 @@ function ViewRoadmapScreen(props) {
             Degree in International Business. On my CV I had a year’s stint 
             at Jason Enterprises and two short international internships. Let’s 
             look at my roadmap! */}
-            {roadmapStepDataFirstObject.roadmapDescription}
+            {roadmap?.description}
           </Text>
         </View>
         <HorizontalThickRoad
@@ -158,18 +122,18 @@ function ViewRoadmapScreen(props) {
           style={styles.horizonatlRoadIcon}
         />
         <View style={styles.roadmapStepsContainer}>
-          {roadmapStepsRenderMapDataArr.map(item => (
+          {roadmap?.steps.map((item, index) => (
             <ViewRoadmapSteps
-              stepNo={item.stepNo}
-              title={item.stepTitle}
-              durationNumber={item.stepDurationNumber}
-              duration={item.stepDuration}
-              existingRoadmapLinkBoolean={item.existingRoadmap != null}
+              stepNo={index + 1}
+              title={item.heading}
+              durationNumber={item.duration}
+              duration={'Hours'} // TODO: FIX THIS BASED ON BACKEND FIX
+              existingRoadmapLinkBoolean={item.linked_roadmap != null}
               existingRoadmapLinkText={
-                item.existingRoadmap != null ? item.existingRoadmap : ''
+                item.linked_roadmap != null ? item.linked_roadmap : ''
               }
-              stepTextDescriptionBoolean={item.stepDescription !== ''}
-              stepTextDescription={item.stepDescription}
+              stepTextDescriptionBoolean={item.description !== ''}
+              stepTextDescription={item.description}
             />
           ))}
         </View>

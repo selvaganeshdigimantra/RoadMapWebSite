@@ -41,7 +41,7 @@
 		<true/>
 		<key>NSExceptionDomains</key>
 		<dict>
-			<key>ec2-3-110-84-181.ap-south-1.compute.amazonaws.com</key>
+			<key>ec2-43-204-147-143.ap-south-1.compute.amazonaws.com</key>
 			<dict>
 				<key>NSExceptionAllowsInsecureHTTPLoads</key>
 				<true/>
