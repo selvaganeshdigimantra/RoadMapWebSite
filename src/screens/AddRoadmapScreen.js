@@ -26,6 +26,10 @@ import {useGetUserProfile} from '../../apis/apis';
 import {currentUser} from '../utils/AuthListener';
 
 function AddRoadmapScreen(props) {
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const [saveAttempted, setSaveAttempted] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [descriptionCharLength, setDescriptionCharLength] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedSubtopic, setSelectedSubtopic] = useState('');
@@ -181,76 +185,60 @@ function AddRoadmapScreen(props) {
     const roadmapData = roadmapStepsDataArray[0]; // First object contains title and description
     const roadmapSteps = roadmapStepsDataArray.slice(1); //index 0 contains title and description
 
-    //TODO curently Added Alerts, it should be replaced by toast messages
-    if (!roadmapData.roadmapTitle?.trim()) {
-      Alert.alert('Missing Title', 'Please add a title for your roadmap');
-      return false;
+    // Replace alerts with toast and inline flags
+    let firstError = '';
+    const newFieldErrors = {};
+
+    if (!roadmapData?.roadmapTitle?.trim()) {
+      newFieldErrors.title = 'Title is required';
+      firstError = firstError || 'Please add a title for your roadmap';
     }
 
-    if (!roadmapData.roadmapDescription?.trim()) {
-      Alert.alert(
-        'Missing Description',
-        'Please add a description for your roadmap',
-      );
-      return false;
+    if (!roadmapData?.roadmapDescription?.trim()) {
+      newFieldErrors.description = 'Description is required';
+      firstError = firstError || 'Please add a description for your roadmap';
     }
 
     if (!selectedCategory || !selectedSubtopic) {
-      Alert.alert(
-        'Missing Category',
-        'Please select a category and subtopic for your roadmap',
-      );
-      return false;
+      newFieldErrors.category = 'Category & subtopic are required';
+      firstError = firstError || 'Please select a category and subtopic';
     }
 
     if (roadmapSteps.length === 0) {
-      Alert.alert(
-        'Missing Steps',
-        'Please add at least one step to your roadmap',
-      );
-      return false;
+      firstError = firstError || 'Please add at least one step to your roadmap';
     }
 
     for (let i = 0; i < roadmapSteps.length; i++) {
       const step = roadmapSteps[i];
-
       if (!step.stepTitle?.trim()) {
-        Alert.alert(
-          'Incomplete Step',
-          `Please add a title for Step ${step.stepNo}`,
-        );
-        return false;
+        firstError = firstError || `Please add a title for Step ${step.stepNo}`;
+        break;
       }
-
       if (!step.stepDescription?.trim()) {
-        Alert.alert(
-          'Incomplete Step',
-          `Please add a description for Step ${step.stepNo}`,
-        );
-        return false;
+        firstError = firstError || `Please add a description for Step ${step.stepNo}`;
+        break;
       }
-
       if (!step.stepDurationNumber || step.stepDurationNumber <= 0) {
-        Alert.alert(
-          'Missing Duration',
-          `Please set a duration for Step ${step.stepNo}`,
-        );
-        return false;
+        firstError = firstError || `Please set a duration for Step ${step.stepNo}`;
+        break;
       }
-
       if (!step.stepDuration?.trim()) {
-        Alert.alert(
-          'Missing Duration Unit',
-          `Please select a duration unit (days/weeks/months) for Step ${step.stepNo}`,
-        );
-        return false;
+        firstError = firstError || `Please select a duration unit for Step ${step.stepNo}`;
+        break;
       }
     }
 
+    setFieldErrors(newFieldErrors);
+    if (firstError) {
+      setToastMessage(firstError);
+      setToastVisible(true);
+      return false;
+    }
     return true;
   }, [roadmapStepsDataArray, selectedCategory, selectedSubtopic]);
 
   const handleReviewAndPublish = useCallback(() => {
+    setSaveAttempted(true);
     if (validateRoadmapData()) {
       props.navigation.navigate('ViewRoadmapScreen', {
         showPublishButton: true,
@@ -275,7 +263,7 @@ function AddRoadmapScreen(props) {
         <Text style={styles.createNewRoadmap}>Create New Roadmap</Text>
 
         <View style={styles.titleContainer}>
-          <Text style={styles.headlineText}>Title</Text>
+          <Text style={styles.headlineText}>Title <Text style={{color: Colors.redColor}}>*</Text></Text>
 
           <View style={styles.titleTextInputInnerView}>
             <TextInput
@@ -288,10 +276,15 @@ function AddRoadmapScreen(props) {
               }
             />
           </View>
+          {saveAttempted && fieldErrors.title ? (
+            <Text style={{color: Colors.redColor, marginTop: wp('1.5%'), fontFamily: 'BeVietnamProRegular', fontSize: wp('3.2%')}}>
+              {fieldErrors.title}
+            </Text>
+          ) : null}
         </View>
 
         <View style={styles.categoryContainer}>
-          <Text style={styles.headlineText}>Category for this roadmap</Text>
+          <Text style={styles.headlineText}>Category for this roadmap <Text style={{color: Colors.redColor}}>*</Text></Text>
           {selectedCategory && selectedSubtopic ? (
             <View style={styles.selectedCategoryContainer}>
               <Text style={styles.selectedCategoryText}>
@@ -310,11 +303,16 @@ function AddRoadmapScreen(props) {
               <Text style={styles.categoryButtonText}>Select category</Text>
             </TouchableOpacity>
           )}
+          {saveAttempted && fieldErrors.category ? (
+            <Text style={{color: Colors.redColor, marginTop: wp('1.5%'), fontFamily: 'BeVietnamProRegular', fontSize: wp('3.2%')}}>
+              {fieldErrors.category}
+            </Text>
+          ) : null}
         </View>
 
         <View style={styles.descriptionContainer}>
           <View style={styles.headlineContainer}>
-            <Text style={styles.headlineText}>Description</Text>
+            <Text style={styles.headlineText}>Description <Text style={{color: Colors.redColor}}>*</Text></Text>
             <Text style={styles.wordsLimit}>
               {descriptionCharLength}/{maxDescriptionChars} words
             </Text>
@@ -332,6 +330,11 @@ function AddRoadmapScreen(props) {
               }
             />
           </View>
+          {saveAttempted && fieldErrors.description ? (
+            <Text style={{color: Colors.redColor, marginTop: wp('1.5%'), fontFamily: 'BeVietnamProRegular', fontSize: wp('3.2%')}}>
+              {fieldErrors.description}
+            </Text>
+          ) : null}
         </View>
 
         {addRoadmapStepsArray.map(item => (
@@ -357,6 +360,20 @@ function AddRoadmapScreen(props) {
           <Text style={styles.reviewAndPublishText}>Review And Publish</Text>
         </View>
       </TouchableOpacity>
+
+      {/* Center Toast for validation errors */}
+      {toastVisible && (
+        <TouchableOpacity activeOpacity={1} onPress={() => setToastVisible(false)} style={styles.toastOverlay}>
+          <View pointerEvents="none" style={styles.toastContainer}>
+            <Text style={styles.toastText} numberOfLines={3}>
+              {toastMessage}
+            </Text>
+            <View style={styles.toastCloseArea}>
+              <Text style={styles.toastCloseIcon}>×</Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+      )}
 
       <DurationModal />
 
@@ -385,6 +402,51 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.whiteBackgroundColor,
+  },
+  toastOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.25)',
+    paddingHorizontal: wp('6%'),
+    zIndex: 999,
+  },
+  toastContainer: {
+    width: '100%',
+    maxWidth: 720,
+    backgroundColor: Colors.whiteBackgroundColor,
+    borderRadius: wp('3.2%'),
+    paddingVertical: wp('3.6%'),
+    paddingHorizontal: wp('4.8%'),
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 8,
+    elevation: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  toastText: {
+    fontFamily: 'BeVietnamProSemiBold',
+    fontSize: wp('3.8%'),
+    color: Colors.blackShadeFontColor,
+    textAlign: 'left',
+    flexShrink: 1,
+    flexGrow: 1,
+  },
+  toastCloseArea: {
+    marginLeft: wp('3%'),
+    alignSelf: 'flex-start',
+  },
+  toastCloseIcon: {
+    fontSize: wp('5.8%'),
+    lineHeight: wp('5.8%'),
+    color: Colors.blackShadeFontColor,
+    fontFamily: 'BeVietnamProSemiBold',
   },
   titleContainer: {
     marginTop: wp('6.4%'),

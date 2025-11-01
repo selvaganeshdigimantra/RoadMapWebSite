@@ -1,29 +1,31 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {View, StyleSheet, StatusBar, SafeAreaView} from 'react-native';
-import {useDispatch} from 'react-redux';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {TouchableOpacity} from 'react-native-gesture-handler';
 import Colors from '../../utils/Colors';
 import RoadmapLogo from '../../../assets/Icons/RoadmapLogoIcon.svg';
 import SideBarMenuIcon from '../../../assets/Icons/SideBarMenuIcon.svg';
-import {TouchableOpacity} from 'react-native-gesture-handler';
-import SignOutFirebase from '../../utils/AuthSignOutFirebase';
+import SidebarMenu from '../SidebarMenu';
 
-//TODO For below signout functionality : This functionality is temparory,just to check the sign out functionality. In production sign out will trigger after clicking on signout button.
 function LogoAndSideBarMenuHeader(props) {
-  const dispatch = useDispatch();
+  const [isSidebarVisible, setIsSidebarVisible] = useState(false);
+
+  const toggleSidebar = () => setIsSidebarVisible(v => !v);
+  const closeSidebar = () => setIsSidebarVisible(false);
+
   return (
     <SafeAreaView>
+      <StatusBar
+        backgroundColor={Colors.whiteBackgroundColor}
+        barStyle="dark-content"
+      />
       <View style={styles.shadowContainer}>
         <View style={styles.container}>
-          <StatusBar
-            backgroundColor={Colors.whiteBackgroundColor}
-            barStyle="dark-content"
-          />
           <View style={styles.contentContainer}>
             <View style={styles.roadmapLogo}>
               <RoadmapLogo width={'100%'} height={'100%'} />
             </View>
-            <TouchableOpacity onPress={() => SignOutFirebase(dispatch)}>
+            <TouchableOpacity onPress={toggleSidebar} hitSlop={{top:10,bottom:10,left:10,right:10}}>
               <View style={styles.sideBarMenuIcon}>
                 <SideBarMenuIcon width={'100%'} height={'100%'} />
               </View>
@@ -31,6 +33,13 @@ function LogoAndSideBarMenuHeader(props) {
           </View>
         </View>
       </View>
+
+      {/* Right-side Drawer */}
+      <SidebarMenu
+        isVisible={isSidebarVisible}
+        onClose={closeSidebar}
+        navigation={props.navigation}
+      />
     </SafeAreaView>
   );
 }
@@ -38,9 +47,8 @@ function LogoAndSideBarMenuHeader(props) {
 export default LogoAndSideBarMenuHeader;
 
 const styles = StyleSheet.create({
-  //TODO - check ShadowOffset height in iPhone, already checked in iPad
   shadowContainer: {
-    blackShadeShadowColor: Colors.blackShadowColor,
+    shadowColor: Colors.blackShadowColor,
     shadowOffset: {width: 0, height: 5},
     shadowOpacity: 0.1,
     backgroundColor: Colors.blackShadowColor,
@@ -68,5 +76,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: wp('100%'),
+    alignItems: 'center',
   },
 });

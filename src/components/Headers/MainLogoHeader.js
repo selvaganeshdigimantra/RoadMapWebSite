@@ -1,11 +1,21 @@
 import React from 'react';
-import {View, StyleSheet, StatusBar} from 'react-native';
+import {View, StyleSheet, StatusBar, TouchableOpacity} from 'react-native';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Colors from '../../utils/Colors';
 import BackArrow from '../../../assets/Icons/BlueBackArrowIcon.svg';
 import RoadmapLogo from '../../../assets/Icons/RoadmapLogoIcon.svg';
 
 function MainLogoHeader(props) {
+  const handleBackPress = () => {
+    if (props.screenName === 'Terms & Conditions') {
+      // Navigate to LoginScreen when on Terms & Conditions
+      props.navigation?.navigate?.('LoginScreen');
+    } else {
+      // Default back behavior
+      props.navigation?.goBack?.();
+    }
+  };
+
   return (
     <View
       style={[
@@ -20,7 +30,9 @@ function MainLogoHeader(props) {
       />
       {props.backArrowVisible ? (
         <View style={styles.contentContainer}>
-          <BackArrow width={wp('6.4%')} height={wp('6.4%')} />
+          <TouchableOpacity onPress={handleBackPress}>
+            <BackArrow width={wp('6.4%')} height={wp('6.4%')} />
+          </TouchableOpacity>
           <RoadmapLogo width={wp('41.6%')} height={wp('9.6%')} />
           <View style={styles.emptyView} />
         </View>

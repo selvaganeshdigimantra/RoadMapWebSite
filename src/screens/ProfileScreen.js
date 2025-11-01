@@ -33,7 +33,7 @@ function ProfileScreen(props) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <LogoAndSideBarMenuHeader />
+      <LogoAndSideBarMenuHeader navigation={props.navigation} />
       <ScrollView
         style={styles.scrollView}
         showsHorizontalScrollIndicator={false}>

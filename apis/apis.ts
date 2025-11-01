@@ -73,6 +73,11 @@ type getRecommendedMapsResponse = {
   success: boolean;
 };
 
+type getSavedMapsResponse = {
+  roadmaps: Roadmap[];
+  success: boolean;
+};
+
 type userProfileRequest = {
   first_name: string;
   last_name: string;
@@ -150,6 +155,21 @@ const getRecommendedMaps = async (navigation?: any) => {
     console.error('Error fetching recommended maps:', error);
   }
 };
+
+const getSavedMaps = async (navigation?: any) => {
+  try {
+    const client = await webApiClient(navigation);
+    // TODO: move hardcoded 1000 value to contants file once created
+    const response: getSavedMapsResponse = await client.get(
+      endpoint.GET_SAVED_MAPS.replace('{{maximumSize}}', '1000'),
+    );
+    return response?.roadmaps || [];
+  } catch (error) {
+    console.error('Error fetching saved maps:', error);
+    return [];
+  }
+};
+
 const getUserProfile = async (profileId: string, navigation?: any) => {
   const client = await webApiClient(navigation);
   const response: GetUserProfileResponse = await client.get(
@@ -257,6 +277,26 @@ export function useGetRecommendedMaps() {
     },
   });
 }
+
+export function useGetSavedMaps() {
+  const navigation = useNavigation();
+  return useQuery({
+    queryKey: ['saved-maps', 'get'],
+    queryFn: () => getSavedMaps(navigation),
+    select: data => {
+      if (data && Array.isArray(data)) {
+        return (data || []).map(item => ({
+          ...item,
+          duration: formatDuration(item.duration_in_seconds),
+          creation_time: getTimeInTwelveHourFormat(item.created_at),
+          creation_date: getDayLabel(item.created_at),
+        }));
+      }
+      return data;
+    },
+  });
+}
+
 export function useGetTopics() {
   const navigation = useNavigation();
   return useQuery({

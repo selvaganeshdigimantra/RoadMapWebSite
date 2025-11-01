@@ -21,6 +21,8 @@ import CrossIcon from '../../assets/Icons/CrossIcon.svg';
 import BackTitleCrossHeader from '../components/Headers/BackTitleCrossHeader';
 import SubtopicTag from '../components/Tags/SubtopicTag';
 import Loader from '../components/Loader';
+import { validateFields } from '../utils/ValidationUtils';
+// Removed temporary validation UI/Toast logic
 import {useGetTopics, useUpdateUserProfile} from '../../apis/apis';
 import {currentUser} from '../utils/AuthListener';
 import * as CONSTANT from '../../Constant/constant';
@@ -37,6 +39,15 @@ const EditProfileScreen = ({navigation, route}) => {
   const [educations, setEducations] = useState(
     CONSTANT?.EDIT_PROFILE_INITIAL_EDUCATIONS,
   );
+
+  // Validation state
+  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
+  const [saveAttempted, setSaveAttempted] = useState(false);
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+
+  // Reverted: no centralized validation/toast state
 
   const [dropdownProperties, setDropdownProperties] = useState({
     visible: false,
@@ -129,6 +140,8 @@ const EditProfileScreen = ({navigation, route}) => {
       ...prev,
       [field]: value,
     }));
+    // clear field error while typing
+    setErrors(prev => ({...prev, [field]: ''}));
   }, []);
 
   const handleInterestTagFn = useCallback(
@@ -273,6 +286,53 @@ const EditProfileScreen = ({navigation, route}) => {
   }, [dropdownProperties, years]);
 
   const handleSave = useCallback(async () => {
+    setSaveAttempted(true);
+    // Validate top-level fields
+    const topLevelData = {
+      fullName: formData?.fullName?.trim() || '',
+      location: formData?.location?.trim() || '',
+    };
+    const topLevelRules = {
+      fullName: { required: true, message: 'Full name is required' },
+      location: { required: true, message: 'Location is required' },
+    };
+    const { errors: topErrors, isValid: topValid } = validateFields(topLevelData, topLevelRules);
+
+    let firstError = topErrors?.fullName || topErrors?.location || '';
+
+    // Validate experiences
+    if (!firstError) {
+      for (let i = 0; i < (workExperiences?.length || 0); i++) {
+        const exp = workExperiences[i];
+        if (!exp?.role?.trim()) { firstError = 'Role is required in Work Experience'; break; }
+        if (!exp?.company?.trim()) { firstError = 'Company is required in Work Experience'; break; }
+        if (!exp?.startMonth) { firstError = 'Start month is required in Work Experience'; break; }
+        if (!exp?.startYear) { firstError = 'Start year is required in Work Experience'; break; }
+        if (!exp?.isCurrentWork) {
+          if (!exp?.endMonth) { firstError = 'End month is required in Work Experience'; break; }
+          if (!exp?.endYear) { firstError = 'End year is required in Work Experience'; break; }
+        }
+      }
+    }
+
+    // Validate educations
+    if (!firstError) {
+      for (let i = 0; i < (educations?.length || 0); i++) {
+        const edu = educations[i];
+        if (!edu?.institute?.trim()) { firstError = 'Institute is required in Education'; break; }
+        if (!edu?.degree?.trim()) { firstError = 'Degree is required in Education'; break; }
+        if (!edu?.startYear) { firstError = 'Start year is required in Education'; break; }
+        if (!edu?.endYear) { firstError = 'End year is required in Education'; break; }
+      }
+    }
+
+    setErrors(topErrors);
+
+    if (!topValid || firstError) {
+      setToastMessage(firstError || 'Please fix the highlighted errors');
+      setToastVisible(true);
+      return;
+    }
     const [firstName, lastName] = formData?.fullName?.split(' ') || [];
     const selectedInterests = interestedList
       ?.filter(interest => interest?.isChecked)
@@ -364,7 +424,7 @@ const EditProfileScreen = ({navigation, route}) => {
         <View style={styles.formContainer}>
           {/* Full Name */}
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Full name</Text>
+            <Text style={styles.inputLabel}>Full name <Text style={{color: Colors.redColor}}>*</Text></Text>
             <View style={styles.textInputInnerView}>
               <TextInput
                 style={styles.textInput}
@@ -380,6 +440,11 @@ const EditProfileScreen = ({navigation, route}) => {
                 selectionColor={Colors?.greyShadeFontColor}
               />
             </View>
+            {(touched.fullName || saveAttempted) && errors.fullName ? (
+              <Text style={{color: Colors.redColor, marginTop: wp('1.5%'), fontFamily: 'BeVietnamProRegular', fontSize: wp('3.2%')}}>
+                {errors.fullName}
+              </Text>
+            ) : null}
           </View>
 
           {/* Bio */}
@@ -431,7 +496,7 @@ const EditProfileScreen = ({navigation, route}) => {
 
           {/* Location */}
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Location</Text>
+            <Text style={styles.inputLabel}>Location <Text style={{color: Colors.redColor}}>*</Text></Text>
             <View style={styles.textInputInnerView}>
               <TextInput
                 style={styles.textInput}
@@ -447,6 +512,11 @@ const EditProfileScreen = ({navigation, route}) => {
                 selectionColor={Colors?.greyShadeFontColor}
               />
             </View>
+            {(touched.location || saveAttempted) && errors.location ? (
+              <Text style={{color: Colors.redColor, marginTop: wp('1.5%'), fontFamily: 'BeVietnamProRegular', fontSize: wp('3.2%')}}>
+                {errors.location}
+              </Text>
+            ) : null}
           </View>
 
           {/* Content Interests */}
@@ -486,7 +556,7 @@ const EditProfileScreen = ({navigation, route}) => {
 
                 {/* Role */}
                 <View style={styles.inputGroup}>
-                  <Text style={styles.inputLabel}>Role</Text>
+                  <Text style={styles.inputLabel}>Role <Text style={{color: Colors.redColor}}>*</Text></Text>
                   <View style={styles.textInputInnerView}>
                     <TextInput
                       style={styles.textInput}
@@ -503,11 +573,16 @@ const EditProfileScreen = ({navigation, route}) => {
                       selectionColor={Colors?.greyShadeFontColor}
                     />
                   </View>
+                  {saveAttempted && !experience?.role?.trim() && (
+                    <Text style={{color: Colors.redColor, marginTop: wp('1.5%'), fontFamily: 'BeVietnamProRegular', fontSize: wp('3.2%')}}>
+                      Role is required
+                    </Text>
+                  )}
                 </View>
 
                 {/* Company */}
                 <View style={styles.inputGroup}>
-                  <Text style={styles.inputLabel}>Company</Text>
+                  <Text style={styles.inputLabel}>Company <Text style={{color: Colors.redColor}}>*</Text></Text>
                   <View style={styles.textInputInnerView}>
                     <TextInput
                       style={styles.textInput}
@@ -524,11 +599,16 @@ const EditProfileScreen = ({navigation, route}) => {
                       selectionColor={Colors?.greyShadeFontColor}
                     />
                   </View>
+                  {saveAttempted && !experience?.company?.trim() && (
+                    <Text style={{color: Colors.redColor, marginTop: wp('1.5%'), fontFamily: 'BeVietnamProRegular', fontSize: wp('3.2%')}}>
+                      Company is required
+                    </Text>
+                  )}
                 </View>
 
                 {/* Started on */}
                 <View style={styles.inputGroup}>
-                  <Text style={styles.inputLabel}>Started on</Text>
+                  <Text style={styles.inputLabel}>Started on <Text style={{color: Colors.redColor}}>*</Text></Text>
                   <View style={styles.datePickerRow}>
                     <View style={styles.dropdownContainer}>
                       <TouchableOpacity
@@ -582,7 +662,7 @@ const EditProfileScreen = ({navigation, route}) => {
                 {/* Ended on - only show if not current work */}
                 {!experience?.isCurrentWork && (
                   <View style={styles.inputGroup}>
-                    <Text style={styles.inputLabel}>Ended on</Text>
+                    <Text style={styles.inputLabel}>Ended on <Text style={{color: Colors.redColor}}>*</Text></Text>
                     <View style={styles.datePickerRow}>
                       <View style={styles.dropdownContainer}>
                         <TouchableOpacity
@@ -681,7 +761,7 @@ const EditProfileScreen = ({navigation, route}) => {
 
                 {/* Institute */}
                 <View style={styles.inputGroup}>
-                  <Text style={styles.inputLabel}>Institute</Text>
+                  <Text style={styles.inputLabel}>Institute <Text style={{color: Colors.redColor}}>*</Text></Text>
                   <View style={styles.textInputInnerView}>
                     <TextInput
                       style={styles.textInput}
@@ -698,11 +778,16 @@ const EditProfileScreen = ({navigation, route}) => {
                       selectionColor={Colors?.greyShadeFontColor}
                     />
                   </View>
+                  {saveAttempted && !education?.institute?.trim() && (
+                    <Text style={{color: Colors.redColor, marginTop: wp('1.5%'), fontFamily: 'BeVietnamProRegular', fontSize: wp('3.2%')}}>
+                      Institute is required
+                    </Text>
+                  )}
                 </View>
 
                 {/* Degree */}
                 <View style={styles.inputGroup}>
-                  <Text style={styles.inputLabel}>Degree</Text>
+                  <Text style={styles.inputLabel}>Degree <Text style={{color: Colors.redColor}}>*</Text></Text>
                   <View style={styles.textInputInnerView}>
                     <TextInput
                       style={styles.textInput}
@@ -719,6 +804,11 @@ const EditProfileScreen = ({navigation, route}) => {
                       selectionColor={Colors?.greyShadeFontColor}
                     />
                   </View>
+                  {saveAttempted && !education?.degree?.trim() && (
+                    <Text style={{color: Colors.redColor, marginTop: wp('1.5%'), fontFamily: 'BeVietnamProRegular', fontSize: wp('3.2%')}}>
+                      Degree is required
+                    </Text>
+                  )}
                 </View>
 
                 {/* Major */}
@@ -818,6 +908,18 @@ const EditProfileScreen = ({navigation, route}) => {
         </View>
       </ScrollView>
 
+      {/* Center Toast for validation errors */}
+      {toastVisible && (
+        <TouchableOpacity activeOpacity={1} onPress={() => setToastVisible(false)} style={styles.toastOverlay}>
+          <View pointerEvents="none" style={styles.toastContainer}>
+            <Text style={styles.toastText} numberOfLines={3}>{toastMessage}</Text>
+            <View style={styles.toastCloseArea}>
+              <CrossIcon width={wp('4.8%')} height={wp('4.8%')} />
+            </View>
+          </View>
+        </TouchableOpacity>
+      )}
+
       {(queryGetTopics?.isLoading || updateProfileMutation?.isPending) && (
         <Loader />
       )}
@@ -856,8 +958,48 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.lightGreyBackgroundColor,
   },
+  // Toast styles (non-interactive, responsive)
   header: {
     backgroundColor: Colors.whiteBackgroundColor,
+  },
+  toastOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.25)',
+    paddingHorizontal: wp('6%'),
+    zIndex: 999,
+  },
+  toastContainer: {
+    width: '100%',
+    maxWidth: 720,
+    backgroundColor: Colors.whiteBackgroundColor,
+    borderRadius: wp('3.2%'),
+    paddingVertical: wp('3.6%'),
+    paddingHorizontal: wp('4.8%'),
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 8,
+    elevation: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  toastText: {
+    fontFamily: 'BeVietnamProSemiBold',
+    fontSize: wp('3.8%'),
+    color: Colors.blackShadeFontColor,
+    textAlign: 'left',
+    flexShrink: 1,
+    flexGrow: 1,
+  },
+  toastCloseArea: {
+    marginLeft: wp('3%'),
+    alignSelf: 'flex-start',
   },
   scrollView: {
     flex: 1,

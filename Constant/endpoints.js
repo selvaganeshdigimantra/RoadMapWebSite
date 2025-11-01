@@ -5,6 +5,7 @@ export const endpoint = {
   GET_TOP_MAPS: '/roadmaps/top_roadmaps?maximum_size={{maximumSize}}',
   GET_RECOMMENDED_MAPS:
     '/roadmaps/recommendations?maximum_size={{maximumSize}}',
+  GET_SAVED_MAPS: '/roadmaps/saved?maximum_size={{maximumSize}}',
   UPDATE_USER_PROFILE: '/user/{{userId}}/update',
   REGISTER_SUBTOPIC: '/topic/{{topicId}}/subtopic/register',
   PUBLISH_ROADMAP: '/roadmap/register',

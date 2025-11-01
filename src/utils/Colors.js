@@ -20,5 +20,6 @@ const Colors = {
   greyRoadmapBackgroundColor: '#E6E6EF',
   blueTopicBackgroundColor: '#DFF1F5',
   pinkSubTopicBackgroundColor: '#F5EEDF',
+  redColor: '#FF0000',
 };
 export default Colors;

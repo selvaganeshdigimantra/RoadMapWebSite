@@ -55,7 +55,7 @@ function HomeScreen(props) {
   return (
     <View style={styles.container}>
       <SafeAreaView>
-        <LogoAndSideBarMenuHeader />
+        <LogoAndSideBarMenuHeader navigation={props.navigation} />
         <ScrollView
           style={styles.mainScrollView}
           showsVerticalScrollIndicator={false}>
