@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -14,14 +14,39 @@ import RoadmapPreviewBox from '../components/RoadmapPreviewBoxComponent';
 import Loader from '../components/Loader';
 import { currentUser } from '../utils/AuthListener';
 import { useGetUserProfile } from '../../apis/apis';
+import {
+  formatDuration,
+  getDayLabel,
+  getTimeInTwelveHourFormat,
+} from '../utils/TimeFormatter';
 
 function MyRoadmapsScreen(props) {
   const userId = currentUser()?.uid;
   const queryGetUserProfile = useGetUserProfile(userId);
   const userData = queryGetUserProfile.data;
 
-  // Extract created roadmaps from user data
-  const myRoadmaps = userData?.created_roadmaps || [];
+  // Format created roadmaps with date, time, and duration (same format as topMaps)
+  const myRoadmaps = useMemo(() => {
+    if (!userData?.created_roadmaps) return [];
+    
+    const roadmaps = userData.created_roadmaps || [];
+    
+    if (roadmaps && Array.isArray(roadmaps)) {
+      return roadmaps.map(item => ({
+        ...item,
+        author: {
+          ...item.author,
+          full_name: item.author?.full_name || userData.full_name || '',
+          headline: item.author?.headline || userData.headline || '',
+        },
+        duration: formatDuration(item.duration_in_seconds),
+        creation_time: getTimeInTwelveHourFormat(item.created_at),
+        creation_date: getDayLabel(item.created_at),
+      }));
+    }
+    
+    return roadmaps;
+  }, [userData]);
 
   // Show loader while fetching data
   if (queryGetUserProfile.isLoading) {
