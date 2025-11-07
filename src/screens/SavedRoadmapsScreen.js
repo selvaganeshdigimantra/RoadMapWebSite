@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -12,14 +12,105 @@ import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg'
 import Colors from '../utils/Colors';
 import RoadmapPreviewBox from '../components/RoadmapPreviewBoxComponent';
 import Loader from '../components/Loader';
-import { useGetSavedMaps } from '../../apis/apis';
+import { useGetUserProfile } from '../../apis/apis';
+import { currentUser } from '../utils/AuthListener';
+import {
+  formatDuration,
+  getDayLabel,
+  getTimeInTwelveHourFormat,
+} from '../utils/TimeFormatter';
 
 function SavedRoadmapsScreen(props) {
-  const { data: savedRoadmaps, isLoading } = useGetSavedMaps();
+  const userId = currentUser()?.uid;
+  const queryGetUserProfile = useGetUserProfile(userId);
+  const queryGetUserData = queryGetUserProfile?.data;
+  // ✅ Restructure logic
+  const userData = {
+      ...queryGetUserData,
+      created_roadmaps: queryGetUserData?.created_roadmaps.map((item) => ({
+      full_name: queryGetUserData?.full_name,
+      ...item,
+    })),
+  };
+
+  // Filter and format roadmaps where is_saved: true (same format as topMaps)
+  const savedRoadmaps = useMemo(() => {
+    if (!userData) return [];
+
+    // Check all possible roadmap fields in user profile response
+    // Combine all roadmaps from different possible fields
+    const allRoadmaps = [
+      ...(userData.created_roadmaps || []),
+      ...(userData.saved_roadmaps || []),
+      ...(userData.roadmaps || []),
+    ];
+
+    // Filter roadmaps where is_saved is true
+    const filteredRoadmaps = allRoadmaps.filter(roadmap => roadmap && roadmap.is_saved === true);
+
+    // Format data exactly like topMaps does - matching screenshot structure
+    if (filteredRoadmaps && Array.isArray(filteredRoadmaps)) {
+      return filteredRoadmaps.map(item => {
+        console.log("item>>>>>>>>>>", item);
+
+        // Handle author field - it can be a string or an object
+        let authorObj = {
+          full_name: '',
+          headline: '',
+        };
+
+        if (item.author || item.full_name) {
+          if (typeof item.author === 'string') {
+            // If author is a string (like "Software Engineer at TechCorp"), use it as headline
+            authorObj = {
+              full_name: item.full_name || "",
+              headline: item.author || "",
+            };
+          } else if (typeof item.author === 'object' && item.author !== null) {
+            // If author is an object, extract full_name and headline
+            authorObj = {
+              full_name: item.author.full_name || '',
+              headline: item.author.headline || '',
+            };
+          }
+        }
+
+        return {
+          ...item,
+          // Ensure author object structure exists with full_name and headline
+          // This displays: Profile picture → Name (full_name) → Role/Company (headline below name)
+          author: authorObj,
+          // Format date and time exactly like screenshot: "26 July 2025 • 11:49 PM • 3 seconds duration"
+          duration: formatDuration(item.duration_in_seconds || 0),
+          creation_time: getTimeInTwelveHourFormat(item.created_at),
+          creation_date: getDayLabel(item.created_at),
+        };
+      });
+    }
+
+    return filteredRoadmaps;
+  }, [userData]);
 
   // Show loader while fetching data
-  if (isLoading) {
+  if (queryGetUserProfile.isLoading) {
     return <Loader />;
+  }
+
+  // Handle error state
+  if (queryGetUserProfile.isError) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <MainLogoHeader backArrowVisible screenName={'Saved Roadmaps'} navigation={props.navigation} />
+        <HorizontalThickRoad
+          width={'100%'}
+          height={wp('10%')}
+          style={styles.horizontalThickRoadIcon}
+        />
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>Failed to load saved roadmaps</Text>
+        </View>
+      </SafeAreaView>
+    );
   }
 
   return (
@@ -33,8 +124,8 @@ function SavedRoadmapsScreen(props) {
 
       <View style={styles.contentContainer}>
         <Text style={styles.titleText}>Saved Roadmaps</Text>
-        
-        {(!savedRoadmaps || savedRoadmaps.length === 0) ? (
+
+        {savedRoadmaps.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>
               You haven't saved any roadmaps yet.
@@ -103,6 +194,17 @@ const styles = StyleSheet.create({
     fontFamily: 'BeVietnamProRegular',
     fontSize: wp('3.5%'),
     color: Colors.greyShadeFontColor,
+    textAlign: 'center',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorText: {
+    fontFamily: 'BeVietnamProRegular',
+    fontSize: wp('4%'),
+    color: Colors.redColor,
     textAlign: 'center',
   },
 });

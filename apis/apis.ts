@@ -278,24 +278,6 @@ export function useGetRecommendedMaps() {
   });
 }
 
-export function useGetSavedMaps() {
-  const navigation = useNavigation();
-  return useQuery({
-    queryKey: ['saved-maps', 'get'],
-    queryFn: () => getSavedMaps(navigation),
-    select: data => {
-      if (data && Array.isArray(data)) {
-        return (data || []).map(item => ({
-          ...item,
-          duration: formatDuration(item.duration_in_seconds),
-          creation_time: getTimeInTwelveHourFormat(item.created_at),
-          creation_date: getDayLabel(item.created_at),
-        }));
-      }
-      return data;
-    },
-  });
-}
 
 export function useGetTopics() {
   const navigation = useNavigation();
