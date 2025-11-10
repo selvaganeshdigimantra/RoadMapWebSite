@@ -28,6 +28,18 @@ export const roadmapStepsDataLiveUpdaterFunction = (
 ) => {
   const indexOfArrayTobeUpdated = stepNo;
   const roadmapStepsDataArrayClone = [...roadmapStepsDataArray];
+
+  if (!roadmapStepsDataArrayClone[indexOfArrayTobeUpdated]) {
+    roadmapStepsDataArrayClone[indexOfArrayTobeUpdated] = {
+      stepNo,
+      stepTitle: '',
+      existingRoadmap: null,
+      stepDuration: '',
+      stepDurationNumber: null,
+      stepDescription: '',
+    };
+  }
+
   roadmapStepsDataArrayClone[indexOfArrayTobeUpdated][keyToBeUpdated] =
     valueOfKeyToBeUpdated;
 
