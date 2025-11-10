@@ -59,11 +59,12 @@ function WelcomeScreen(props) {
     if (userData) {
       if (userData.is_new_user) {
         dispatch(userWelcomed());
-        props.navigation.navigate(ScreenNames.HomeScreen);
+        // Navigation will be handled automatically by RootStackScreen re-rendering
+        // when shouldWelcome state changes to false
       }
       setFullName(userData?.full_name);
     }
-  }, [userData]);
+  }, [userData, dispatch]);
 
   const maxCharLimitForDescription = 2000;
 
@@ -109,7 +110,8 @@ function WelcomeScreen(props) {
     });
 
     dispatch(userWelcomed());
-    props.navigation.navigate(ScreenNames.HomeScreen);
+    // Navigation will be handled automatically by RootStackScreen re-rendering
+    // when shouldWelcome state changes to false
   }, [
     fullName,
     renderTopicsListArr,
@@ -117,7 +119,7 @@ function WelcomeScreen(props) {
     descriptionText,
     updateProfileMutation,
     userId,
-    props.navigation,
+    dispatch,
   ]);
 
   if (queryGetTopics.isLoading || queryGetUserDetails.isLoading) {

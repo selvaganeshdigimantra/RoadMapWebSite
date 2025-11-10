@@ -32,25 +32,35 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
-    marginLeft: wp('9.067%'),
+    marginBottom: wp('1.067%'), // 4px spacing below tag
   },
   roadmapTagConatiner: {
     backgroundColor: Colors.greyRoadmapBackgroundColor,
-    borderRadius: wp('1.334%'),
+    borderRadius: wp('1.334%'), // 5px
+    paddingHorizontal: wp('2.134%'), // 8px
+    paddingVertical: wp('1.067%'), // 4px
+    alignSelf: 'flex-start',
   },
   topicTagConatiner: {
     backgroundColor: Colors.blueTopicBackgroundColor,
-    borderRadius: wp('1.334%'),
+    borderRadius: wp('1.334%'), // 5px
+    paddingHorizontal: wp('2.134%'), // 8px
+    paddingVertical: wp('1.067%'), // 4px
+    alignSelf: 'flex-start',
   },
   subTopicTagConatiner: {
     backgroundColor: Colors.pinkSubTopicBackgroundColor,
-    borderRadius: wp('1.334%'),
+    borderRadius: wp('1.334%'), // 5px
+    paddingHorizontal: wp('2.134%'), // 8px
+    paddingVertical: wp('1.067%'), // 4px
+    alignSelf: 'flex-start',
   },
   tagTextStyle: {
-    marginHorizontal: wp('2.134%'),
-    marginVertical: wp('1.067%'),
     fontFamily: 'BeVietnamProRegular',
-    fontSize: wp('3.2%'),
-    color: Colors.blackishGreyShadeButtonColor,
+    fontSize: wp('3.2%'), // 12px
+    color: Colors.blackShadeFontColor,
+    fontWeight: '400',
+    lineHeight: wp('3.2%'), // 12px line height (100%)
+    letterSpacing: -0.24,
   },
 });

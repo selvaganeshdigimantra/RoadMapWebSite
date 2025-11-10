@@ -10,7 +10,9 @@ function Search(props) {
 
   const handleOnChange = inputText => {
     setText(inputText);
-    props.handleParentFn(inputText);
+    if (typeof props.handleParentFn === 'function') {
+      props.handleParentFn(inputText);
+    }
   };
 
   return (
@@ -33,11 +35,15 @@ function Search(props) {
           placeholder={props.placeholder}
           value={text}
           onChangeText={handleOnChange}
-          onFocus={() =>
-            props?.disableOnFocusNavigation
-              ? null
-              : props.navigation.navigate(ScreenNames.SearchScreen)
-          }
+          onFocus={() => {
+            if (props?.disableOnFocusNavigation) {
+              return;
+            }
+
+            if (props?.navigation?.navigate) {
+              props.navigation.navigate(ScreenNames.SearchScreen);
+            }
+          }}
         />
       </View>
     </View>
