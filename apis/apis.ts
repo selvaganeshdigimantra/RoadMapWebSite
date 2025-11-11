@@ -186,8 +186,6 @@ const getSavedMaps = async (navigation?: any) => {
 };
 
 const getUserProfile = async (profileId: string, navigation?: any) => {
-  console.log(">>>>>>>>>>", navigation,">>>>>>>>>>>>>>>>>>>>>>>>>>>>",profileId);
-  
   const client = await webApiClient(navigation);
   const response: GetUserProfileResponse = await client.get(
     endpoint.GET_USER_PROFILE + profileId,
