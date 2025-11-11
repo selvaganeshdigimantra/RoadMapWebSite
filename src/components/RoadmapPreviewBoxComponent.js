@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState, useEffect, useCallback} from 'react';
 import {View, Text, StyleSheet, Platform, TouchableOpacity} from 'react-native';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Colors from '../utils/Colors';
@@ -11,6 +11,8 @@ import BookmarkFilledIcon from '../../assets/Icons/BookmarkFilledIcon.svg';
 import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
 import CommentBottomSheet from './Modals/CommentBottomSheet';
 import {useComments} from '../common-hook/useComments';
+import {likeRoadmapRequest, unlikeRoadmapRequest} from '../../apis/apis';
+import {useNavigation} from '@react-navigation/native';
 
 //TODO : bullet point used in below code should be centered aligned
 function RoadmapPreviewBox(props) {
@@ -22,13 +24,69 @@ function RoadmapPreviewBox(props) {
     handleAddComment,
   } = useComments();
 
+  const navigation = useNavigation();
+  const navigationToUse = props?.navigation ?? navigation;
+
+  const [isLiked, setIsLiked] = useState(Boolean(props?.roadmap?.is_liked));
+  const [likesCount, setLikesCount] = useState(
+    typeof props?.roadmap?.number_of_likes === 'number'
+      ? props.roadmap.number_of_likes
+      : Number(props?.roadmap?.number_of_likes) || 0,
+  );
+  const [isProcessingLike, setIsProcessingLike] = useState(false);
+
+  useEffect(() => {
+    setIsLiked(Boolean(props?.roadmap?.is_liked));
+    setLikesCount(
+      typeof props?.roadmap?.number_of_likes === 'number'
+        ? props.roadmap.number_of_likes
+        : Number(props?.roadmap?.number_of_likes) || 0,
+    );
+  }, [props?.roadmap?.is_liked, props?.roadmap?.number_of_likes]);
+
+  const handleLikeToggle = useCallback(async () => {
+    const roadmapId = props?.roadmap?.id;
+    if (!roadmapId || isProcessingLike) {
+      return;
+    }
+
+    const nextLikedState = !isLiked;
+    setIsProcessingLike(true);
+
+    if (nextLikedState) {
+      setIsLiked(true);
+      setLikesCount(prev => prev + 1);
+      try {
+        await likeRoadmapRequest(roadmapId, navigationToUse);
+      } catch (error) {
+        console.error('Error liking roadmap:', error);
+        setIsLiked(false);
+        setLikesCount(prev => Math.max(0, prev - 1));
+      } finally {
+        setIsProcessingLike(false);
+      }
+    } else {
+      setIsLiked(false);
+      setLikesCount(prev => Math.max(0, prev - 1));
+      try {
+        await unlikeRoadmapRequest(roadmapId, navigationToUse);
+      } catch (error) {
+        console.error('Error unliking roadmap:', error);
+        setIsLiked(true);
+        setLikesCount(prev => prev + 1);
+      } finally {
+        setIsProcessingLike(false);
+      }
+    }
+  }, [isLiked, isProcessingLike, navigationToUse, props?.roadmap?.id]);
+
   return (
     <>
       <View style={styles.outsideContainer}>
         <TouchableOpacity
           activeOpacity={1.0}
           onPress={() =>
-            props?.navigation?.navigate('ViewRoadmapScreen', {
+            navigationToUse?.navigate?.('ViewRoadmapScreen', {
               showPublishButton: false,
               roadmap: props?.roadmap,
             })
@@ -52,7 +110,7 @@ function RoadmapPreviewBox(props) {
               <View style={styles.buttonConatiner}>
                 <View style={styles.leftSieButtonContainer}>
                   <IconAndInfoButton
-                    number={props?.roadmap?.number_of_likes}
+                    number={likesCount}
                     UnfilledIcon={
                       <InsightfulUnfilledIcon width={'100%'} height={'100%'} />
                     }
@@ -60,6 +118,9 @@ function RoadmapPreviewBox(props) {
                       <InsightfulFilledIcon width={'100%'} height={'100%'} />
                     }
                     showNumber
+                    onPress={handleLikeToggle}
+                    isFilled={isLiked}
+                    disabled={isProcessingLike}
                   />
                   <IconAndInfoButton
                     number={props?.roadmap?.number_of_comments}

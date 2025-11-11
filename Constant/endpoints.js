@@ -10,4 +10,6 @@ export const endpoint = {
   REGISTER_SUBTOPIC: '/topic/{{topicId}}/subtopic/register',
   PUBLISH_ROADMAP: '/roadmap/register',
   SEARCH_ROADMAPS: '/roadmaps/search?query={{query}}&limit={{limit}}',
+  LIKE_ROADMAP: '/roadmap/{{roadmapId}}/like',
+  UNLIKE_ROADMAP: '/roadmap/{{roadmapId}}/like',
 };

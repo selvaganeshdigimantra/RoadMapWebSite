@@ -7,6 +7,10 @@ function IconAndInfoButton(props) {
   const [pressed, setPressed] = useState(false);
 
   const handlePress = () => {
+    if (props.disabled) {
+      return;
+    }
+
     if (props.onPress) {
       props.onPress();
     } else {
@@ -14,17 +18,23 @@ function IconAndInfoButton(props) {
     }
   };
 
+  const isFilled =
+    typeof props.isFilled === 'boolean' ? props.isFilled : pressed;
+
+  const displayNumber =
+    typeof props.number === 'number' ? props.number : Number(props.number) || 0;
+
   return (
-    <TouchableOpacity activeOpacity={1.0} onPress={handlePress}>
-      <View style={styles.container}>
-        {pressed ? (
+    <TouchableOpacity activeOpacity={props.disabled ? 1 : 1.0} onPress={handlePress}>
+      <View style={[styles.container, props.disabled && styles.disabledContainer]}>
+        {isFilled ? (
           <View style={styles.iconStyle}>{props.filledIcon}</View>
         ) : (
           <View style={styles.iconStyle}>{props.UnfilledIcon}</View>
         )}
 
         {props.showNumber ? (
-          <Text style={styles.numberStyle}>{props.number}</Text>
+          <Text style={styles.numberStyle}>{displayNumber}</Text>
         ) : (
           <View style={styles.emptyView} />
         )}
@@ -65,5 +75,8 @@ const styles = StyleSheet.create({
   },
   emptyView: {
     marginLeft: wp('2.134%'),
+  },
+  disabledContainer: {
+    opacity: 0.6,
   },
 });

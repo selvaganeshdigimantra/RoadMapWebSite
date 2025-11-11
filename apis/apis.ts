@@ -245,6 +245,22 @@ const publishRoadmap = async (data: PublishRoadmapRequest) => {
   }
 };
 
+const likeRoadmap = async (roadmapId: string | number, navigation?: any) => {
+  const client = await webApiClient(navigation);
+  await client.post(
+    endpoint.LIKE_ROADMAP.replace('{{roadmapId}}', roadmapId.toString()),
+  );
+  return true;
+};
+
+const unlikeRoadmap = async (roadmapId: string | number, navigation?: any) => {
+  const client = await webApiClient(navigation);
+  await client.delete(
+    endpoint.UNLIKE_ROADMAP.replace('{{roadmapId}}', roadmapId.toString()),
+  );
+  return true;
+};
+
 const searchRoadmaps = async (query: string, navigation?: any) => {
   try {
     const client = await webApiClient(navigation);
@@ -483,6 +499,14 @@ export function usePublishRoadmap() {
       console.error('Error publishing roadmap:', error);
     },
   });
+}
+
+export async function likeRoadmapRequest(roadmapId: string | number, navigation?: any) {
+  return likeRoadmap(roadmapId, navigation);
+}
+
+export async function unlikeRoadmapRequest(roadmapId: string | number, navigation?: any) {
+  return unlikeRoadmap(roadmapId, navigation);
 }
 
 export function useSearchRoadmaps(query: string) {

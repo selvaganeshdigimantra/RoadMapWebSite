@@ -21,12 +21,38 @@ import {
   useGetTopMaps,
 } from '../../apis/apis';
 import Loader from '../components/Loader';
+import {useFocusEffect} from '@react-navigation/native';
+import {useQueryClient} from '@tanstack/react-query';
 
 function HomeScreen(props) {
-  const {data: topicsData, isLoading: isGetTopicsLoading} = useGetTopics();
-  const {data: topMaps, isLoading: isGetTopMapsLoading} = useGetTopMaps();
-  const {data: recommendedMaps, isLoading: isGetRecommendedMapsLoading} =
-    useGetRecommendedMaps();
+  const queryClient = useQueryClient();
+  const {
+    data: topicsData,
+    isLoading: isGetTopicsLoading,
+    refetch: refetchTopics,
+  } = useGetTopics();
+  const {
+    data: topMaps,
+    isLoading: isGetTopMapsLoading,
+    refetch: refetchTopMaps,
+  } = useGetTopMaps();
+  const {
+    data: recommendedMaps,
+    isLoading: isGetRecommendedMapsLoading,
+    refetch: refetchRecommendedMaps,
+  } = useGetRecommendedMaps();
+
+  useFocusEffect(
+    useCallback(() => {
+      queryClient.invalidateQueries({queryKey: ['topics', 'get']});
+      queryClient.invalidateQueries({queryKey: ['top-maps', 'get']});
+      queryClient.invalidateQueries({queryKey: ['recommended-maps', 'get']});
+
+      refetchTopics?.();
+      refetchTopMaps?.();
+      refetchRecommendedMaps?.();
+    }, [queryClient, refetchTopics, refetchTopMaps, refetchRecommendedMaps]),
+  );
 
   // TODO: need to move functionality to apis.ts
   const topicListArr = useMemo(() => {
