@@ -11,11 +11,22 @@ import BookmarkFilledIcon from '../../assets/Icons/BookmarkFilledIcon.svg';
 import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
 import CommentBottomSheet from './Modals/CommentBottomSheet';
 import {useComments} from '../common-hook/useComments';
-import {likeRoadmapRequest, unlikeRoadmapRequest} from '../../apis/apis';
+import {
+  likeRoadmapRequest,
+  unlikeRoadmapRequest,
+  saveRoadmapRequest,
+  unsaveRoadmapRequest,
+} from '../../apis/apis';
 import {useNavigation} from '@react-navigation/native';
 
 //TODO : bullet point used in below code should be centered aligned
 function RoadmapPreviewBox(props) {
+  const {
+    roadmap,
+    navigation: navigationProp,
+    onLikeChange,
+    onSaveChange,
+  } = props;
   const {
     comments,
     isCommentModalVisible,
@@ -25,27 +36,37 @@ function RoadmapPreviewBox(props) {
   } = useComments();
 
   const navigation = useNavigation();
-  const navigationToUse = props?.navigation ?? navigation;
+  const navigationToUse = navigationProp ?? navigation;
 
-  const [isLiked, setIsLiked] = useState(Boolean(props?.roadmap?.is_liked));
-  const [likesCount, setLikesCount] = useState(
-    typeof props?.roadmap?.number_of_likes === 'number'
-      ? props.roadmap.number_of_likes
-      : Number(props?.roadmap?.number_of_likes) || 0,
-  );
+  const roadmapId = roadmap?.id;
+
+  const initialIsLiked = Boolean(roadmap?.is_liked);
+  const initialLikesCount =
+    typeof roadmap?.number_of_likes === 'number'
+      ? roadmap.number_of_likes
+      : Number(roadmap?.number_of_likes) || 0;
+  const initialIsSaved = Boolean(roadmap?.is_saved);
+
+  const [isLiked, setIsLiked] = useState(initialIsLiked);
+  const [likesCount, setLikesCount] = useState(initialLikesCount);
   const [isProcessingLike, setIsProcessingLike] = useState(false);
+  const [isSaved, setIsSaved] = useState(initialIsSaved);
+  const [isProcessingSave, setIsProcessingSave] = useState(false);
 
   useEffect(() => {
-    setIsLiked(Boolean(props?.roadmap?.is_liked));
-    setLikesCount(
-      typeof props?.roadmap?.number_of_likes === 'number'
-        ? props.roadmap.number_of_likes
-        : Number(props?.roadmap?.number_of_likes) || 0,
-    );
-  }, [props?.roadmap?.is_liked, props?.roadmap?.number_of_likes]);
+    const nextIsLiked = Boolean(roadmap?.is_liked);
+    const nextLikesCount =
+      typeof roadmap?.number_of_likes === 'number'
+        ? roadmap.number_of_likes
+        : Number(roadmap?.number_of_likes) || 0;
+    const nextIsSaved = Boolean(roadmap?.is_saved);
+
+    setIsLiked(nextIsLiked);
+    setLikesCount(nextLikesCount);
+    setIsSaved(nextIsSaved);
+  }, [roadmap?.is_liked, roadmap?.number_of_likes, roadmap?.is_saved]);
 
   const handleLikeToggle = useCallback(async () => {
-    const roadmapId = props?.roadmap?.id;
     if (!roadmapId || isProcessingLike) {
       return;
     }
@@ -54,31 +75,74 @@ function RoadmapPreviewBox(props) {
     setIsProcessingLike(true);
 
     if (nextLikedState) {
+      const increasedLikes = likesCount + 1;
       setIsLiked(true);
-      setLikesCount(prev => prev + 1);
+      setLikesCount(increasedLikes);
+      onLikeChange?.(roadmapId, {isLiked: true, likesCount: increasedLikes});
       try {
         await likeRoadmapRequest(roadmapId, navigationToUse);
       } catch (error) {
         console.error('Error liking roadmap:', error);
+        const revertedLikes = Math.max(0, increasedLikes - 1);
         setIsLiked(false);
-        setLikesCount(prev => Math.max(0, prev - 1));
+        setLikesCount(revertedLikes);
+        onLikeChange?.(roadmapId, {isLiked: false, likesCount: revertedLikes, error: true});
       } finally {
         setIsProcessingLike(false);
       }
     } else {
+      const decreasedLikes = Math.max(0, likesCount - 1);
       setIsLiked(false);
-      setLikesCount(prev => Math.max(0, prev - 1));
+      setLikesCount(decreasedLikes);
+      onLikeChange?.(roadmapId, {isLiked: false, likesCount: decreasedLikes});
       try {
         await unlikeRoadmapRequest(roadmapId, navigationToUse);
       } catch (error) {
         console.error('Error unliking roadmap:', error);
+        const revertedLikes = decreasedLikes + 1;
         setIsLiked(true);
-        setLikesCount(prev => prev + 1);
+        setLikesCount(revertedLikes);
+        onLikeChange?.(roadmapId, {isLiked: true, likesCount: revertedLikes, error: true});
       } finally {
         setIsProcessingLike(false);
       }
     }
-  }, [isLiked, isProcessingLike, navigationToUse, props?.roadmap?.id]);
+  }, [isLiked, isProcessingLike, navigationToUse, roadmapId, likesCount, onLikeChange]);
+
+  const handleSaveToggle = useCallback(async () => {
+    if (!roadmapId || isProcessingSave) {
+      return;
+    }
+
+    const nextSavedState = !isSaved;
+    setIsProcessingSave(true);
+
+    if (nextSavedState) {
+      setIsSaved(true);
+      onSaveChange?.(roadmapId, {isSaved: true});
+      try {
+        await saveRoadmapRequest(roadmapId, navigationToUse);
+      } catch (error) {
+        console.error('Error saving roadmap:', error);
+        setIsSaved(false);
+        onSaveChange?.(roadmapId, {isSaved: false, error: true});
+      } finally {
+        setIsProcessingSave(false);
+      }
+    } else {
+      setIsSaved(false);
+      onSaveChange?.(roadmapId, {isSaved: false});
+      try {
+        await unsaveRoadmapRequest(roadmapId, navigationToUse);
+      } catch (error) {
+        console.error('Error unsaving roadmap:', error);
+        setIsSaved(true);
+        onSaveChange?.(roadmapId, {isSaved: true, error: true});
+      } finally {
+        setIsProcessingSave(false);
+      }
+    }
+  }, [isSaved, isProcessingSave, navigationToUse, roadmapId, onSaveChange]);
 
   return (
     <>
@@ -88,24 +152,24 @@ function RoadmapPreviewBox(props) {
           onPress={() =>
             navigationToUse?.navigate?.('ViewRoadmapScreen', {
               showPublishButton: false,
-              roadmap: props?.roadmap,
+              roadmap,
             })
           }>
           <View style={styles.container}>
             <View style={styles.insideContainer}>
-              <HeaderProfileComponent userDetails={props?.roadmap?.author} />
+              <HeaderProfileComponent userDetails={roadmap?.author} />
               <Text numberOfLines={2} style={styles.headingTextStyle}>
-                {props?.roadmap?.heading}
+                {roadmap?.heading}
               </Text>
               <Text numberOfLines={2} style={styles.descriptionTextStyle}>
-                {props?.roadmap?.description}
+                {roadmap?.description}
               </Text>
               <Text numberOfLines={1} style={styles.dateAndTimeTextStyle}>
-                {props?.roadmap?.creation_date}{' '}
+                {roadmap?.creation_date}{' '}
                 <Text style={styles.bulletPointTextStyle}> {'\u2B24'}</Text>{' '}
-                {props?.roadmap?.creation_time}{' '}
+                {roadmap?.creation_time}{' '}
                 <Text style={styles.bulletPointTextStyle}> {'\u2B24'} </Text>{' '}
-                {props?.roadmap?.duration} duration
+                {roadmap?.duration} duration
               </Text>
               <View style={styles.buttonConatiner}>
                 <View style={styles.leftSieButtonContainer}>
@@ -123,7 +187,7 @@ function RoadmapPreviewBox(props) {
                     disabled={isProcessingLike}
                   />
                   <IconAndInfoButton
-                    number={props?.roadmap?.number_of_comments}
+                    number={roadmap?.number_of_comments}
                     filledIcon={<CommentIcon width={'100%'} height={'100%'} />}
                     UnfilledIcon={
                       <CommentIcon width={'100%'} height={'100%'} />
@@ -140,6 +204,9 @@ function RoadmapPreviewBox(props) {
                     <BookmarkUnfilledIcon width={'100%'} height={'100%'} />
                   }
                   showNumber={false}
+                  onPress={handleSaveToggle}
+                  isFilled={isSaved}
+                  disabled={isProcessingSave}
                 />
               </View>
             </View>

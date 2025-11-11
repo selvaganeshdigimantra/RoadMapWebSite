@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -19,14 +19,26 @@ import {
   getDayLabel,
   getTimeInTwelveHourFormat,
 } from '../utils/TimeFormatter';
+import { useFocusEffect } from '@react-navigation/native';
 
 function MyRoadmapsScreen(props) {
   const userId = currentUser()?.uid;
-  const queryGetUserProfile = useGetUserProfile(userId);
-  const userData = queryGetUserProfile.data;
+  const {
+    data: userData,
+    isLoading,
+    isError,
+    refetch,
+  } = useGetUserProfile(userId);
+  const [myRoadmapsState, setMyRoadmapsState] = useState([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      refetch?.();
+    }, [refetch]),
+  );
 
   // Format created roadmaps with date, time, and duration (same format as topMaps)
-  const myRoadmaps = useMemo(() => {
+  const formattedRoadmaps = useMemo(() => {
     if (!userData?.created_roadmaps) return [];
     
     const roadmaps = userData.created_roadmaps || [];
@@ -48,13 +60,62 @@ function MyRoadmapsScreen(props) {
     return roadmaps;
   }, [userData]);
 
-  // Show loader while fetching data
-  if (queryGetUserProfile.isLoading) {
+  useEffect(() => {
+    setMyRoadmapsState(formattedRoadmaps);
+  }, [formattedRoadmaps]);
+
+  const handleLikeChange = useCallback(
+    (roadmapId, {isLiked, likesCount, error}) => {
+      if (!roadmapId || error) {
+        return;
+      }
+
+      setMyRoadmapsState(prev =>
+        prev.map(item =>
+          item.id === roadmapId
+            ? {
+                ...item,
+                is_liked: isLiked,
+                number_of_likes:
+                  typeof likesCount === 'number' ? likesCount : item.number_of_likes,
+              }
+            : item,
+        ),
+      );
+      refetch?.();
+    },
+    [refetch],
+  );
+
+  const handleSaveChange = useCallback(
+    (roadmapId, {isSaved, error}) => {
+      if (!roadmapId || error) {
+        return;
+      }
+
+      setMyRoadmapsState(prev =>
+        prev.map(item =>
+          item.id === roadmapId
+            ? {
+                ...item,
+                is_saved: isSaved,
+              }
+            : item,
+        ),
+      );
+      refetch?.();
+    },
+    [refetch],
+  );
+ 
+  const shouldShowInitialLoader = isLoading && myRoadmapsState.length === 0;
+
+  if (shouldShowInitialLoader) {
     return <Loader />;
   }
 
   // Handle error state
-  if (queryGetUserProfile.isError) {
+  if (isError) {
     return (
       <SafeAreaView style={styles.container}>
         <MainLogoHeader backArrowVisible screenName={'My Roadmaps'} navigation={props.navigation} />
@@ -82,7 +143,7 @@ function MyRoadmapsScreen(props) {
       <View style={styles.contentContainer}>
         <Text style={styles.titleText}>My Roadmaps</Text>
         
-        {myRoadmaps.length === 0 ? (
+        {myRoadmapsState.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>
               You haven't created any roadmaps yet.
@@ -95,11 +156,13 @@ function MyRoadmapsScreen(props) {
           <ScrollView
             style={styles.scrollView}
             showsVerticalScrollIndicator={false}>
-            {myRoadmaps.map((roadmap) => (
+            {myRoadmapsState.map(roadmap => (
               <RoadmapPreviewBox
                 key={roadmap.id}
                 roadmap={roadmap}
                 navigation={props.navigation}
+                onLikeChange={handleLikeChange}
+                onSaveChange={handleSaveChange}
               />
             ))}
           </ScrollView>

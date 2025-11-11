@@ -186,6 +186,8 @@ const getSavedMaps = async (navigation?: any) => {
 };
 
 const getUserProfile = async (profileId: string, navigation?: any) => {
+  console.log(">>>>>>>>>>", navigation,">>>>>>>>>>>>>>>>>>>>>>>>>>>>",profileId);
+  
   const client = await webApiClient(navigation);
   const response: GetUserProfileResponse = await client.get(
     endpoint.GET_USER_PROFILE + profileId,
@@ -257,6 +259,22 @@ const unlikeRoadmap = async (roadmapId: string | number, navigation?: any) => {
   const client = await webApiClient(navigation);
   await client.delete(
     endpoint.UNLIKE_ROADMAP.replace('{{roadmapId}}', roadmapId.toString()),
+  );
+  return true;
+};
+
+const saveRoadmap = async (roadmapId: string | number, navigation?: any) => {
+  const client = await webApiClient(navigation);
+  await client.post(
+    endpoint.SAVE_ROADMAP.replace('{{roadmapId}}', roadmapId.toString()),
+  );
+  return true;
+};
+
+const unsaveRoadmap = async (roadmapId: string | number, navigation?: any) => {
+  const client = await webApiClient(navigation);
+  await client.delete(
+    endpoint.UNSAVE_ROADMAP.replace('{{roadmapId}}', roadmapId.toString()),
   );
   return true;
 };
@@ -507,6 +525,14 @@ export async function likeRoadmapRequest(roadmapId: string | number, navigation?
 
 export async function unlikeRoadmapRequest(roadmapId: string | number, navigation?: any) {
   return unlikeRoadmap(roadmapId, navigation);
+}
+
+export async function saveRoadmapRequest(roadmapId: string | number, navigation?: any) {
+  return saveRoadmap(roadmapId, navigation);
+}
+
+export async function unsaveRoadmapRequest(roadmapId: string | number, navigation?: any) {
+  return unsaveRoadmap(roadmapId, navigation);
 }
 
 export function useSearchRoadmaps(query: string) {

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -19,19 +19,37 @@ import {
   getDayLabel,
   getTimeInTwelveHourFormat,
 } from '../utils/TimeFormatter';
+import { useFocusEffect } from '@react-navigation/native';
 
 function SavedRoadmapsScreen(props) {
   const userId = currentUser()?.uid;
-  const queryGetUserProfile = useGetUserProfile(userId);
-  const queryGetUserData = queryGetUserProfile?.data;
-  // ✅ Restructure logic
-  const userData = {
+  const {
+    data: queryGetUserData,
+    isLoading,
+    isError,
+    refetch,
+  } = useGetUserProfile(userId);
+  const [savedRoadmapsState, setSavedRoadmapsState] = useState([]);
+
+  const userData = useMemo(() => {
+    if (!queryGetUserData) {
+      return null;
+    }
+
+    return {
       ...queryGetUserData,
-      created_roadmaps: queryGetUserData?.created_roadmaps.map((item) => ({
-      full_name: queryGetUserData?.full_name,
-      ...item,
-    })),
-  };
+      created_roadmaps: (queryGetUserData?.created_roadmaps || []).map(item => ({
+        full_name: queryGetUserData?.full_name,
+        ...item,
+      })),
+    };
+  }, [queryGetUserData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      refetch?.();
+    }, [refetch]),
+  );
 
   // Filter and format roadmaps where is_saved: true (same format as topMaps)
   const savedRoadmaps = useMemo(() => {
@@ -51,7 +69,6 @@ function SavedRoadmapsScreen(props) {
     // Format data exactly like topMaps does - matching screenshot structure
     if (filteredRoadmaps && Array.isArray(filteredRoadmaps)) {
       return filteredRoadmaps.map(item => {
-        console.log("item>>>>>>>>>>", item);
 
         // Handle author field - it can be a string or an object
         let authorObj = {
@@ -91,13 +108,64 @@ function SavedRoadmapsScreen(props) {
     return filteredRoadmaps;
   }, [userData]);
 
-  // Show loader while fetching data
-  if (queryGetUserProfile.isLoading) {
+  useEffect(() => {
+    setSavedRoadmapsState(savedRoadmaps);
+  }, [savedRoadmaps]);
+
+  const handleLikeChange = useCallback(
+    (roadmapId, {isLiked, likesCount, error}) => {
+      if (!roadmapId || error) {
+        return;
+      }
+
+      setSavedRoadmapsState(prev =>
+        prev.map(item =>
+          item.id === roadmapId
+            ? {
+                ...item,
+                is_liked: isLiked,
+                number_of_likes:
+                  typeof likesCount === 'number' ? likesCount : item.number_of_likes,
+              }
+            : item,
+        ),
+      );
+      refetch?.();
+    },
+    [refetch],
+  );
+
+  const handleSaveChange = useCallback(
+    (roadmapId, {isSaved, error}) => {
+      if (!roadmapId || error) {
+        return;
+      }
+
+      setSavedRoadmapsState(prev =>
+        prev
+          .map(item =>
+            item.id === roadmapId
+              ? {
+                  ...item,
+                  is_saved: isSaved,
+                }
+              : item,
+          )
+          .filter(item => item.is_saved !== false),
+      );
+      refetch?.();
+    },
+    [refetch],
+  );
+
+  const shouldShowInitialLoader = isLoading && savedRoadmapsState.length === 0;
+
+  if (shouldShowInitialLoader) {
     return <Loader />;
   }
 
   // Handle error state
-  if (queryGetUserProfile.isError) {
+  if (isError) {
     return (
       <SafeAreaView style={styles.container}>
         <MainLogoHeader backArrowVisible screenName={'Saved Roadmaps'} navigation={props.navigation} />
@@ -125,7 +193,7 @@ function SavedRoadmapsScreen(props) {
       <View style={styles.contentContainer}>
         <Text style={styles.titleText}>Saved Roadmaps</Text>
 
-        {savedRoadmaps.length === 0 ? (
+        {savedRoadmapsState.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>
               You haven't saved any roadmaps yet.
@@ -138,11 +206,13 @@ function SavedRoadmapsScreen(props) {
           <ScrollView
             style={styles.scrollView}
             showsVerticalScrollIndicator={false}>
-            {savedRoadmaps.map((roadmap) => (
+            {savedRoadmapsState.map(roadmap => (
               <RoadmapPreviewBox
                 key={roadmap.id}
                 roadmap={roadmap}
                 navigation={props.navigation}
+                onLikeChange={handleLikeChange}
+                onSaveChange={handleSaveChange}
               />
             ))}
           </ScrollView>

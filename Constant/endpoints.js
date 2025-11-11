@@ -12,4 +12,6 @@ export const endpoint = {
   SEARCH_ROADMAPS: '/roadmaps/search?query={{query}}&limit={{limit}}',
   LIKE_ROADMAP: '/roadmap/{{roadmapId}}/like',
   UNLIKE_ROADMAP: '/roadmap/{{roadmapId}}/like',
+  SAVE_ROADMAP: '/roadmap/{{roadmapId}}/save',
+  UNSAVE_ROADMAP: '/roadmap/{{roadmapId}}/save',
 };
