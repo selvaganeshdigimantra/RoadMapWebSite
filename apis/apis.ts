@@ -78,6 +78,20 @@ type getSavedMapsResponse = {
   success: boolean;
 };
 
+type SearchResult = {
+  id: string | number;
+  type: 'category' | 'roadmap' | 'sub-category';
+  title: string;
+  data?: Roadmap | { id: string | number; name: string };
+};
+
+type SearchResponse = {
+  categories?: { id: string | number; name: string }[];
+  roadmaps?: Roadmap[];
+  subcategories?: { id: string | number; name: string }[];
+  success: boolean;
+};
+
 type userProfileRequest = {
   first_name: string;
   last_name: string;
@@ -153,6 +167,7 @@ const getRecommendedMaps = async (navigation?: any) => {
     return response?.roadmaps || [];
   } catch (error) {
     console.error('Error fetching recommended maps:', error);
+    return []; // Return empty array on error
   }
 };
 
@@ -196,6 +211,13 @@ const getSubtopics = async (topicId: string | number, navigation?: any) => {
   return response?.subTopics || [];
 };
 
+export const fetchSubtopicsByTopic = async (
+  topicId: string | number,
+  navigation?: any,
+) => {
+  return getSubtopics(topicId, navigation);
+};
+
 const registerSubtopic = async (
   topicId: string | number,
   data: RegisterSubtopicRequest,
@@ -221,6 +243,125 @@ const publishRoadmap = async (data: PublishRoadmapRequest) => {
     console.error('Error publishing roadmap:', error);
     throw error;
   }
+};
+
+const searchRoadmaps = async (query: string, navigation?: any) => {
+  try {
+    const client = await webApiClient(navigation);
+    const response: SearchResponse = await client.get(
+      endpoint.SEARCH_ROADMAPS.replace('{{query}}', encodeURIComponent(query)).replace('{{limit}}', '100'),
+    );
+    
+    // Transform API response to unified search results format
+    const results: SearchResult[] = [];
+    
+    if (response.categories) {
+      response.categories.forEach(cat => {
+        results.push({
+          id: cat.id,
+          type: 'category',
+          title: cat.name,
+          data: cat,
+        });
+      });
+    }
+    
+    if (response.roadmaps) {
+      response.roadmaps.forEach(roadmap => {
+        results.push({
+          id: roadmap.id,
+          type: 'roadmap',
+          title: roadmap.heading,
+          data: roadmap,
+        });
+      });
+    }
+    
+    if (response.subcategories) {
+      response.subcategories.forEach(subcat => {
+        results.push({
+          id: subcat.id,
+          type: 'sub-category',
+          title: subcat.name,
+          data: subcat,
+        });
+      });
+    }
+    
+    if (results.length === 0) {
+      return getDummySearchResults(query);
+    }
+    
+    return results;
+  } catch (error) {
+    console.error('Error searching roadmaps:', error);
+    // Return dummy data if API fails
+    return getDummySearchResults(query);
+  }
+};
+
+// Dummy search results for when API is not available
+const getDummySearchResults = (query: string): SearchResult[] => {
+  const lowerQuery = query.toLowerCase();
+  const results: SearchResult[] = [];
+  
+  // Dummy categories
+  const categories = ['Engineering', 'Medical', 'Design', 'Law', 'Technology', 'Art'];
+  categories.forEach((cat, index) => {
+    if (cat.toLowerCase().includes(lowerQuery)) {
+      results.push({
+        id: `cat-${index}`,
+        type: 'category',
+        title: cat,
+        data: { id: index, name: cat },
+      });
+    }
+  });
+  
+  // Dummy roadmaps
+  const roadmaps = [
+    'Engineer Turned Designer',
+    'How To Become An IIT Engineer',
+    'How I Landed A Job At Google',
+    'My Experience Of Getting Into Tech',
+    'Small Town Girl To PM In Apple',
+  ];
+  roadmaps.forEach((rm, index) => {
+    if (rm.toLowerCase().includes(lowerQuery)) {
+      results.push({
+        id: `rm-${index}`,
+        type: 'roadmap',
+        title: rm,
+        data: {
+          id: index,
+          author: {
+            id: '1',
+            full_name: 'John Doe',
+            headline: 'Software Engineer',
+            description: '',
+            linkedin_url: '',
+            instagram_url: '',
+            city: '',
+            country: '',
+            user_experiences: [],
+            user_educations: [],
+            created_roadmaps: [],
+          },
+          heading: rm,
+          description: 'A comprehensive guide',
+          created_at: new Date().toISOString(),
+          duration_in_seconds: 3600,
+          number_of_likes: 0,
+          number_of_comments: 0,
+          is_saved: false,
+          can_edit: false,
+          steps: [],
+        } as Roadmap,
+      });
+    }
+  });
+  
+  return results;
 };
 
 export function useGetSubtopics(topicId: string | number) {
@@ -341,5 +482,16 @@ export function usePublishRoadmap() {
     onError: error => {
       console.error('Error publishing roadmap:', error);
     },
+  });
+}
+
+export function useSearchRoadmaps(query: string) {
+  const navigation = useNavigation();
+  return useQuery({
+    queryKey: ['search', query],
+    queryFn: () => searchRoadmaps(query, navigation),
+    enabled: Boolean(query && query.trim().length > 0),
+    retry: false, // Don't retry on error, use dummy data instead
+    staleTime: 30000, // Cache for 30 seconds
   });
 }

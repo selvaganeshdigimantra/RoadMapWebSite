@@ -9,4 +9,5 @@ export const endpoint = {
   UPDATE_USER_PROFILE: '/user/{{userId}}/update',
   REGISTER_SUBTOPIC: '/topic/{{topicId}}/subtopic/register',
   PUBLISH_ROADMAP: '/roadmap/register',
+  SEARCH_ROADMAPS: '/roadmaps/search?query={{query}}&limit={{limit}}',
 };
