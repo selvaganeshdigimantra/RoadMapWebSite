@@ -24,7 +24,6 @@ import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
 import {useRoute} from '@react-navigation/native';
 import {usePublishRoadmap} from '../../apis/apis';
 import CommentBottomSheet from '../components/Modals/CommentBottomSheet';
-import {useComments} from '../common-hook/useComments';
 
 //TODO text in description cutting from right.
 //TODO text align should be proper in paaragraphs
@@ -51,13 +50,15 @@ function ViewRoadmapScreen(props) {
     };
   }, [selectedSubtopic]);
 
-  const {
-    comments,
-    isCommentModalVisible,
-    handleCommentPress,
-    handleCloseCommentModal,
-    handleAddComment,
-  } = useComments();
+  const [isCommentModalVisible, setIsCommentModalVisible] = useState(false);
+
+  const handleCommentPress = useCallback(() => {
+    setIsCommentModalVisible(true);
+  }, []);
+
+  const handleCloseCommentModal = useCallback(() => {
+    setIsCommentModalVisible(false);
+  }, []);
 
   //TODO Currently using alerts, it should be replaced by toast messages
   const handlePublishOnPress = useCallback(async () => {
@@ -209,8 +210,7 @@ function ViewRoadmapScreen(props) {
       <CommentBottomSheet
         visible={isCommentModalVisible}
         onClose={handleCloseCommentModal}
-        comments={comments}
-        onAddComment={handleAddComment}
+        roadmapId={roadmap?.id}
       />
     </SafeAreaView>
   );

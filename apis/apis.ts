@@ -6,6 +6,7 @@ import {
   formatDuration,
   getDayLabel,
   getTimeInTwelveHourFormat,
+  getTimeAgo,
 } from '../src/utils/TimeFormatter';
 
 type User = {
@@ -90,6 +91,42 @@ type SearchResponse = {
   roadmaps?: Roadmap[];
   subcategories?: { id: string | number; name: string }[];
   success: boolean;
+};
+
+type CommentAuthor = {
+  id: string;
+  full_name: string;
+};
+
+type Comment = {
+  id: number | string;
+  author?: CommentAuthor;
+  comment_text?: string;
+  created_at?: string;
+  replies?: Comment[];
+};
+
+type GetCommentsResponse = {
+  comments: Comment[];
+  success?: boolean;
+};
+
+type AddCommentRequest = {
+  comment_text: string;
+};
+
+type AddCommentResponse = {
+  success: boolean;
+  message?: string;
+};
+
+type ReplyToCommentRequest = {
+  comment_text: string;
+};
+
+type ReplyToCommentResponse = {
+  success: boolean;
+  message?: string;
 };
 
 type userProfileRequest = {
@@ -541,5 +578,136 @@ export function useSearchRoadmaps(query: string) {
     enabled: Boolean(query && query.trim().length > 0),
     retry: false, // Don't retry on error, use dummy data instead
     staleTime: 30000, // Cache for 30 seconds
+  });
+}
+
+// Comment API functions
+const getComments = async (
+  roadmapId: string | number,
+  navigation?: any,
+): Promise<Comment[]> => {
+  try {
+    const client = await webApiClient(navigation);
+    const response: GetCommentsResponse = await client.get(
+      endpoint.GET_COMMENTS.replace('{{roadmapId}}', roadmapId.toString()),
+    );
+    return response?.comments || [];
+  } catch (error) {
+    console.error('Error fetching comments:', error);
+    return [];
+  }
+};
+
+const addComment = async (
+  roadmapId: string | number,
+  data: AddCommentRequest,
+  navigation?: any,
+): Promise<AddCommentResponse> => {
+  const client = await webApiClient(navigation);
+  const response: AddCommentResponse = await client.post(
+    endpoint.ADD_COMMENT.replace('{{roadmapId}}', roadmapId.toString()),
+    data,
+  );
+  return response;
+};
+
+const replyToComment = async (
+  roadmapId: string | number,
+  commentId: string | number,
+  data: ReplyToCommentRequest,
+  navigation?: any,
+): Promise<ReplyToCommentResponse> => {
+  const client = await webApiClient(navigation);
+  const response: ReplyToCommentResponse = await client.post(
+    endpoint.REPLY_TO_COMMENT.replace('{{roadmapId}}', roadmapId.toString())
+      .replace('{{commentId}}', commentId.toString()),
+    data,
+  );
+  return response;
+};
+
+// Transform API comment to UI format
+type TransformedComment = {
+  id: number | string;
+  userName: string;
+  timeAgo: string;
+  text: string;
+  replies: TransformedComment[];
+};
+
+const transformComment = (comment: Comment): TransformedComment | null => {
+  if (!comment || !comment.id) {
+    return null;
+  }
+  
+  return {
+    id: comment.id,
+    userName: comment.author?.full_name || 'Unknown User',
+    timeAgo: comment.created_at ? getTimeAgo(comment.created_at) || 'now' : 'now',
+    text: comment.comment_text || '',
+    replies: (comment.replies || [])
+      .map(reply => transformComment(reply))
+      .filter((reply): reply is TransformedComment => reply !== null),
+  };
+};
+
+// React Query hooks for comments
+export function useGetComments(roadmapId: string | number | undefined) {
+  const navigation = useNavigation();
+  return useQuery({
+    queryKey: ['comments', roadmapId?.toString()],
+    queryFn: () => getComments(roadmapId!, navigation),
+    enabled: Boolean(roadmapId),
+    select: (data: Comment[]): TransformedComment[] => {
+      if (data && Array.isArray(data)) {
+        return data
+          .map(comment => transformComment(comment))
+          .filter((comment): comment is TransformedComment => comment !== null);
+      }
+      return [];
+    },
+  });
+}
+
+export function useAddComment(roadmapId: string | number | undefined) {
+  const queryClient = useQueryClient();
+  const navigation = useNavigation();
+
+  return useMutation({
+    mutationFn: (data: AddCommentRequest) =>
+      addComment(roadmapId!, data, navigation),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['comments', roadmapId?.toString()],
+      });
+    },
+    onError: error => {
+      console.error('Error adding comment:', error);
+    },
+  });
+}
+
+export function useReplyToComment(
+  roadmapId: string | number | undefined,
+) {
+  const queryClient = useQueryClient();
+  const navigation = useNavigation();
+
+  return useMutation({
+    mutationFn: ({
+      commentId,
+      data,
+    }: {
+      commentId: string | number;
+      data: ReplyToCommentRequest;
+    }) => replyToComment(roadmapId!, commentId, data, navigation),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['comments', roadmapId?.toString()],
+      });
+    },
+    onError: error => {
+      console.error('Error replying to comment:', error);
+    },
   });
 }

@@ -14,4 +14,7 @@ export const endpoint = {
   UNLIKE_ROADMAP: '/roadmap/{{roadmapId}}/like',
   SAVE_ROADMAP: '/roadmap/{{roadmapId}}/save',
   UNSAVE_ROADMAP: '/roadmap/{{roadmapId}}/save',
+  GET_COMMENTS: '/roadmap/{{roadmapId}}/comments',
+  ADD_COMMENT: '/roadmap/{{roadmapId}}/comment/add',
+  REPLY_TO_COMMENT: '/roadmap/{{roadmapId}}/comment/{{commentId}}/reply',
 };

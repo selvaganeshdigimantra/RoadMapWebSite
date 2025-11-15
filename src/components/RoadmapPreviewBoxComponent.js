@@ -10,7 +10,6 @@ import CommentIcon from '../../assets/Icons/CommentIcon.svg';
 import BookmarkFilledIcon from '../../assets/Icons/BookmarkFilledIcon.svg';
 import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
 import CommentBottomSheet from './Modals/CommentBottomSheet';
-import {useComments} from '../common-hook/useComments';
 import {
   likeRoadmapRequest,
   unlikeRoadmapRequest,
@@ -27,13 +26,15 @@ function RoadmapPreviewBox(props) {
     onLikeChange,
     onSaveChange,
   } = props;
-  const {
-    comments,
-    isCommentModalVisible,
-    handleCommentPress,
-    handleCloseCommentModal,
-    handleAddComment,
-  } = useComments();
+  const [isCommentModalVisible, setIsCommentModalVisible] = useState(false);
+
+  const handleCommentPress = useCallback(() => {
+    setIsCommentModalVisible(true);
+  }, []);
+
+  const handleCloseCommentModal = useCallback(() => {
+    setIsCommentModalVisible(false);
+  }, []);
 
   const navigation = useNavigation();
   const navigationToUse = navigationProp ?? navigation;
@@ -217,8 +218,7 @@ function RoadmapPreviewBox(props) {
       <CommentBottomSheet
         visible={isCommentModalVisible}
         onClose={handleCloseCommentModal}
-        comments={comments}
-        onAddComment={handleAddComment}
+        roadmapId={roadmapId}
       />
     </>
   );

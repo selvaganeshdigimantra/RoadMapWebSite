@@ -1,10 +1,11 @@
-import React, {useRef, useMemo, useState, useCallback} from 'react';
+import React, {useRef, useMemo, useState, useCallback, useEffect} from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   TextInput,
+  ActivityIndicator,
 } from 'react-native';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import {
@@ -18,18 +19,32 @@ import ModalDragRectangle from '../../../assets/Icons/ModalDragRectangleIcon.svg
 import CrossIconLighter from '../../../assets/Icons/CrossLighterIcon.svg';
 import ThinLineIcon from '../../../assets/Icons/ThinLineIcon.svg';
 import ProfileIcon from '../../Icons/ProfileIcon';
+import {
+  useGetComments,
+  useAddComment,
+  useReplyToComment,
+} from '../../../apis/apis';
 
 const CommentBottomSheet = ({
   visible,
   onClose,
-  comments = [],
-  onAddComment,
+  roadmapId,
 }) => {
   const sheetRef = useRef();
   const snapPoints = useMemo(() => ['85%'], []);
   const [newComment, setNewComment] = useState('');
   const [expandedComments, setExpandedComments] = useState(new Set());
   const [replyingTo, setReplyingTo] = useState(null);
+
+  // API hooks
+  const {
+    data: comments = [],
+    isLoading: isLoadingComments,
+    refetch: refetchComments,
+  } = useGetComments(roadmapId);
+
+  const addCommentMutation = useAddComment(roadmapId);
+  const replyToCommentMutation = useReplyToComment(roadmapId);
 
   const customizedHandleComponent = useCallback(
     () => (
@@ -58,18 +73,54 @@ const CommentBottomSheet = ({
     [],
   );
 
-  const handlePostComment = useCallback(() => {
-    if (newComment.trim()) {
+  const handlePostComment = useCallback(async () => {
+    if (!newComment.trim() || !roadmapId) {
+      return;
+    }
+
+    // Remove @username prefix if replying
+    let commentText = newComment.trim();
+    if (replyingTo && replyingTo.userName) {
+      // Remove @username (handle spaces and special characters in username)
+      // Escape special regex characters in username
+      const escapedUsername = replyingTo.userName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const usernamePattern = new RegExp(`^@${escapedUsername}\\s*`, 'i');
+      commentText = commentText.replace(usernamePattern, '').trim();
+      if (!commentText) {
+        return; // Don't send empty comments
+      }
+    }
+    
+    try {
       if (replyingTo) {
-        onAddComment?.(newComment.trim(), replyingTo.id);
+        // Reply to comment
+        await replyToCommentMutation.mutateAsync({
+          commentId: replyingTo.id,
+          data: {comment_text: commentText},
+        });
         setExpandedComments(prev => new Set([...prev, replyingTo.id]));
       } else {
-        onAddComment?.(newComment.trim());
+        // Add new comment
+        await addCommentMutation.mutateAsync({
+          comment_text: commentText,
+        });
       }
       setNewComment('');
       setReplyingTo(null);
+      // Refetch comments to get latest data
+      refetchComments();
+    } catch (error) {
+      console.error('Error posting comment:', error);
+      // You can add error handling UI here (toast, alert, etc.)
     }
-  }, [newComment, onAddComment, replyingTo]);
+  }, [
+    newComment,
+    roadmapId,
+    replyingTo,
+    addCommentMutation,
+    replyToCommentMutation,
+    refetchComments,
+  ]);
 
   const handleReply = useCallback((commentId, userName) => {
     setReplyingTo({id: commentId, userName});
@@ -91,8 +142,10 @@ const CommentBottomSheet = ({
 
   const renderComment = useCallback(
     ({item}) => {
-      const hasReplies = item.replies && item.replies.length > 0;
-      const isExpanded = expandedComments.has(item.id);
+      if (!item) return null;
+      
+      const hasReplies = item.replies && Array.isArray(item.replies) && item.replies.length > 0;
+      const isExpanded = item.id !== undefined && expandedComments.has(item.id);
 
       return (
         <View style={styles.commentContainer}>
@@ -109,23 +162,37 @@ const CommentBottomSheet = ({
               </View>
               <View style={styles.commentContent}>
                 <View style={styles.commentMeta}>
-                  <Text style={styles.userName}>{item.userName}</Text>
-                  <Text style={styles.timeAgo}>{item.timeAgo}</Text>
+                  <Text style={styles.userName} numberOfLines={1}>
+                    {item.userName || 'Unknown User'}
+                  </Text>
+                  <Text style={styles.timeAgo}>
+                    {item.timeAgo || 'now'}
+                  </Text>
                 </View>
-                <Text style={styles.commentText}>{item.text}</Text>
+                <Text style={styles.commentText}>
+                  {item.text || ''}
+                </Text>
                 <TouchableOpacity
                   style={styles.replyButton}
-                  onPress={() => handleReply(item.id, item.userName)}>
+                  onPress={() => {
+                    if (item.id !== undefined && item.userName) {
+                      handleReply(item.id, item.userName);
+                    }
+                  }}>
                   <Text style={styles.replyText}>Reply</Text>
                 </TouchableOpacity>
                 {hasReplies && (
                   <TouchableOpacity
                     style={styles.viewMoreRepliesButton}
-                    onPress={() => handleToggleReplies(item.id)}>
+                    onPress={() => {
+                      if (item.id !== undefined) {
+                        handleToggleReplies(item.id);
+                      }
+                    }}>
                     <Text style={styles.viewMoreRepliesText}>
                       {isExpanded
                         ? 'Hide replies'
-                        : `View ${item.replies.length} ${
+                        : `View ${item.replies.length} more ${
                             item.replies.length === 1 ? 'reply' : 'replies'
                           }`}
                     </Text>
@@ -136,26 +203,40 @@ const CommentBottomSheet = ({
           </View>
           {hasReplies && isExpanded && (
             <View style={styles.repliesContainer}>
-              {item.replies.map((reply, index) => (
-                <View key={index} style={styles.replyContainer}>
-                  <View style={styles.avatarContainer}>
-                    <View style={styles.avatar}>
-                      <ProfileIcon
-                        width={'100%'}
-                        height={'100%'}
-                        color={Colors.greyShadeFontColor}
-                      />
+              {item.replies
+                .filter(reply => reply && reply.text)
+                .map((reply, index) => (
+                  <View 
+                    key={
+                      reply?.id !== undefined && reply?.id !== null
+                        ? `reply-${reply.id}`
+                        : `reply-${item.id}-${index}`
+                    } 
+                    style={styles.replyContainer}>
+                    <View style={styles.avatarContainer}>
+                      <View style={styles.avatar}>
+                        <ProfileIcon
+                          width={'100%'}
+                          height={'100%'}
+                          color={Colors.greyShadeFontColor}
+                        />
+                      </View>
+                    </View>
+                    <View style={styles.commentContent}>
+                      <View style={styles.commentMeta}>
+                        <Text style={styles.userName} numberOfLines={1}>
+                          {reply.userName || 'Unknown User'}
+                        </Text>
+                        <Text style={styles.timeAgo}>
+                          {reply.timeAgo || 'now'}
+                        </Text>
+                      </View>
+                      <Text style={[styles.commentText, {marginTop: wp('1%')}]}>
+                        {reply.text || ''}
+                      </Text>
                     </View>
                   </View>
-                  <View style={styles.commentContent}>
-                    <View style={styles.commentMeta}>
-                      <Text style={styles.userName}>{reply.userName}</Text>
-                      <Text style={styles.timeAgo}>{reply.timeAgo}</Text>
-                    </View>
-                    <Text style={styles.commentText}>{reply.text}</Text>
-                  </View>
-                </View>
-              ))}
+                ))}
             </View>
           )}
         </View>
@@ -164,16 +245,20 @@ const CommentBottomSheet = ({
     [handleReply, handleToggleReplies, expandedComments],
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (visible) {
       sheetRef.current?.present();
       setExpandedComments(new Set());
       setReplyingTo(null);
       setNewComment('');
+      // Refetch comments when modal opens
+      if (roadmapId) {
+        refetchComments();
+      }
     } else {
       sheetRef.current?.close();
     }
-  }, [visible]);
+  }, [visible, roadmapId, refetchComments]);
 
   return (
     <CustomBottomSheetModal
@@ -201,14 +286,30 @@ const CommentBottomSheet = ({
         </View>
 
         <View style={styles.contentContainer}>
-          <BottomSheetFlatList
-            data={comments}
-            renderItem={renderComment}
-            keyExtractor={item => item.id.toString()}
-            showsVerticalScrollIndicator={false}
-            style={styles.commentsList}
-            contentContainerStyle={styles.commentsListContent}
-          />
+          {isLoadingComments ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color={Colors.navyBluethemeColor} />
+            </View>
+          ) : (
+            <BottomSheetFlatList
+              data={comments || []}
+              renderItem={renderComment}
+              keyExtractor={(item, index) => 
+                item?.id !== undefined && item?.id !== null 
+                  ? item.id.toString() 
+                  : `comment-${index}`
+              }
+              showsVerticalScrollIndicator={false}
+              style={styles.commentsList}
+              contentContainerStyle={styles.commentsListContent}
+              ListEmptyComponent={
+                <View style={styles.emptyContainer}>
+                  <Text style={styles.emptyText}>No comments yet</Text>
+                  <Text style={styles.emptySubText}>Be the first to comment!</Text>
+                </View>
+              }
+            />
+          )}
         </View>
 
         <View style={styles.inputSection}>
@@ -224,17 +325,48 @@ const CommentBottomSheet = ({
             </View>
             <TextInput
               style={styles.commentInput}
-              placeholder="Type your comment"
+              placeholder="Type your comment..."
               placeholderTextColor={Colors.greyShadeFontColor}
               value={newComment}
               onChangeText={setNewComment}
               multiline
+              editable={
+                !addCommentMutation.isPending &&
+                !replyToCommentMutation.isPending
+              }
             />
             <TouchableOpacity
-              style={styles.postButton}
+              style={[
+                styles.postButton,
+                (!newComment.trim() ||
+                  addCommentMutation.isPending ||
+                  replyToCommentMutation.isPending) &&
+                  styles.postButtonDisabled,
+              ]}
               onPress={handlePostComment}
-              disabled={!newComment.trim()}>
-              <Text style={styles.postButtonText}>Post</Text>
+              disabled={
+                !newComment.trim() ||
+                addCommentMutation.isPending ||
+                replyToCommentMutation.isPending
+              }>
+              {addCommentMutation.isPending ||
+              replyToCommentMutation.isPending ? (
+                <ActivityIndicator
+                  size="small"
+                  color={Colors.navyBluethemeColor}
+                />
+              ) : (
+                <Text
+                  style={[
+                    styles.postButtonText,
+                    (!newComment.trim() ||
+                      addCommentMutation.isPending ||
+                      replyToCommentMutation.isPending) &&
+                      styles.postButtonTextDisabled,
+                  ]}>
+                  Post
+                </Text>
+              )}
             </TouchableOpacity>
           </View>
         </View>
@@ -303,6 +435,29 @@ const styles = StyleSheet.create({
   commentsListContent: {
     paddingBottom: wp('4%'),
   },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: wp('20%'),
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: wp('20%'),
+  },
+  emptyText: {
+    fontSize: wp('4.267%'),
+    fontFamily: 'BeVietnamProSemiBold',
+    color: Colors.blackShadeFontColor,
+    marginBottom: wp('2%'),
+  },
+  emptySubText: {
+    fontSize: wp('3.733%'),
+    fontFamily: 'BeVietnamProRegular',
+    color: Colors.greyShadeFontColor,
+  },
   commentContainer: {
     marginBottom: wp('6%'),
   },
@@ -330,28 +485,33 @@ const styles = StyleSheet.create({
   commentMeta: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: wp('1%'),
+    width: '100%',
   },
   userName: {
     fontSize: wp('4.267%'),
     fontFamily: 'BeVietnamProSemiBold',
     color: Colors.blackShadeFontColor,
-    marginRight: wp('3%'),
+    flexShrink: 1,
   },
   timeAgo: {
     fontSize: wp('3.733%'),
     fontFamily: 'BeVietnamProRegular',
     color: Colors.greyShadeFontColor,
+    marginLeft: wp('2%'),
   },
   commentText: {
     fontSize: wp('4.267%'),
     fontFamily: 'BeVietnamProRegular',
     color: Colors.blackShadeFontColor,
     lineHeight: wp('6%'),
+    marginTop: wp('1%'),
     marginBottom: wp('2%'),
   },
   replyButton: {
     alignSelf: 'flex-start',
+    marginTop: wp('1%'),
     marginBottom: wp('2%'),
   },
   replyText: {
@@ -361,6 +521,8 @@ const styles = StyleSheet.create({
   },
   viewMoreRepliesButton: {
     alignSelf: 'flex-start',
+    marginTop: wp('1%'),
+    marginBottom: wp('2%'),
   },
   viewMoreRepliesText: {
     fontSize: wp('3.733%'),
@@ -370,6 +532,7 @@ const styles = StyleSheet.create({
   repliesContainer: {
     marginLeft: wp('13.67%'),
     marginTop: wp('2%'),
+    paddingTop: wp('2%'),
   },
   replyContainer: {
     flexDirection: 'row',
@@ -431,11 +594,20 @@ const styles = StyleSheet.create({
     marginLeft: wp('3%'),
     paddingHorizontal: wp('4%'),
     paddingVertical: wp('2%'),
+    minWidth: wp('12%'),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  postButtonDisabled: {
+    opacity: 0.5,
   },
   postButtonText: {
     fontSize: wp('4.267%'),
     fontFamily: 'BeVietnamProSemiBold',
     color: Colors.navyBluethemeColor,
+  },
+  postButtonTextDisabled: {
+    color: Colors.greyShadeFontColor,
   },
 });
 
