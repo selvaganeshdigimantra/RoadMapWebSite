@@ -10,6 +10,8 @@ import CommentIcon from '../../assets/Icons/CommentIcon.svg';
 import BookmarkFilledIcon from '../../assets/Icons/BookmarkFilledIcon.svg';
 import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
 import CommentBottomSheet from './Modals/CommentBottomSheet';
+import InsightfulBottomSheet from './Modals/InsightfulBottomSheet';
+import ProfileIcon from '../Icons/ProfileIcon';
 import {
   likeRoadmapRequest,
   unlikeRoadmapRequest,
@@ -27,6 +29,7 @@ function RoadmapPreviewBox(props) {
     onSaveChange,
   } = props;
   const [isCommentModalVisible, setIsCommentModalVisible] = useState(false);
+  const [isInsightfulModalVisible, setIsInsightfulModalVisible] = useState(false);
 
   const handleCommentPress = useCallback(() => {
     setIsCommentModalVisible(true);
@@ -34,6 +37,14 @@ function RoadmapPreviewBox(props) {
 
   const handleCloseCommentModal = useCallback(() => {
     setIsCommentModalVisible(false);
+  }, []);
+
+  const handleInsightfulPress = useCallback(() => {
+    setIsInsightfulModalVisible(true);
+  }, []);
+
+  const handleCloseInsightfulModal = useCallback(() => {
+    setIsInsightfulModalVisible(false);
   }, []);
 
   const navigation = useNavigation();
@@ -110,6 +121,26 @@ function RoadmapPreviewBox(props) {
     }
   }, [isLiked, isProcessingLike, navigationToUse, roadmapId, likesCount, onLikeChange]);
 
+  const handleInsightfulNumberPress = useCallback(() => {
+    // Open insightful modal when clicking on the number
+    handleInsightfulPress();
+  }, [handleInsightfulPress]);
+
+  // Format number for display (e.g., 1900 -> "1.9k")
+  const formatInsightfulCount = useCallback((count) => {
+    if (count >= 1000) {
+      return `${(count / 1000).toFixed(1)}k`;
+    }
+    return count.toString();
+  }, []);
+
+  // Hardcoded profile pictures for stacked display (matching Figma)
+  const insightfulUsers = [
+    {id: 1},
+    {id: 2},
+    {id: 3},
+  ];
+
   const handleSaveToggle = useCallback(async () => {
     if (!roadmapId || isProcessingSave) {
       return;
@@ -172,21 +203,57 @@ function RoadmapPreviewBox(props) {
                 <Text style={styles.bulletPointTextStyle}> {'\u2B24'} </Text>{' '}
                 {roadmap?.duration} duration
               </Text>
+              {/* Insightful Box - Matching Figma Design */}
+              {likesCount > 0 && (
+                <TouchableOpacity
+                  style={styles.insightfulBox}
+                  onPress={handleInsightfulNumberPress}
+                  activeOpacity={0.7}>
+                  <View style={styles.profilePicturesContainer}>
+                    {insightfulUsers.map((user, index) => (
+                      <View
+                        key={user.id}
+                        style={[
+                          styles.stackedProfilePicture,
+                          {
+                            marginLeft: index > 0 ? wp('-2.5%') : 0,
+                            zIndex: insightfulUsers.length - index,
+                          },
+                        ]}>
+                        <View style={styles.stackedAvatar}>
+                          <ProfileIcon
+                            width={'100%'}
+                            height={'100%'}
+                            color={Colors.greyShadeFontColor}
+                          />
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                  <Text style={styles.insightfulCountText}>
+                    {formatInsightfulCount(likesCount)} found this insightful
+                  </Text>
+                </TouchableOpacity>
+              )}
+
               <View style={styles.buttonConatiner}>
                 <View style={styles.leftSieButtonContainer}>
+                  {/* Insightful Icon Button (Toggle) */}
                   <IconAndInfoButton
-                    number={likesCount}
+                    number={''}
                     UnfilledIcon={
                       <InsightfulUnfilledIcon width={'100%'} height={'100%'} />
                     }
                     filledIcon={
                       <InsightfulFilledIcon width={'100%'} height={'100%'} />
                     }
-                    showNumber
+                    showNumber={false}
                     onPress={handleLikeToggle}
                     isFilled={isLiked}
                     disabled={isProcessingLike}
                   />
+                  
+                  {/* Comment Icon Button */}
                   <IconAndInfoButton
                     number={roadmap?.number_of_comments}
                     filledIcon={<CommentIcon width={'100%'} height={'100%'} />}
@@ -219,6 +286,11 @@ function RoadmapPreviewBox(props) {
         visible={isCommentModalVisible}
         onClose={handleCloseCommentModal}
         roadmapId={roadmapId}
+      />
+
+      <InsightfulBottomSheet
+        visible={isInsightfulModalVisible}
+        onClose={handleCloseInsightfulModal}
       />
     </>
   );
@@ -292,5 +364,39 @@ const styles = StyleSheet.create({
   },
   leftSieSecondButtonContainer: {
     marginLeft: wp('3.2%'),
+  },
+  insightfulBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: wp('1.0%'),
+    marginTop: wp('3.6%'),
+  },
+  profilePicturesContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: wp('2.134%'),
+    height: wp('5.33%'),
+    justifyContent: 'flex-start',
+  },
+  stackedProfilePicture: {
+    width: wp('5.33%'),
+    height: wp('5.33%'),
+  },
+  stackedAvatar: {
+    width: wp('5.33%'),
+    height: wp('5.33%'),
+    borderRadius: wp('2.67%'),
+    backgroundColor: Colors.lightGreyBackgroundColor,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: wp('0.4%'),
+    borderColor: Colors.whiteBackgroundColor,
+    overflow: 'hidden',
+  },
+  insightfulCountText: {
+    fontSize: wp('3.734%'),
+    fontFamily: 'BeVietnamProRegular',
+    color: Colors.blackishGreyShadeButtonColor,
+    fontWeight: '500',
   },
 });

@@ -18,6 +18,17 @@ function IconAndInfoButton(props) {
     }
   };
 
+  const handleNumberPress = (e) => {
+    e.stopPropagation();
+    if (props.disabled) {
+      return;
+    }
+
+    if (props.onNumberPress) {
+      props.onNumberPress();
+    }
+  };
+
   const isFilled =
     typeof props.isFilled === 'boolean' ? props.isFilled : pressed;
 
@@ -25,21 +36,33 @@ function IconAndInfoButton(props) {
     typeof props.number === 'number' ? props.number : Number(props.number) || 0;
 
   return (
-    <TouchableOpacity activeOpacity={props.disabled ? 1 : 1.0} onPress={handlePress}>
-      <View style={[styles.container, props.disabled && styles.disabledContainer]}>
+    <View style={[styles.container, props.disabled && styles.disabledContainer]}>
+      <TouchableOpacity 
+        activeOpacity={props.disabled ? 1 : 1.0} 
+        onPress={handlePress}
+        style={styles.iconTouchable}>
         {isFilled ? (
           <View style={styles.iconStyle}>{props.filledIcon}</View>
         ) : (
           <View style={styles.iconStyle}>{props.UnfilledIcon}</View>
         )}
+      </TouchableOpacity>
 
-        {props.showNumber ? (
-          <Text style={styles.numberStyle}>{displayNumber}</Text>
+      {props.showNumber ? (
+        props.onNumberPress ? (
+          <TouchableOpacity 
+            onPress={handleNumberPress}
+            activeOpacity={0.7}
+            style={styles.numberTouchable}>
+            <Text style={styles.numberStyle}>{displayNumber}</Text>
+          </TouchableOpacity>
         ) : (
-          <View style={styles.emptyView} />
-        )}
-      </View>
-    </TouchableOpacity>
+          <Text style={styles.numberStyle}>{displayNumber}</Text>
+        )
+      ) : (
+        <View style={styles.emptyView} />
+      )}
+    </View>
   );
 }
 
@@ -54,10 +77,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  iconTouchable: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   iconStyle: {
     width: wp('6.4%'),
     height: wp('6.4%'),
     marginLeft: wp('2.134%'),
+  },
+  numberTouchable: {
+    paddingHorizontal: wp('2.134%'),
+    paddingVertical: wp('1%'),
   },
   numberStyle: {
     fontSize: wp('3.734%'),

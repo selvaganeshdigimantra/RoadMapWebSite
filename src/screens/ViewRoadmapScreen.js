@@ -24,6 +24,8 @@ import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
 import {useRoute} from '@react-navigation/native';
 import {usePublishRoadmap} from '../../apis/apis';
 import CommentBottomSheet from '../components/Modals/CommentBottomSheet';
+import InsightfulBottomSheet from '../components/Modals/InsightfulBottomSheet';
+import ProfileIcon from '../Icons/ProfileIcon';
 
 //TODO text in description cutting from right.
 //TODO text align should be proper in paaragraphs
@@ -51,6 +53,7 @@ function ViewRoadmapScreen(props) {
   }, [selectedSubtopic]);
 
   const [isCommentModalVisible, setIsCommentModalVisible] = useState(false);
+  const [isInsightfulModalVisible, setIsInsightfulModalVisible] = useState(false);
 
   const handleCommentPress = useCallback(() => {
     setIsCommentModalVisible(true);
@@ -59,6 +62,38 @@ function ViewRoadmapScreen(props) {
   const handleCloseCommentModal = useCallback(() => {
     setIsCommentModalVisible(false);
   }, []);
+
+  const handleInsightfulPress = useCallback(() => {
+    setIsInsightfulModalVisible(true);
+  }, []);
+
+  const handleCloseInsightfulModal = useCallback(() => {
+    setIsInsightfulModalVisible(false);
+  }, []);
+
+  const handleInsightfulNumberPress = useCallback(() => {
+    handleInsightfulPress();
+  }, [handleInsightfulPress]);
+
+  // Format number for display (e.g., 1900 -> "1.9k")
+  const formatInsightfulCount = useCallback((count) => {
+    if (count >= 1000) {
+      return `${(count / 1000).toFixed(1)}k`;
+    }
+    return count.toString();
+  }, []);
+
+  // Hardcoded profile pictures for stacked display (matching Figma)
+  const insightfulUsers = [
+    {id: 1},
+    {id: 2},
+    {id: 3},
+  ];
+
+  // Get likes count from roadmap
+  const likesCount = typeof roadmap?.number_of_likes === 'number'
+    ? roadmap.number_of_likes
+    : Number(roadmap?.number_of_likes) || 1900; // Default to 1900 for "1.9k" display
 
   //TODO Currently using alerts, it should be replaced by toast messages
   const handlePublishOnPress = useCallback(async () => {
@@ -125,6 +160,7 @@ function ViewRoadmapScreen(props) {
         <View style={styles.roadmapStepsContainer}>
           {roadmap?.steps.map((item, index) => (
             <ViewRoadmapSteps
+              key={item.id || `step-${index}`}
               stepNo={index + 1}
               title={item.heading}
               durationNumber={item.duration}
@@ -169,21 +205,55 @@ function ViewRoadmapScreen(props) {
           </View>
         ) : (
           <View style={styles.bottomContainer}>
+            {/* Insightful Box - Matching Figma Design */}
+            {likesCount > 0 && (
+              <TouchableOpacity
+                style={styles.insightfulBox}
+                onPress={handleInsightfulNumberPress}
+                activeOpacity={0.7}>
+                <View style={styles.profilePicturesContainer}>
+                  {insightfulUsers.map((user, index) => (
+                    <View
+                      key={user.id}
+                      style={[
+                        styles.stackedProfilePicture,
+                        {
+                          marginLeft: index > 0 ? wp('-2.5%') : 0,
+                          zIndex: insightfulUsers.length - index,
+                        },
+                      ]}>
+                      <View style={styles.stackedAvatar}>
+                        <ProfileIcon
+                          width={'100%'}
+                          height={'100%'}
+                          color={Colors.greyShadeFontColor}
+                        />
+                      </View>
+                    </View>
+                  ))}
+                </View>
+                <Text style={styles.insightfulCountText}>
+                  {formatInsightfulCount(likesCount)} found this insightful
+                </Text>
+              </TouchableOpacity>
+            )}
+
             <View style={styles.buttonConatiner}>
               <View style={styles.leftSieButtonContainer}>
+                {/* Insightful Icon Button (Toggle) */}
                 <IconAndInfoButton
-                  number={'1.9k'}
+                  number={''}
                   UnfilledIcon={
                     <InsightfulUnfilledIcon width={'100%'} height={'100%'} />
                   }
                   filledIcon={
                     <InsightfulFilledIcon width={'100%'} height={'100%'} />
                   }
-                  showNumber
+                  showNumber={false}
                 />
                 <View style={styles.leftSieSecondButtonContainer}>
                   <IconAndInfoButton
-                    number={'987'}
+                    number={roadmap?.number_of_comments || '987'}
                     filledIcon={<CommentIcon width={'100%'} height={'100%'} />}
                     UnfilledIcon={
                       <CommentIcon width={'100%'} height={'100%'} />
@@ -211,6 +281,11 @@ function ViewRoadmapScreen(props) {
         visible={isCommentModalVisible}
         onClose={handleCloseCommentModal}
         roadmapId={roadmap?.id}
+      />
+
+      <InsightfulBottomSheet
+        visible={isInsightfulModalVisible}
+        onClose={handleCloseInsightfulModal}
       />
     </SafeAreaView>
   );
@@ -322,5 +397,38 @@ const styles = StyleSheet.create({
   publishTextDisabled: {
     color: Colors.whiteBackgroundColor,
     opacity: 0.8,
+  },
+  insightfulBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: wp('2.67%'),
+  },
+  profilePicturesContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: wp('2.134%'),
+    height: wp('5.33%'),
+    justifyContent: 'flex-start',
+  },
+  stackedProfilePicture: {
+    width: wp('5.33%'),
+    height: wp('5.33%'),
+  },
+  stackedAvatar: {
+    width: wp('5.33%'),
+    height: wp('5.33%'),
+    borderRadius: wp('2.67%'),
+    backgroundColor: Colors.lightGreyBackgroundColor,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: wp('0.4%'),
+    borderColor: Colors.whiteBackgroundColor,
+    overflow: 'hidden',
+  },
+  insightfulCountText: {
+    fontSize: wp('3.734%'),
+    fontFamily: 'BeVietnamProRegular',
+    color: Colors.blackShadeFontColor,
+    fontWeight: '400',
   },
 });
