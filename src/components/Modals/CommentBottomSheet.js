@@ -35,6 +35,10 @@ const CommentBottomSheet = ({
   const [newComment, setNewComment] = useState('');
   const [expandedComments, setExpandedComments] = useState(new Set());
   const [replyingTo, setReplyingTo] = useState(null);
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  
+  const MAX_COMMENT_LENGTH = 200;
 
   // API hooks
   const {
@@ -89,6 +93,17 @@ const CommentBottomSheet = ({
       if (!commentText) {
         return; // Don't send empty comments
       }
+    }
+
+    // Validate character limit (200 characters including spaces)
+    if (commentText.length > MAX_COMMENT_LENGTH) {
+      setToastMessage(`Comment cannot exceed ${MAX_COMMENT_LENGTH} characters. Please reduce your comment by ${commentText.length - MAX_COMMENT_LENGTH} characters.`);
+      setToastVisible(true);
+      // Auto-hide toast after 3 seconds
+      setTimeout(() => {
+        setToastVisible(false);
+      }, 3000);
+      return;
     }
     
     try {
@@ -161,6 +176,7 @@ const CommentBottomSheet = ({
                 </View>
               </View>
               <View style={styles.commentContent}>
+                <View style={styles.commentMetaContainer}>
                 <View style={styles.commentMeta}>
                   <Text style={styles.userName} numberOfLines={1}>
                     {item.userName || 'Unknown User'}
@@ -172,6 +188,7 @@ const CommentBottomSheet = ({
                 <Text style={styles.commentText}>
                   {item.text || ''}
                 </Text>
+                </View>
                 <TouchableOpacity
                   style={styles.replyButton}
                   onPress={() => {
@@ -223,6 +240,7 @@ const CommentBottomSheet = ({
                       </View>
                     </View>
                     <View style={styles.commentContent}>
+                      <View style={styles.commentMetaContainer}>
                       <View style={styles.commentMeta}>
                         <Text style={styles.userName} numberOfLines={1}>
                           {reply.userName || 'Unknown User'}
@@ -234,6 +252,7 @@ const CommentBottomSheet = ({
                       <Text style={[styles.commentText, {marginTop: wp('1%')}]}>
                         {reply.text || ''}
                       </Text>
+                      </View>
                     </View>
                   </View>
                 ))}
@@ -370,6 +389,23 @@ const CommentBottomSheet = ({
             </TouchableOpacity>
           </View>
         </View>
+
+        {/* Toast for validation errors */}
+        {toastVisible && (
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={() => setToastVisible(false)}
+            style={styles.toastOverlay}>
+            <View pointerEvents="none" style={styles.toastContainer}>
+              <Text style={styles.toastText} numberOfLines={3}>
+                {toastMessage}
+              </Text>
+              <View style={styles.toastCloseArea}>
+                <Text style={styles.toastCloseIcon}>×</Text>
+              </View>
+            </View>
+          </TouchableOpacity>
+        )}
       </BottomSheetView>
     </CustomBottomSheetModal>
   );
@@ -489,6 +525,11 @@ const styles = StyleSheet.create({
     marginBottom: wp('1%'),
     width: '100%',
   },
+  commentMetaContainer: {
+    backgroundColor: Colors.lightGreyBackgroundColor,
+    paddingVertical: wp('1%'),
+    paddingHorizontal: wp('3%'),
+  },
   userName: {
     fontSize: wp('4.267%'),
     fontFamily: 'BeVietnamProSemiBold',
@@ -530,7 +571,7 @@ const styles = StyleSheet.create({
     color: Colors.blueLinkButtonColor,
   },
   repliesContainer: {
-    marginLeft: wp('13.67%'),
+    marginLeft: wp('4.0%'),
     marginTop: wp('2%'),
     paddingTop: wp('2%'),
   },
@@ -584,7 +625,7 @@ const styles = StyleSheet.create({
   },
   commentInput: {
     flex: 1,
-    fontSize: wp('4.267%'),
+    fontSize: wp('4.0%'),
     fontFamily: 'BeVietnamProRegular',
     color: Colors.blackShadeFontColor,
     maxHeight: wp('20%'),
@@ -608,6 +649,51 @@ const styles = StyleSheet.create({
   },
   postButtonTextDisabled: {
     color: Colors.greyShadeFontColor,
+  },
+  toastOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.25)',
+    paddingHorizontal: wp('6%'),
+    zIndex: 999,
+  },
+  toastContainer: {
+    width: '100%',
+    maxWidth: 720,
+    backgroundColor: Colors.whiteBackgroundColor,
+    borderRadius: wp('3.2%'),
+    paddingVertical: wp('3.6%'),
+    paddingHorizontal: wp('4.8%'),
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowOffset: {width: 0, height: 4},
+    shadowRadius: 8,
+    elevation: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  toastText: {
+    fontFamily: 'BeVietnamProSemiBold',
+    fontSize: wp('3.8%'),
+    color: Colors.blackShadeFontColor,
+    textAlign: 'left',
+    flexShrink: 1,
+    flexGrow: 1,
+  },
+  toastCloseArea: {
+    marginLeft: wp('3%'),
+    alignSelf: 'flex-start',
+  },
+  toastCloseIcon: {
+    fontSize: wp('5.8%'),
+    lineHeight: wp('5.8%'),
+    color: Colors.blackShadeFontColor,
+    fontFamily: 'BeVietnamProSemiBold',
   },
 });
 
