@@ -208,6 +208,27 @@ const getRecommendedMaps = async (navigation?: any) => {
   }
 };
 
+export const getRecommendedMapsPageable = async (
+  offset: number,
+  topicId: number = 1, // Default topicId is 1 for recommended
+  navigation?: any,
+) => {
+  try {
+    const client = await webApiClient(navigation);
+    const pageSize = 2; // Always use page_size=2 as per requirement
+    const response: getRecommendedMapsResponse = await client.get(
+      endpoint.GET_RECOMMENDED_MAPS_PAGEABLE
+        .replace('{{topicId}}', topicId.toString())
+        .replace('{{offset}}', offset.toString())
+        .replace('{{pageSize}}', pageSize.toString()),
+    );
+    return response?.roadmaps || [];
+  } catch (error) {
+    console.error('Error fetching recommended maps pageable:', error);
+    throw error; // Throw error to handle in component
+  }
+};
+
 const getSavedMaps = async (navigation?: any) => {
   try {
     const client = await webApiClient(navigation);
