@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useCallback} from 'react';
+import React, {useState, useEffect, useCallback, useRef} from 'react';
 import {
   View,
   Text,
@@ -24,6 +24,7 @@ import {
 import {roadmapStepsDataLiveUpdaterFunction} from '../utils/AddRoadmapStepsDataUtils';
 import {useGetUserProfile} from '../../apis/apis';
 import {currentUser} from '../utils/AuthListener';
+import MarkdownToolbar from '../components/MarkdownToolbar';
 
 function AddRoadmapScreen(props) {
   const [toastVisible, setToastVisible] = useState(false);
@@ -45,6 +46,8 @@ function AddRoadmapScreen(props) {
   const maxDescriptionChars = 2000;
   const dispatch = useDispatch();
   const [isCategoryModalVisible, setCategoryModalVisible] = useState(false);
+  const descriptionInputRef = useRef(null);
+  const [descriptionSelection, setDescriptionSelection] = useState({start: 0, end: 0});
   const userId = currentUser().uid;
   const queryGetUserDetails = useGetUserProfile(userId);
   const user = queryGetUserDetails.data;
@@ -90,6 +93,87 @@ function AddRoadmapScreen(props) {
       dispatch,
     );
   };
+
+  // Markdown formatting functions
+  const insertMarkdownAtCursor = useCallback((markdownSyntax, wrapText = false) => {
+    const roadmapData = roadmapStepsDataArray[0];
+    const currentText = roadmapData?.roadmapDescription || '';
+    const {start, end} = descriptionSelection;
+    
+    let newText = '';
+    let newCursorPosition = start;
+    
+    if (wrapText && start !== end) {
+      // Wrap selected text with markdown syntax
+      const selectedText = currentText.substring(start, end);
+      const beforeText = currentText.substring(0, start);
+      const afterText = currentText.substring(end);
+      
+      if (markdownSyntax === '**') {
+        // Bold: wrap with **
+        newText = beforeText + `**${selectedText}**` + afterText;
+        newCursorPosition = start + selectedText.length + 4; // After closing **
+      } else if (markdownSyntax === '*') {
+        // Italic: wrap with *
+        newText = beforeText + `*${selectedText}*` + afterText;
+        newCursorPosition = start + selectedText.length + 2; // After closing *
+      }
+    } else {
+      // Insert markdown syntax at cursor position
+      const beforeText = currentText.substring(0, start);
+      const afterText = currentText.substring(start);
+      
+      if (markdownSyntax === '**bold text**') {
+        newText = beforeText + '**bold text**' + afterText;
+        newCursorPosition = start + 4; // Position cursor after **
+      } else if (markdownSyntax === '*italic text*') {
+        newText = beforeText + '*italic text*' + afterText;
+        newCursorPosition = start + 1; // Position cursor after *
+      } else if (markdownSyntax === '[link text](https://example.com)') {
+        newText = beforeText + '[link text](https://example.com)' + afterText;
+        newCursorPosition = start + 10; // Position cursor after [link text
+      }
+    }
+    
+    handleDescriptionTextInput(newText, roadmapStepsDataArray);
+    
+    // Set cursor position after insertion
+    setTimeout(() => {
+      if (descriptionInputRef.current) {
+        descriptionInputRef.current.focus();
+        descriptionInputRef.current.setNativeProps({
+          selection: {start: newCursorPosition, end: newCursorPosition},
+        });
+        setDescriptionSelection({start: newCursorPosition, end: newCursorPosition});
+      }
+    }, 100);
+  }, [roadmapStepsDataArray, descriptionSelection, handleDescriptionTextInput]);
+
+  const handleBoldPress = useCallback(() => {
+    const {start, end} = descriptionSelection;
+    if (start !== end) {
+      // Wrap selected text
+      insertMarkdownAtCursor('**', true);
+    } else {
+      // Insert template
+      insertMarkdownAtCursor('**bold text**', false);
+    }
+  }, [insertMarkdownAtCursor, descriptionSelection]);
+
+  const handleItalicPress = useCallback(() => {
+    const {start, end} = descriptionSelection;
+    if (start !== end) {
+      // Wrap selected text
+      insertMarkdownAtCursor('*', true);
+    } else {
+      // Insert template
+      insertMarkdownAtCursor('*italic text*', false);
+    }
+  }, [insertMarkdownAtCursor, descriptionSelection]);
+
+  const handleLinkPress = useCallback(() => {
+    insertMarkdownAtCursor('[link text](https://example.com)', false);
+  }, [insertMarkdownAtCursor]);
 
   const handleAddAnotherStep = (
     addRoadmapStepsArrayProp,
@@ -319,15 +403,26 @@ function AddRoadmapScreen(props) {
           </View>
 
           <View style={styles.descriptionTextInputInnerView}>
+            <MarkdownToolbar
+              onBold={handleBoldPress}
+              onItalic={handleItalicPress}
+              onLink={handleLinkPress}
+            />
             <TextInput
+              ref={descriptionInputRef}
               style={styles.discriptionTextInput}
               selectionColor={Colors.greyShadeFontColor}
-              placeholder="Start typing your description here"
+              placeholder="Start typing your description here. Use markdown: **bold**, *italic*, [link](url)"
               placeholderTextColor={Colors.greyShadeFontColor}
               multiline
+              value={roadmapStepsDataArray[0]?.roadmapDescription || ''}
               onChangeText={value =>
                 handleDescriptionTextInput(value, roadmapStepsDataArray)
               }
+              onSelectionChange={(event) => {
+                const {start, end} = event.nativeEvent.selection;
+                setDescriptionSelection({start, end});
+              }}
             />
           </View>
           {saveAttempted && fieldErrors.description ? (
@@ -456,8 +551,11 @@ const styles = StyleSheet.create({
   },
   headlineText: {
     fontFamily: 'BeVietnamProSemiBold',
-    fontSize: wp('3.2%'),
-    color: Colors.greyShadeFontColor,
+    fontSize: wp('3.2%'), // 12px
+    fontWeight: '600',
+    lineHeight: wp('3.2%'), // 100% of fontSize
+    letterSpacing: -0.24, // -2% of 12px
+    color: Colors.blackShadeFontColor, // #18181B - Exact color from Figma
   },
   titleTextInputInnerView: {
     marginTop: wp('2.1334%'),
@@ -495,10 +593,12 @@ const styles = StyleSheet.create({
     width: wp('87.2%'),
     backgroundColor: Colors.lightGreyBackgroundColor,
     borderRadius: wp('1.334%'),
+    overflow: 'hidden',
   },
   discriptionTextInput: {
-    height: wp('65.0667%'),
+    minHeight: wp('65.0667%'),
     margin: wp('4.8%'),
+    marginTop: wp('2%'),
     textAlignVertical: 'top',
     fontSize: wp('4.2667%'),
     fontFamily: 'BeVietnamProRegular',
