@@ -7,6 +7,7 @@ import {
   ScrollView,
 } from 'react-native';
 import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
+import {useRoute} from '@react-navigation/native';
 import SearchHeader from '../components/Headers/SearchHeader';
 import SearchResult from '../components/SearchResultComponent';
 import CategoryChip from '../components/CategoryChip';
@@ -16,6 +17,10 @@ import Loader from '../components/Loader';
 import ScreenNames from '../../Constant/ScreenNames';
 
 function SearchScreen(props) {
+  const route = useRoute();
+  const isSelectRoadmapMode = route.params?.mode === 'selectRoadmap';
+  const stepNo = route.params?.stepNo;
+  
   const [searchedText, setSearchedText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -82,7 +87,8 @@ function SearchScreen(props) {
   const shouldShowInitialState =
     !searchedText &&
     !debouncedSearchText &&
-    (hasCategories || isSuggestionsLoading || (suggestedRoadmaps && suggestedRoadmaps.length > 0));
+    (hasCategories || isSuggestionsLoading || (suggestedRoadmaps && suggestedRoadmaps.length > 0)) &&
+    !isSelectRoadmapMode; // Don't show initial state in selection mode
 
   const handleSearchedTextChange = useCallback(text => {
       setSearchedText(text);
@@ -99,6 +105,16 @@ function SearchScreen(props) {
   }, []);
 
   const handleSearchResultPress = useCallback(result => {
+    // If in roadmap selection mode, return selected roadmap
+    if (isSelectRoadmapMode && result.type === 'roadmap' && result.data) {
+      // Navigate back to AddRoadmapScreen with selected roadmap
+      props.navigation.navigate(ScreenNames.AddRoadmapScreen, {
+        selectedRoadmap: result.data,
+        stepNo: stepNo,
+      });
+      return;
+    }
+    
     if (result.type === 'roadmap' && result.data) {
       // Navigate to roadmap view
       props.navigation.navigate('ViewRoadmapScreen', {
@@ -118,10 +134,20 @@ function SearchScreen(props) {
       //   subtopicId: result.data.id,
       // });
     }
-  }, [props.navigation]);
+  }, [props.navigation, isSelectRoadmapMode, stepNo]);
 
   const handleSuggestedRoadmapPress = useCallback(result => {
     if (!result) {
+      return;
+    }
+
+    // If in roadmap selection mode, return selected roadmap
+    if (isSelectRoadmapMode && result.type === 'roadmap' && result.data) {
+      // Navigate back to AddRoadmapScreen with selected roadmap
+      props.navigation.navigate(ScreenNames.AddRoadmapScreen, {
+        selectedRoadmap: result.data,
+        stepNo: stepNo,
+      });
       return;
     }
 
@@ -133,7 +159,7 @@ function SearchScreen(props) {
       setSelectedCategory(null);
       setSearchedText(titleToSearch);
     }
-  }, [setSelectedCategory, setSearchedText]);
+  }, [setSelectedCategory, setSearchedText, isSelectRoadmapMode, props.navigation, stepNo]);
 
   useEffect(() => {
     if (!debouncedSearchText) {
@@ -223,6 +249,12 @@ function SearchScreen(props) {
   const combinedSearchResults = useMemo(() => {
     const baseResults = Array.isArray(searchResults) ? [...searchResults] : [];
 
+    // If in roadmap selection mode, filter to show only roadmaps
+    if (isSelectRoadmapMode) {
+      const roadmapResults = baseResults.filter(item => item?.type === 'roadmap');
+      return roadmapResults;
+    }
+
     if (subtopicSearchResults && subtopicSearchResults.length > 0) {
       const existingSubcategoryIds = new Set(
         baseResults
@@ -238,7 +270,7 @@ function SearchScreen(props) {
     }
 
     return baseResults;
-  }, [searchResults, subtopicSearchResults]);
+  }, [searchResults, subtopicSearchResults, isSelectRoadmapMode]);
 
   const renderCategoriesSection = () => {
     if (!topicsData || !Array.isArray(topicsData) || topicsData.length === 0) {
@@ -307,6 +339,7 @@ function SearchScreen(props) {
         navigation={props.navigation}
         onSearchedTextChange={handleSearchedTextChange}
         initialValue={searchedText}
+        placeholder={isSelectRoadmapMode ? 'Search for existing roadmaps' : 'Search for roadmaps or topics'}
       />
       
       <ScrollView
@@ -317,12 +350,42 @@ function SearchScreen(props) {
         {/* Initial State: Show Categories and Suggested Roadmaps */}
         {shouldShowInitialState && (
           <>
-            {/* Search for categories section */}
-            {renderCategoriesSection()}
+            {/* Search for categories section - Hide in roadmap selection mode */}
+            {!isSelectRoadmapMode && renderCategoriesSection()}
 
             {/* Search for roadmaps section */}
             {renderRoadmapsSection()}
           </>
+        )}
+
+        {/* Show top 3 roadmaps in selection mode when no search text */}
+        {isSelectRoadmapMode && !searchedText && !debouncedSearchText && (
+          <View style={styles.searchResultsContainer}>
+            {isSuggestionsLoading ? (
+              <Loader />
+            ) : suggestedRoadmaps && suggestedRoadmaps.length > 0 ? (
+              <>
+                <View style={[styles.section, styles.firstSection]}>
+                  <Text style={styles.sectionTitle}>Top Roadmaps</Text>
+                </View>
+                {suggestedRoadmaps.map((roadmap, index) => (
+                  <SearchResult
+                    key={roadmap?.id || `top-roadmap-${index}`}
+                    result={roadmap}
+                    onPress={handleSuggestedRoadmapPress}
+                    showTag={true}
+                    highlightText=""
+                  />
+                ))}
+              </>
+            ) : (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyStateText}>
+                  No roadmaps available right now.
+                </Text>
+              </View>
+            )}
+          </View>
         )}
 
         {/* Search Results State: Show filtered results */}

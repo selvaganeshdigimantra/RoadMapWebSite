@@ -21,11 +21,18 @@ import InsightfulUnfilledIcon from '../../assets/Icons/InsightfulUnfilledIcon.sv
 import CommentIcon from '../../assets/Icons/CommentIcon.svg';
 import BookmarkFilledIcon from '../../assets/Icons/BookmarkFilledIcon.svg';
 import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
-import {useRoute} from '@react-navigation/native';
+import {useRoute, useNavigation} from '@react-navigation/native';
 import {usePublishRoadmap} from '../../apis/apis';
 import CommentBottomSheet from '../components/Modals/CommentBottomSheet';
 import InsightfulBottomSheet from '../components/Modals/InsightfulBottomSheet';
 import ProfileIcon from '../Icons/ProfileIcon';
+import {useDispatch} from 'react-redux';
+import {
+  roadmapStepsComponentArrayAction,
+  roadmapStepsDataAction,
+  addRoadmapLastStepAction,
+} from '../Redux/Actions/AddRoadmapScreen-Actions';
+import {roadmapStepBasicDetails} from '../utils/AddRoadmapStepsDataUtils';
 
 //TODO text in description cutting from right.
 //TODO text align should be proper in paaragraphs
@@ -34,23 +41,30 @@ import ProfileIcon from '../Icons/ProfileIcon';
 
 function ViewRoadmapScreen(props) {
   const [isPublishing, setIsPublishing] = useState(false);
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
 
+  const dispatch = useDispatch();
+  const navigation = useNavigation();
   const publishRoadmapMutation = usePublishRoadmap();
 
   const route = useRoute();
   const {roadmap, showPublishButton, selectedSubtopic} = route.params || {};
 
   const transformRoadmapData = useCallback(() => {
-    const subtopicId = selectedSubtopic?.id ? selectedSubtopic?.id : -1;
+    // Validate subtopic ID - must be a positive number
+    if (!selectedSubtopic || !selectedSubtopic.id || selectedSubtopic.id < 0) {
+      throw new Error('Invalid subtopic selected. Please select a valid category and subtopic.');
+    }
 
     return {
       author_id: roadmap.author.id,
-      subtopic_id: subtopicId,
+      subtopic_id: selectedSubtopic.id,
       heading: roadmap.heading,
       description: roadmap.description,
       roadmap_steps: roadmap.steps,
     };
-  }, [selectedSubtopic]);
+  }, [selectedSubtopic, roadmap]);
 
   const [isCommentModalVisible, setIsCommentModalVisible] = useState(false);
   const [isInsightfulModalVisible, setIsInsightfulModalVisible] = useState(false);
@@ -95,8 +109,12 @@ function ViewRoadmapScreen(props) {
     ? roadmap.number_of_likes
     : Number(roadmap?.number_of_likes) || 1900; // Default to 1900 for "1.9k" display
 
-  //TODO Currently using alerts, it should be replaced by toast messages
   const handlePublishOnPress = useCallback(async () => {
+    // Prevent double clicking
+    if (isPublishing || publishRoadmapMutation.isPending) {
+      return;
+    }
+
     try {
       setIsPublishing(true);
 
@@ -104,19 +122,33 @@ function ViewRoadmapScreen(props) {
 
       await publishRoadmapMutation.mutateAsync(roadmapData);
 
-      Alert.alert('Success', 'Your roadmap has been published successfully!', [
-        {
-          text: 'OK',
-        },
-      ]);
+      // Show success toast
+      setToastMessage('Your roadmap has been published successfully!');
+      setToastVisible(true);
+
+      // Clear all Redux state
+      dispatch(roadmapStepsComponentArrayAction([]));
+      dispatch(roadmapStepsDataAction([roadmapStepBasicDetails]));
+      dispatch(addRoadmapLastStepAction(1));
+
+      // Navigate to home after a short delay to show toast
+      setTimeout(() => {
+        setToastVisible(false);
+        navigation.navigate('HomeScreen');
+      }, 2000);
     } catch (error) {
-      Alert.alert('Error', 'Failed to publish roadmap. Please try again.', [
-        {text: 'OK'},
-      ]);
+      const errorMessage = error?.message || error?.response?.data?.reason || 'Failed to publish roadmap. Please try again.';
+      setToastMessage(`Error: ${errorMessage}`);
+      setToastVisible(true);
+      
+      // Hide toast after 3 seconds
+      setTimeout(() => {
+        setToastVisible(false);
+      }, 3000);
     } finally {
       setIsPublishing(false);
     }
-  }, [transformRoadmapData, publishRoadmapMutation]);
+  }, [transformRoadmapData, publishRoadmapMutation, isPublishing, dispatch, navigation]);
 
   const handleEditOnPress = useCallback(() => {
     //TODO write logic here for on press edit button
@@ -126,6 +158,22 @@ function ViewRoadmapScreen(props) {
   return (
     <SafeAreaView style={styles.container}>
       <BackScreenHeader navigation={props.navigation} />
+      {/* Toast for success/error messages */}
+      {toastVisible && (
+        <TouchableOpacity 
+          activeOpacity={1} 
+          onPress={() => setToastVisible(false)} 
+          style={styles.toastOverlay}>
+          <View pointerEvents="none" style={styles.toastContainer}>
+            <Text style={styles.toastText} numberOfLines={3}>
+              {toastMessage}
+            </Text>
+            <View style={styles.toastCloseArea}>
+              <Text style={styles.toastCloseIcon}>×</Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+      )}
       <ScrollView
         style={styles.scrollViewStyle}
         showsHorizontalScrollIndicator={false}>
@@ -397,6 +445,51 @@ const styles = StyleSheet.create({
   publishTextDisabled: {
     color: Colors.whiteBackgroundColor,
     opacity: 0.8,
+  },
+  toastOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.25)',
+    paddingHorizontal: wp('6%'),
+    zIndex: 999,
+  },
+  toastContainer: {
+    width: '100%',
+    maxWidth: 720,
+    backgroundColor: Colors.whiteBackgroundColor,
+    borderRadius: wp('3.2%'),
+    paddingVertical: wp('3.6%'),
+    paddingHorizontal: wp('4.8%'),
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 8,
+    elevation: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  toastText: {
+    fontFamily: 'BeVietnamProSemiBold',
+    fontSize: wp('3.8%'),
+    color: Colors.blackShadeFontColor,
+    textAlign: 'left',
+    flexShrink: 1,
+    flexGrow: 1,
+  },
+  toastCloseArea: {
+    marginLeft: wp('3%'),
+    alignSelf: 'flex-start',
+  },
+  toastCloseIcon: {
+    fontSize: wp('5.8%'),
+    lineHeight: wp('5.8%'),
+    color: Colors.blackShadeFontColor,
+    fontFamily: 'BeVietnamProSemiBold',
   },
   insightfulBox: {
     flexDirection: 'row',

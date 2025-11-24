@@ -53,7 +53,7 @@ function SearchHeader(props) {
         <View style={styles.inputTextContainer}>
           <TextInput
             style={styles.searchTextInput}
-            placeholder="Search for roadmaps or topics"
+            placeholder={props.placeholder || "Search for roadmaps or topics"}
             placeholderTextColor={Colors.greyShadeFontColor}
             selectionColor={Colors.blueLinkButtonColor}
             onChangeText={handleSearchedTextChange}

@@ -16,7 +16,7 @@ function Search(props) {
   };
 
   return (
-    <View style={styles.searchTextInputView}>
+    <View style={styles.searchTextInputView} pointerEvents={props.editable === false ? 'box-none' : 'auto'}>
       <View
         style={[
           styles.searchTextInputInnerView,
@@ -35,6 +35,8 @@ function Search(props) {
           placeholder={props.placeholder}
           value={text}
           onChangeText={handleOnChange}
+          editable={props.editable !== false}
+          pointerEvents={props.editable === false ? 'none' : 'auto'}
           onFocus={() => {
             if (props?.disableOnFocusNavigation) {
               return;

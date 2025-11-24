@@ -36,7 +36,8 @@ export const HomeStackScreens = ({navigation, route}) => {
     if (
       routeName === ScreenNames.ViewRoadmapScreen ||
       routeName === ScreenNames.LoginScreen ||
-      routeName === ScreenNames.EditProfileScreen
+      routeName === ScreenNames.EditProfileScreen ||
+      routeName === ScreenNames.AddRoadmapScreen
     ) {
       navigation.setOptions({tabBarStyle: {display: 'none'}});
     } else {

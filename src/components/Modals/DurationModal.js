@@ -59,26 +59,40 @@ const DurationModal = (props, ref) => {
     <View style={[styles.bottomSheetBackground, {...style}]} />
   );
 
-  const handleDurationButtonPress = durationText => {
+  const handleDurationButtonPress = useCallback((durationText) => {
+    // Create updated array with new duration value
+    const indexOfArrayTobeUpdated = stepNumber;
+    const roadmapStepsDataArrayClone = [...roadmapStepsDataArray];
+    
+    if (!roadmapStepsDataArrayClone[indexOfArrayTobeUpdated]) {
+      roadmapStepsDataArrayClone[indexOfArrayTobeUpdated] = {
+        stepNo: stepNumber,
+        stepTitle: '',
+        existingRoadmap: null,
+        stepDuration: '',
+        stepDurationNumber: null,
+        stepDescription: '',
+      };
+    }
+    
+    // Update duration in the cloned array
+    roadmapStepsDataArrayClone[indexOfArrayTobeUpdated].stepDuration = durationText;
+    
+    // Update component array and data array with the updated cloned array
+    // This function updates both the component array and the data array in Redux
+    updateRoadmapStepComponentArrayFromDataArray(
+      roadmapStepsDataArrayClone,
+      dispatch,
+    );
+    
+    // Close modal and update Redux state
+    sheetRef.current?.close();
     const durationModalData = {
       stepNumber: null,
       isVisible: false,
     };
-    const stepDurationText = 'stepDuration';
-    roadmapStepsDataLiveUpdaterFunction(
-      stepNumber,
-      stepDurationText,
-      durationText,
-      roadmapStepsDataArray,
-      dispatch,
-    );
-    updateRoadmapStepComponentArrayFromDataArray(
-      roadmapStepsDataArray,
-      dispatch,
-    );
-    sheetRef.current.close();
     dispatch(durationModalVisibleAction(durationModalData));
-  };
+  }, [stepNumber, roadmapStepsDataArray, dispatch]);
 
   const snapPoints = useMemo(() => ['68%'], []);
   const openDurationModal = useCallback(() => {

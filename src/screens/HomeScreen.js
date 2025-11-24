@@ -348,18 +348,18 @@ function HomeScreen(props) {
               </Text>
             </View>
           ) : (
-            <View style={styles.recommendedForYouRoadmaps}>
+          <View style={styles.recommendedForYouRoadmaps}>
               {recommendedMapsData.map((item, index) => (
-                <RoadmapPreviewBox
+              <RoadmapPreviewBox
                   key={
                     item.id !== undefined && item.id !== null
                       ? `recommended-${item.id}`
                       : `recommended-${index}`
                   }
-                  roadmap={item}
-                  navigation={props?.navigation}
-                />
-              ))}
+                roadmap={item}
+                navigation={props?.navigation}
+              />
+            ))}
               {/* Loading and end of list indicators */}
               {isLoadingMore && (
                 <View style={styles.loadMoreContainer}>
@@ -376,7 +376,7 @@ function HomeScreen(props) {
                   </Text>
                 </View>
               )}
-            </View>
+          </View>
           )}
 
           <View style={styles.emptyContainer} />

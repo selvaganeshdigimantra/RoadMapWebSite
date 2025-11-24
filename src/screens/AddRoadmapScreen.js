@@ -1,4 +1,5 @@
-import React, {useState, useEffect, useCallback, useRef} from 'react';
+import React, {useState, useEffect, useCallback, useRef, useLayoutEffect} from 'react';
+import {useFocusEffect} from '@react-navigation/native';
 import {
   View,
   Text,
@@ -33,7 +34,7 @@ function AddRoadmapScreen(props) {
   const [fieldErrors, setFieldErrors] = useState({});
   const [descriptionCharLength, setDescriptionCharLength] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('');
-  const [selectedSubtopic, setSelectedSubtopic] = useState('');
+  const [selectedSubtopic, setSelectedSubtopic] = useState(null); // Store full object with id
   const addRoadmapStepsArray = useSelector(
     state => state.addRoadmapStepsDataReducer.roadmapStepsComponentArray,
   );
@@ -52,16 +53,80 @@ function AddRoadmapScreen(props) {
   const queryGetUserDetails = useGetUserProfile(userId);
   const user = queryGetUserDetails.data;
 
+  // Function to hide bottom navigation
+  const hideBottomNavigation = useCallback(() => {
+    if (props.navigation) {
+      // Get the parent navigator (HomeStackScreens)
+      const parentNavigator = props.navigation.getParent();
+      
+      // Always hide bottom navigation on AddRoadmapScreen
+      const tabBarStyle = {display: 'none'};
+      
+      // Set on parent navigator (HomeStackScreens) which controls the tab bar
+      if (parentNavigator && parentNavigator.setOptions) {
+        parentNavigator.setOptions({tabBarStyle});
+      }
+      
+      // Also try to get the tab navigator (parent's parent)
+      if (parentNavigator && parentNavigator.getParent) {
+        const tabNavigator = parentNavigator.getParent();
+        if (tabNavigator && tabNavigator.setOptions) {
+          tabNavigator.setOptions({tabBarStyle});
+        }
+      }
+    }
+  }, [props.navigation]);
+
+  // Always hide bottom navigation on AddRoadmapScreen
+  useLayoutEffect(() => {
+    hideBottomNavigation();
+  }, [hideBottomNavigation]);
+
+  // Also hide when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      hideBottomNavigation();
+    }, [hideBottomNavigation])
+  );
+
   useEffect(() => {
     if (props.route && props.route.params) {
       if (props.route.params.selectedCategory) {
         setSelectedCategory(props.route.params.selectedCategory);
       }
-      if (props.route.params.selectedSubtopic.name) {
-        setSelectedSubtopic(props.route.params.selectedSubtopic.name);
+      // Safely check and set selectedSubtopic - handle both object and undefined cases
+      if (props.route.params.selectedSubtopic) {
+        // Store the full subtopic object (with id) instead of just the name
+        setSelectedSubtopic(props.route.params.selectedSubtopic);
+      }
+      // Handle selected roadmap from SearchScreen
+      if (props.route.params.selectedRoadmap && props.route.params.stepNo) {
+        const roadmap = props.route.params.selectedRoadmap;
+        const stepNo = props.route.params.stepNo;
+        
+        // Find the step in the data array (stepNo 1 is at index 1, stepNo 2 is at index 2, etc.)
+        const stepIndex = stepNo;
+        if (roadmapStepsDataArray && roadmapStepsDataArray[stepIndex]) {
+          roadmapStepsDataLiveUpdaterFunction(
+            stepNo,
+            'existingRoadmap',
+            {
+              id: roadmap.id,
+              name: roadmap.heading || roadmap.title,
+              data: roadmap,
+            },
+            roadmapStepsDataArray,
+            dispatch,
+          );
+        }
+        
+        // Clear the params to avoid re-triggering
+        if (props.navigation && props.navigation.setParams) {
+          props.navigation.setParams({selectedRoadmap: undefined, stepNo: undefined});
+        }
       }
     }
-  }, [props.route]);
+  }, [props.route, props.navigation, roadmapStepsDataArray, dispatch]);
 
   const handleTitleTextInput = (titleText, roadmapStepDataArrayProp) => {
     const stepNo = 0;
@@ -286,6 +351,9 @@ function AddRoadmapScreen(props) {
     if (!selectedCategory || !selectedSubtopic) {
       newFieldErrors.category = 'Category & subtopic are required';
       firstError = firstError || 'Please select a category and subtopic';
+    } else if (typeof selectedSubtopic === 'object' && (!selectedSubtopic.id || selectedSubtopic.id < 0)) {
+      newFieldErrors.category = 'Invalid subtopic selected. Please select a valid subtopic.';
+      firstError = firstError || 'Invalid subtopic selected. Please select a valid subtopic.';
     }
 
     if (roadmapSteps.length === 0) {
@@ -327,7 +395,7 @@ function AddRoadmapScreen(props) {
       props.navigation.navigate('ViewRoadmapScreen', {
         showPublishButton: true,
         selectedCategory,
-        selectedSubtopic: props?.route?.params?.selectedSubtopic,
+        selectedSubtopic: selectedSubtopic || props?.route?.params?.selectedSubtopic,
         roadmap: transformToRoadmap(),
       });
     }
@@ -355,6 +423,7 @@ function AddRoadmapScreen(props) {
               selectionColor={Colors.greyShadeFontColor}
               placeholder="Ex: How I Landed A Job At Google"
               placeholderTextColor={Colors.greyShadeFontColor}
+              value={roadmapStepsDataArray[0]?.roadmapTitle || ''}
               onChangeText={value =>
                 handleTitleTextInput(value, roadmapStepsDataArray)
               }
@@ -372,7 +441,7 @@ function AddRoadmapScreen(props) {
           {selectedCategory && selectedSubtopic ? (
             <View style={styles.selectedCategoryContainer}>
               <Text style={styles.selectedCategoryText}>
-                {selectedCategory} | {selectedSubtopic}
+                {selectedCategory} | {typeof selectedSubtopic === 'object' ? (selectedSubtopic.name || '') : selectedSubtopic}
               </Text>
               <View>
                 <TouchableOpacity onPress={makeCategoryModalVisible}>
@@ -432,9 +501,13 @@ function AddRoadmapScreen(props) {
           ) : null}
         </View>
 
-        {addRoadmapStepsArray.map(item => (
-          <View>{item}</View>
-        ))}
+        {addRoadmapStepsArray.map((item, index) => {
+          // Use stepNo from roadmapStepsDataArray for unique key
+          const stepNo = roadmapStepsDataArray[index + 1]?.stepNo || index + 1;
+          return (
+            <View key={`step-${stepNo}`}>{item}</View>
+          );
+        })}
 
         <TouchableOpacity
           onPress={() =>
