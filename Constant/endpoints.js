@@ -19,4 +19,5 @@ export const endpoint = {
   GET_COMMENTS: '/roadmap/{{roadmapId}}/comments',
   ADD_COMMENT: '/roadmap/{{roadmapId}}/comment/add',
   REPLY_TO_COMMENT: '/roadmap/{{roadmapId}}/comment/{{commentId}}/reply',
+  REQUEST_TOPIC: '/topic/request',
 };

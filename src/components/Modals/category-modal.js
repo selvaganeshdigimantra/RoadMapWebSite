@@ -21,7 +21,7 @@ import GreaterThanArrow from '../../../assets/Icons/GreaterThanArrow.svg';
 import CrossIcon from '../../../assets/Icons/CrossIcon.svg';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Search from '../SearchComponent';
-import {useGetTopics, useGetSubtopics} from '../../../apis/apis';
+import {useGetTopics, useGetSubtopics, useRequestTopic} from '../../../apis/apis';
 import {useDispatch} from 'react-redux';
 import BackTitleCrossHeader from '../Headers/BackTitleCrossHeader';
 import {
@@ -45,9 +45,13 @@ const CategoryModal = ({
   const [isNewCategoryModalVisible, setIsNewCategoryModalVisible] =
     useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const [inputError, setInputError] = useState('');
 
   const {data: categories, isLoading} = useGetTopics();
   const {data: subtopics} = useGetSubtopics(selectedCategory?.id ?? -1);
+  const requestTopicMutation = useRequestTopic();
 
   const handleSearch = text => {
     setSearchText(text);
@@ -115,14 +119,123 @@ const CategoryModal = ({
   const handleCloseNewCategoryModal = () => {
     setIsNewCategoryModalVisible(false);
     setNewCategoryName('');
+    setInputError('');
+    setToastVisible(false);
+    setToastMessage('');
   };
 
-  const handleSubmitNewCategory = () => {
-    if (newCategoryName?.trim()) {
-      // TODO: Implement API call to submit new category request
-      console.log('Submitting new category request:', newCategoryName);
-      handleCloseNewCategoryModal();
-      // Show success message or handle response
+  const handleToastClose = () => {
+    setToastVisible(false);
+    setToastMessage('');
+    // Close the new category modal but keep the main category modal open
+    handleCloseNewCategoryModal();
+  };
+
+  const validateTopicName = (name) => {
+    const trimmedName = name.trim();
+    
+    if (!trimmedName) {
+      return 'Topic name is required';
+    }
+    
+    if (trimmedName.length < 2) {
+      return 'Topic name must be at least 2 characters';
+    }
+    
+    if (trimmedName.length > 50) {
+      return 'Topic name must be less than 50 characters';
+    }
+    
+    // Check for valid characters (letters, numbers, spaces, hyphens, underscores)
+    const validPattern = /^[a-zA-Z0-9\s\-_]+$/;
+    if (!validPattern.test(trimmedName)) {
+      return 'Topic name can only contain letters, numbers, spaces, hyphens, and underscores';
+    }
+    
+    return '';
+  };
+
+  const handleTopicNameChange = (text) => {
+    setNewCategoryName(text);
+    // Clear error when user starts typing
+    if (inputError) {
+      setInputError('');
+    }
+  };
+
+  const handleSubmitNewCategory = async () => {
+    // Validate input
+    const validationError = validateTopicName(newCategoryName);
+    if (validationError) {
+      setInputError(validationError);
+      return;
+    }
+
+    if (requestTopicMutation.isPending) {
+      return; // Prevent double submission
+    }
+
+    try {
+      const response = await requestTopicMutation.mutateAsync({
+        data: {name: newCategoryName.trim()},
+        navigation,
+      });
+
+      if (response?.success) {
+        // Show API response message in toast for success only
+        const successMessage = response?.message || 'Topic request submitted successfully!';
+        setToastMessage(successMessage);
+        setToastVisible(true);
+        setNewCategoryName('');
+        setInputError('');
+        
+        // Auto-close modal after showing success toast (after 2 seconds)
+        setTimeout(() => {
+          handleCloseNewCategoryModal();
+          setToastVisible(false);
+        }, 2000);
+      } else {
+        // Handle case where success is false but no error was thrown
+        // Show error message below input box (like validation)
+        // Do NOT auto-close modal for errors
+        const errorMessage = response?.message || response?.reason || 'Failed to submit topic request. Please try again.';
+        setInputError(errorMessage);
+      }
+    } catch (error) {
+      // Extract error message from different possible error formats
+      // Show error message below input box (like validation), NOT in toast
+      let errorMessage = 'Failed to submit topic request. Please try again.';
+      
+      // HttpError has json property with parsed response
+      if (error?.json?.reason) {
+        errorMessage = error.json.reason;
+      } else if (error?.response?.data?.reason) {
+        // Handle API error response with reason field
+        errorMessage = error.response.data.reason;
+      } else if (error?.message) {
+        // Handle error message string (may contain JSON)
+        try {
+          // Try to parse if error message contains JSON
+          const jsonMatch = error.message.match(/\{.*\}/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (parsed.reason) {
+              errorMessage = parsed.reason;
+            } else if (parsed.message) {
+              errorMessage = parsed.message;
+            }
+          } else {
+            // If no JSON found, use the message but remove the status prefix if present
+            errorMessage = error.message.replace(/^\d+\s+\w+:\s*/, '');
+          }
+        } catch (parseError) {
+          // If parsing fails, use the original message but remove status prefix
+          errorMessage = error.message.replace(/^\d+\s+\w+:\s*/, '');
+        }
+      }
+      
+      // Show error below input box instead of toast
+      setInputError(errorMessage);
     }
   };
 
@@ -235,7 +348,7 @@ const CategoryModal = ({
           <View style={styles.newCategoryModalContainer}>
             <View style={styles.newCategoryModalHeader}>
               <Text style={styles.newCategoryModalTitle}>
-                New category request
+                Add new topic
               </Text>
               <TouchableOpacity
                 onPress={handleCloseNewCategoryModal}
@@ -245,28 +358,53 @@ const CategoryModal = ({
             </View>
 
             <Text style={styles.newCategoryModalSubtitle}>
-              Please enter the name of new category below
+              Please enter the new topic below
             </Text>
 
             <TextInput
-              style={styles.newCategoryInput}
+              style={[
+                styles.newCategoryInput,
+                inputError && styles.newCategoryInputError,
+              ]}
               value={newCategoryName}
-              onChangeText={setNewCategoryName}
-              placeholder="Enter category name"
+              onChangeText={handleTopicNameChange}
+              placeholder="Enter topic name"
               placeholderTextColor={Colors.greyShadeFontColor}
               autoFocus={true}
             />
+            {inputError ? (
+              <Text style={styles.inputErrorText}>{inputError}</Text>
+            ) : null}
 
             <TouchableOpacity
               style={[
                 styles.submitButton,
-                !newCategoryName?.trim() && styles.submitButtonDisabled,
+                (!newCategoryName?.trim() || requestTopicMutation.isPending) && styles.submitButtonDisabled,
               ]}
               onPress={handleSubmitNewCategory}
-              disabled={!newCategoryName?.trim()}
+              disabled={!newCategoryName?.trim() || requestTopicMutation.isPending}
               activeOpacity={0.8}>
-              <Text style={styles.submitButtonText}>Submit request</Text>
+              <Text style={styles.submitButtonText}>
+                {requestTopicMutation.isPending ? 'Creating...' : 'Create new topic'}
+              </Text>
             </TouchableOpacity>
+            
+            {/* Toast for success/error messages */}
+            {toastVisible && (
+              <View style={styles.toastOverlay}>
+                <View style={styles.toastContainer}>
+                  <Text style={styles.toastText} numberOfLines={3}>
+                    {toastMessage}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={handleToastClose}
+                    style={styles.toastCloseButton}
+                    activeOpacity={0.7}>
+                    <CrossIcon width={wp('5%')} height={wp('5%')} />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
           </View>
         </View>
       </Modal>
@@ -453,8 +591,20 @@ const styles = StyleSheet.create({
     fontSize: wp('4.2%'),
     fontFamily: 'BeVietnamProRegular',
     color: Colors.blackShadeFontColor,
-    marginBottom: wp('6%'),
+    marginBottom: wp('2%'),
     backgroundColor: Colors.whiteBackgroundColor,
+  },
+  newCategoryInputError: {
+    borderColor: Colors.redColor || '#FF0000',
+    borderWidth: 1.5,
+  },
+  inputErrorText: {
+    fontSize: wp('3.5%'),
+    fontFamily: 'BeVietnamProRegular',
+    color: Colors.redColor || '#FF0000',
+    marginBottom: wp('4%'),
+    marginTop: wp('1%'),
+    paddingLeft: wp('1%'),
   },
   submitButton: {
     backgroundColor: Colors.navyBluethemeColor,
@@ -470,5 +620,44 @@ const styles = StyleSheet.create({
     fontSize: wp('4.2%'),
     fontFamily: 'BeVietnamProSemiBold',
     color: Colors.whiteBackgroundColor,
+  },
+  toastOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    zIndex: 1000,
+  },
+  toastContainer: {
+    width: '85%',
+    maxWidth: wp('90%'),
+    backgroundColor: Colors.whiteBackgroundColor,
+    borderRadius: wp('3.2%'),
+    paddingVertical: wp('4%'),
+    paddingHorizontal: wp('5%'),
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 8,
+    elevation: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  toastText: {
+    fontSize: wp('4%'),
+    fontFamily: 'BeVietnamProRegular',
+    color: Colors.blackShadeFontColor,
+    textAlign: 'left',
+    flex: 1,
+    marginRight: wp('3%'),
+  },
+  toastCloseButton: {
+    padding: wp('1%'),
+    alignSelf: 'flex-start',
   },
 });

@@ -179,6 +179,15 @@ type PublishRoadmapResponse = {
   message?: string;
 };
 
+type RequestTopicRequest = {
+  name: string;
+};
+
+type RequestTopicResponse = {
+  success: boolean;
+  message?: string;
+};
+
 const getTopics = async (navigation?: any) => {
   const client = await webApiClient(navigation);
   const response: GetTopicsResponse = await client.get(endpoint.GET_TOPICS);
@@ -299,6 +308,22 @@ const publishRoadmap = async (data: PublishRoadmapRequest) => {
     return response;
   } catch (error) {
     console.error('Error publishing roadmap:', error);
+    throw error;
+  }
+};
+
+const requestTopic = async (data: RequestTopicRequest, navigation?: any) => {
+  try {
+    // Pass null navigation to prevent auto-navigation to ErrorScreen
+    // We handle errors in the component instead
+    const client = await webApiClient(null);
+    const response: RequestTopicResponse = await client.post(
+      endpoint.REQUEST_TOPIC,
+      data,
+    );
+    return response;
+  } catch (error) {
+    console.error('Error requesting topic:', error);
     throw error;
   }
 };
@@ -571,6 +596,16 @@ export function usePublishRoadmap() {
     mutationFn: (data: PublishRoadmapRequest) => publishRoadmap(data),
     onError: error => {
       console.error('Error publishing roadmap:', error);
+    },
+  });
+}
+
+export function useRequestTopic() {
+  return useMutation({
+    mutationFn: ({data, navigation}: {data: RequestTopicRequest; navigation?: any}) =>
+      requestTopic(data, navigation),
+    onError: error => {
+      console.error('Error requesting topic:', error);
     },
   });
 }
