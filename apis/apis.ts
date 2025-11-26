@@ -290,12 +290,19 @@ const registerSubtopic = async (
   data: RegisterSubtopicRequest,
   navigation?: any,
 ) => {
-  const client = await webApiClient(navigation);
-  const response = await client.post(
-    endpoint.REGISTER_SUBTOPIC.replace('{{topicId}}', topicId.toString()),
-    data,
-  );
-  return response;
+  try {
+    // Pass null navigation to prevent auto-navigation to ErrorScreen
+    // We handle errors in the component instead
+    const client = await webApiClient(null);
+    const response = await client.post(
+      endpoint.REGISTER_SUBTOPIC.replace('{{topicId}}', topicId.toString()),
+      data,
+    );
+    return response;
+  } catch (error) {
+    console.error('Error registering subtopic:', error);
+    throw error;
+  }
 };
 
 const publishRoadmap = async (data: PublishRoadmapRequest) => {
