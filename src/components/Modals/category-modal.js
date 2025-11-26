@@ -333,6 +333,7 @@ const CategoryModal = ({
         handleParentFn={handleFilterApply}
         isCategoryModal
         topicName={selectedCategory ? selectedCategory.name : 'Category'}
+        topicId={selectedCategory ? selectedCategory.id : null}
         navigation={navigation}
         onCategoryModalClose={onClose}
         makeCategoryModalVisible={makeCategoryModalVisible}
