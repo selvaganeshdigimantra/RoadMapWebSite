@@ -20,6 +20,8 @@ import {
 } from '../utils/AddRoadmapStepsDataUtils';
 import CrossIcon from '../../assets/Icons/CrossIcon.svg';
 import MarkdownToolbar from './MarkdownToolbar';
+import {useNavigation} from '@react-navigation/native';
+import ScreenNames from '../../Constant/ScreenNames';
 
 function AddRoadmapSteps(props) {
   const [stepTitle, setStepTitle] = useState(props.stepTitle);
@@ -35,7 +37,7 @@ function AddRoadmapSteps(props) {
   const [descriptionSelection, setDescriptionSelection] = useState({start: 0, end: 0});
   const stepDescriptionInputRef = useRef(null);
 
-  const [hideSearchBar, setHideSearchBar] = useState(false);
+  const navigation = useNavigation();
 
   const titlePlaceholderForStep = `Start typing title for step ${props.stepNo}`;
   const descriptionPlaceholderForStep = `Start typing description for step ${props.stepNo}`;
@@ -43,6 +45,14 @@ function AddRoadmapSteps(props) {
   const roadmapStepsDataArray = useSelector(
     state => state.addRoadmapStepsDataReducer.roadmapStepsData,
   );
+
+  const currentStepData =
+    roadmapStepsDataArray && roadmapStepsDataArray[props.stepNo]
+      ? roadmapStepsDataArray[props.stepNo]
+      : null;
+
+  const selectedExistingRoadmap =
+    currentStepData?.existingRoadmap || props.existingRoadmap || null;
 
   const handleDurationDyaMonthOnPress = () => {
     const durationModalData = {
@@ -52,30 +62,14 @@ function AddRoadmapSteps(props) {
     dispatch(durationModalVisibleAction(durationModalData));
   };
 
-  const handleHideSearchBar = (boolean, roadmapStepsDataArrayProp) => {
-    setHideSearchBar(boolean);
-
-    if (boolean === true) {
-      const existingRoadmapData = {
-        name: 'Coding Block Course - Algos & Blockchains ++',
-      };
-      roadmapStepsDataLiveUpdaterFunction(
-        props.stepNo,
-        'existingRoadmap',
-        existingRoadmapData,
-        roadmapStepsDataArrayProp,
-        dispatch,
-      );
-    } else {
-      const existingRoadmapData = null;
-      roadmapStepsDataLiveUpdaterFunction(
-        props.stepNo,
-        'existingRoadmap',
-        existingRoadmapData,
-        roadmapStepsDataArrayProp,
-        dispatch,
-      );
-    }
+  const handleClearExistingRoadmap = () => {
+    roadmapStepsDataLiveUpdaterFunction(
+      props.stepNo,
+      'existingRoadmap',
+      null,
+      roadmapStepsDataArray,
+      dispatch,
+    );
   };
 
   const handleDurationCounter = (counterType, roadmapStepsDataArrayProp) => {
@@ -263,30 +257,38 @@ function AddRoadmapSteps(props) {
           )}
         </View>
 
-        {hideSearchBar ? (
+        {selectedExistingRoadmap ? (
           <View style={styles.existingRoadmapLinkContainer}>
             <View style={styles.textContainer}>
               <Text style={styles.existingRoadmapLinkConatinerText}>
-                Coding Block Course - Algos & Blockchains ++
+                {selectedExistingRoadmap?.name ||
+                  selectedExistingRoadmap?.heading ||
+                  'Selected roadmap'}
               </Text>
             </View>
             <View style={styles.rightArrowIcon}>
               <TouchableOpacity
-                onPress={() =>
-                  handleHideSearchBar(false, roadmapStepsDataArray)
-                }>
+                onPress={handleClearExistingRoadmap}>
                 <CrossIcon width={'100%'} height={'100%'} />
               </TouchableOpacity>
             </View>
           </View>
         ) : (
           <TouchableOpacity
-            onPress={() => handleHideSearchBar(true, roadmapStepsDataArray)}>
+            onPress={() =>
+              navigation?.navigate(ScreenNames.SearchScreen, {
+                mode: 'selectRoadmap',
+                stepNo: props.stepNo,
+              })
+            }>
             <Search
               marginLeft={0}
               marginRight={0}
               marginTop={6.4}
               placeholder={'Search for existing roadmaps'}
+              navigation={navigation}
+              disableOnFocusNavigation
+              editable={false}
             />
           </TouchableOpacity>
         )}
