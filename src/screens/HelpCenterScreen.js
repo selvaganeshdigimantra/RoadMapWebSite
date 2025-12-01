@@ -1,21 +1,22 @@
 import React, { useState } from 'react';
 import {
   SafeAreaView,
-  StyleSheet,
   View,
   Text,
   TouchableOpacity,
   ScrollView,
   TextInput,
-  KeyboardAvoidingView,
   Platform,
-} from 'react-native';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+} from '../utils/webComponents';
+import { wp } from '../utils/responsive';
+import { useNavigate } from 'react-router-dom';
 import MainLogoHeader from '../components/Headers/MainLogoHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
+import './HelpCenterScreen.css';
 
-function HelpCenterScreen(props) {
+function HelpCenterScreen() {
+  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -53,7 +54,7 @@ function HelpCenterScreen(props) {
       setMessage('');
       setSelectedCategory('');
       setBudget('');
-      props.navigation.goBack();
+      navigate(-1);
     }, 2000);
   };
 
@@ -80,180 +81,167 @@ function HelpCenterScreen(props) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <MainLogoHeader backArrowVisible screenName={'Help Center'} navigation={props.navigation} />
+      <MainLogoHeader backArrowVisible screenName={'Help Center'} />
       <HorizontalThickRoad
         width={'100%'}
         height={wp('10%')}
         style={styles.horizontalThickRoadIcon}
       />
 
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardView}>
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}>
-          <View style={styles.contentContainer}>
-            <Text style={styles.title}>Help Center</Text>
-            <Text style={styles.subtitle}>
-              Get support for your questions and inquiries
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}>
+        <View style={styles.contentContainer}>
+          <Text style={styles.title}>Help Center</Text>
+          <Text style={styles.subtitle}>
+            Get support for your questions and inquiries
+          </Text>
+
+          {/* Name */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>
+              Name <Text style={styles.required}>*</Text>
             </Text>
-
-            {/* Name */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>
-                Name <Text style={styles.required}>*</Text>
-              </Text>
-              <View style={styles.inputContainer}>
-                <TextInput
-                  style={styles.input}
-                  value={name}
-                  onChangeText={setName}
-                  placeholder="Enter your name"
-                  placeholderTextColor={Colors.greyShadeFontColor}
-                />
-              </View>
+            <View style={styles.inputContainer}>
+              <TextInput
+                style={styles.input}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Enter your name"
+              />
             </View>
-
-            {/* Email */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>
-                Email <Text style={styles.required}>*</Text>
-              </Text>
-              <View style={styles.inputContainer}>
-                <TextInput
-                  style={styles.input}
-                  value={email}
-                  onChangeText={setEmail}
-                  placeholder="Enter your email"
-                  placeholderTextColor={Colors.greyShadeFontColor}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                />
-              </View>
-            </View>
-
-            {/* Category */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>
-                Category <Text style={styles.required}>*</Text>
-              </Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.categoryScroll}>
-                {categories.map((cat) => (
-                  <TouchableOpacity
-                    key={cat.id}
-                    style={[
-                      styles.categoryChip,
-                      selectedCategory === cat.name && styles.categoryChipActive,
-                    ]}
-                    onPress={() => setSelectedCategory(cat.name)}>
-                    <Text
-                      style={[
-                        styles.categoryChipText,
-                        selectedCategory === cat.name &&
-                          styles.categoryChipTextActive,
-                      ]}>
-                      {cat.name}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-
-            {/* Budget (Cost Analysis) */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Estimated Budget ($)</Text>
-              <View style={styles.inputContainer}>
-                <TextInput
-                  style={styles.input}
-                  value={budget}
-                  onChangeText={setBudget}
-                  placeholder="Enter estimated budget"
-                  placeholderTextColor={Colors.greyShadeFontColor}
-                  keyboardType="numeric"
-                />
-              </View>
-            </View>
-
-            {/* Cost Analysis Display */}
-            {selectedCategory && budget && (
-              <View style={styles.costAnalysisContainer}>
-                <Text style={styles.costAnalysisTitle}>Cost Analysis</Text>
-                <View style={styles.costRow}>
-                  <Text style={styles.costLabel}>Category:</Text>
-                  <Text style={styles.costValue}>{selectedCategory}</Text>
-                </View>
-                <View style={styles.costRow}>
-                  <Text style={styles.costLabel}>Budget:</Text>
-                  <Text style={styles.costValue}>${budget}</Text>
-                </View>
-                <View style={[styles.costRow, styles.costRowTotal]}>
-                  <Text style={styles.costTotalLabel}>Estimated Cost:</Text>
-                  <Text style={styles.costTotalValue}>${calculateCost()}</Text>
-                </View>
-              </View>
-            )}
-
-            {/* Message */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>
-                Message <Text style={styles.required}>*</Text>
-              </Text>
-              <View style={styles.textAreaContainer}>
-                <TextInput
-                  style={styles.textArea}
-                  value={message}
-                  onChangeText={setMessage}
-                  placeholder="Describe your issue or question..."
-                  placeholderTextColor={Colors.greyShadeFontColor}
-                  multiline
-                  numberOfLines={6}
-                  textAlignVertical="top"
-                />
-              </View>
-            </View>
-
-            {/* Submit Button */}
-            <TouchableOpacity
-              onPress={handleSubmit}
-              disabled={!isValid || showSuccess}
-              style={[styles.submitButton, !isValid && styles.submitButtonDisabled]}>
-              <Text style={styles.submitButtonText}>
-                {showSuccess ? 'Submitted Successfully!' : 'Submit Request'}
-              </Text>
-            </TouchableOpacity>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+
+          {/* Email */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>
+              Email <Text style={styles.required}>*</Text>
+            </Text>
+            <View style={styles.inputContainer}>
+              <TextInput
+                type="email"
+                style={styles.input}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email"
+              />
+            </View>
+          </View>
+
+          {/* Category */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>
+              Category <Text style={styles.required}>*</Text>
+            </Text>
+            <ScrollView
+              horizontal
+              style={styles.categoryScroll}>
+              {categories.map((cat) => (
+                <TouchableOpacity
+                  key={cat.id}
+                  style={[
+                    styles.categoryChip,
+                    selectedCategory === cat.name && styles.categoryChipActive,
+                  ]}
+                  onPress={() => setSelectedCategory(cat.name)}>
+                  <Text
+                    style={[
+                      styles.categoryChipText,
+                      selectedCategory === cat.name &&
+                        styles.categoryChipTextActive,
+                    ]}>
+                    {cat.name}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+
+          {/* Budget (Cost Analysis) */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Estimated Budget ($)</Text>
+            <View style={styles.inputContainer}>
+              <TextInput
+                type="number"
+                style={styles.input}
+                value={budget}
+                onChange={(e) => setBudget(e.target.value)}
+                placeholder="Enter estimated budget"
+              />
+            </View>
+          </View>
+
+          {/* Cost Analysis Display */}
+          {selectedCategory && budget && (
+            <View style={styles.costAnalysisContainer}>
+              <Text style={styles.costAnalysisTitle}>Cost Analysis</Text>
+              <View style={styles.costRow}>
+                <Text style={styles.costLabel}>Category:</Text>
+                <Text style={styles.costValue}>{selectedCategory}</Text>
+              </View>
+              <View style={styles.costRow}>
+                <Text style={styles.costLabel}>Budget:</Text>
+                <Text style={styles.costValue}>${budget}</Text>
+              </View>
+              <View style={[styles.costRow, styles.costRowTotal]}>
+                <Text style={styles.costTotalLabel}>Estimated Cost:</Text>
+                <Text style={styles.costTotalValue}>${calculateCost()}</Text>
+              </View>
+            </View>
+          )}
+
+          {/* Message */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>
+              Message <Text style={styles.required}>*</Text>
+            </Text>
+            <View style={styles.textAreaContainer}>
+              <textarea
+                style={styles.textArea}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Describe your issue or question..."
+                rows={6}
+              />
+            </View>
+          </View>
+
+          {/* Submit Button */}
+          <TouchableOpacity
+            onPress={handleSubmit}
+            disabled={!isValid || showSuccess}
+            style={[styles.submitButton, !isValid && styles.submitButtonDisabled]}>
+            <Text style={styles.submitButtonText}>
+              {showSuccess ? 'Submitted Successfully!' : 'Submit Request'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 export default HelpCenterScreen;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
+    display: 'flex',
     flex: 1,
     backgroundColor: Colors.whiteBackgroundColor,
   },
   horizontalThickRoadIcon: {
     marginTop: wp('2.134%'),
   },
-  keyboardView: {
-    flex: 1,
-  },
   scrollView: {
+    display: 'flex',
     flex: 1,
   },
   scrollContent: {
     paddingBottom: wp('10%'),
   },
   contentContainer: {
-    paddingHorizontal: wp('6.4%'),
+    paddingLeft: wp('6.4%'),
+    paddingRight: wp('6.4%'),
     paddingTop: wp('4%'),
   },
   title: {
@@ -284,20 +272,30 @@ const styles = StyleSheet.create({
     height: wp('14.934%'),
     backgroundColor: Colors.lightGreyBackgroundColor,
     borderRadius: wp('1.334%'),
+    display: 'flex',
     justifyContent: 'center',
-    paddingHorizontal: wp('4.8%'),
+    paddingLeft: wp('4.8%'),
+    paddingRight: wp('4.8%'),
   },
   input: {
     fontSize: wp('4.2667%'),
     fontFamily: 'BeVietnamProRegular',
     color: Colors.blackShadeFontColor,
+    border: 'none',
+    outline: 'none',
+    background: 'transparent',
+    width: '100%',
   },
   categoryScroll: {
+    display: 'flex',
     flexDirection: 'row',
+    overflowX: 'auto',
   },
   categoryChip: {
-    paddingHorizontal: wp('4%'),
-    paddingVertical: wp('3%'),
+    paddingLeft: wp('4%'),
+    paddingRight: wp('4%'),
+    paddingTop: wp('3%'),
+    paddingBottom: wp('3%'),
     borderRadius: wp('6%'),
     backgroundColor: Colors.lightGreyBackgroundColor,
     marginRight: wp('2.5%'),
@@ -309,6 +307,7 @@ const styles = StyleSheet.create({
     fontFamily: 'BeVietnamProRegular',
     fontSize: wp('3.5%'),
     color: Colors.greyShadeFontColor,
+    whiteSpace: 'nowrap',
   },
   categoryChipTextActive: {
     color: Colors.whiteBackgroundColor,
@@ -318,9 +317,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.lightGreyBackgroundColor,
     borderRadius: wp('2%'),
     padding: wp('4%'),
-    marginVertical: wp('2%'),
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.navyBluethemeColor,
+    marginTop: wp('2%'),
+    marginBottom: wp('2%'),
+    borderLeft: `4px solid ${Colors.navyBluethemeColor}`,
   },
   costAnalysisTitle: {
     fontFamily: 'BeVietnamProBold',
@@ -329,6 +328,7 @@ const styles = StyleSheet.create({
     marginBottom: wp('3%'),
   },
   costRow: {
+    display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: wp('2%'),
@@ -336,8 +336,7 @@ const styles = StyleSheet.create({
   costRowTotal: {
     marginTop: wp('2%'),
     paddingTop: wp('2%'),
-    borderTopWidth: 1,
-    borderTopColor: Colors.greyBorderColor,
+    borderTop: `1px solid ${Colors.greyBorderColor}`,
   },
   costLabel: {
     fontFamily: 'BeVietnamProRegular',
@@ -370,23 +369,31 @@ const styles = StyleSheet.create({
     fontFamily: 'BeVietnamProRegular',
     color: Colors.blackShadeFontColor,
     minHeight: wp('35%'),
+    border: 'none',
+    outline: 'none',
+    background: 'transparent',
+    resize: 'vertical',
+    width: '100%',
   },
   submitButton: {
     height: wp('16%'),
     backgroundColor: Colors.navyBluethemeColor,
     borderRadius: wp('1.334%'),
+    display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: wp('4%'),
     marginBottom: wp('20%'),
+    cursor: 'pointer',
   },
   submitButtonDisabled: {
     backgroundColor: Colors.greyBorderColor,
+    cursor: 'not-allowed',
+    opacity: 0.6,
   },
   submitButtonText: {
     fontFamily: 'BeVietnamProBold',
     fontSize: wp('4.267%'),
     color: Colors.whiteBackgroundColor,
   },
-});
-
+};

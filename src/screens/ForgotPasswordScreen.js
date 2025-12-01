@@ -1,22 +1,25 @@
 import React, { useState, useRef } from 'react';
 import {
   SafeAreaView,
-  StyleSheet,
   View,
   Text,
   TouchableOpacity,
   Alert,
-} from 'react-native';
-import auth from '@react-native-firebase/auth';
-import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+} from '../utils/webComponents';
+import { getAuth, sendPasswordResetEmail } from 'firebase/auth';
+import { wp, hp } from '../utils/responsive';
+import { useNavigate } from 'react-router-dom';
 import MainLogoHeader from '../components/Headers/MainLogoHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
 import Loader from '../components/Loader';
 import ValidatedInput from '../components/common/ValidatedInput';
 import { FormValidationSchemas, validateFields } from '../utils/ValidationUtils';
+import ScreenNames from '../../Constant/ScreenNames';
+import './ForgotPasswordScreen.css';
 
-function ForgotPasswordScreen(props) {
+function ForgotPasswordScreen() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [loader, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
@@ -59,8 +62,8 @@ function ForgotPasswordScreen(props) {
     setErrors({});
     setLoading(true);
 
-    auth()
-      .sendPasswordResetEmail(email.trim())
+    const auth = getAuth();
+    sendPasswordResetEmail(auth, email.trim())
       .then(() => {
         setLoading(false);
         setEmailSent(true);
@@ -74,7 +77,7 @@ function ForgotPasswordScreen(props) {
               text: 'OK',
               onPress: () => {
                 // Navigate back to LoginScreen after user acknowledges
-                props.navigation.navigate('LoginScreen');
+                navigate(`/${ScreenNames.LoginScreen}`);
               },
             },
           ]
@@ -115,7 +118,7 @@ function ForgotPasswordScreen(props) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <MainLogoHeader backArrowVisible screenName={'Forgot Password'} navigation={props.navigation} />
+      <MainLogoHeader backArrowVisible screenName={'Forgot Password'} />
       <HorizontalThickRoad
         width={'100%'}
         height={wp('10%')}
@@ -159,7 +162,7 @@ function ForgotPasswordScreen(props) {
             Remember your password?{' '}
             <Text
               style={styles.loginLink}
-              onPress={() => props.navigation.navigate('LoginScreen')}
+              onClick={() => navigate(`/${ScreenNames.LoginScreen}`)}
             >
               Sign In
             </Text>
@@ -174,8 +177,9 @@ function ForgotPasswordScreen(props) {
 
 export default ForgotPasswordScreen;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
+    display: 'flex',
     flex: 1,
     backgroundColor: Colors.whiteBackgroundColor,
   },
@@ -183,9 +187,11 @@ const styles = StyleSheet.create({
     marginTop: wp('2.134%'),
   },
   titleContainer: {
+    display: 'flex',
     alignItems: 'center',
     marginTop: hp('3%'),
-    paddingHorizontal: wp('6.4%'),
+    paddingLeft: wp('6.4%'),
+    paddingRight: wp('6.4%'),
   },
   titleText: {
     fontFamily: 'BeVietnamProBold',
@@ -210,6 +216,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.navyBluethemeColor,
     height: wp('16%'),
     borderRadius: wp('1.334%'),
+    display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -219,6 +226,7 @@ const styles = StyleSheet.create({
     color: Colors.whiteBackgroundColor,
   },
   infoContainer: {
+    display: 'flex',
     alignItems: 'center',
     marginTop: hp('3%'),
   },
@@ -230,5 +238,6 @@ const styles = StyleSheet.create({
   loginLink: {
     fontFamily: 'BeVietnamProBold',
     color: Colors.navyBluethemeColor,
+    cursor: 'pointer',
   },
-});
+};

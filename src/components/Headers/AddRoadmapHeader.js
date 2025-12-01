@@ -1,34 +1,33 @@
 import React from 'react';
 import {useSelector} from 'react-redux';
+import {useNavigate} from 'react-router-dom';
 import {
   View,
-  StyleSheet,
-  StatusBar,
   SafeAreaView,
   TouchableOpacity,
-} from 'react-native';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+} from '../../utils/webComponents';
+import {wp} from '../../utils/responsive';
 import Colors from '../../utils/Colors';
 import BackCrossIcon from '../../../assets/Icons/BackScreenCrossIcon.svg';
+import ScreenNames from '../../../Constant/ScreenNames';
+import './Header.css';
 
-function AddRoadmapHeader(props) {
+function AddRoadmapHeader() {
+  const navigate = useNavigate();
   const isModalVisible = useSelector(
     state => state.durationModalVisibleReducer,
   );
-  const statusBarColor = isModalVisible.durationModal.isVisible
+  const statusBarColor = isModalVisible?.durationModal?.isVisible
     ? 'rgba(0,0,0,0.5)'
     : Colors.whiteBackgroundColor;
 
-  //TODO BackCrossIcon not functioning properly
   return (
     <SafeAreaView>
-      {StatusBar.setBackgroundColor(statusBarColor, true)}
-      <StatusBar barStyle="dark-content" />
       <View style={styles.shadowContainer}>
         <View style={styles.container}>
           <View style={styles.contentContainer}>
             <TouchableOpacity
-              onPress={() => props.navigation.navigate('HomeScreen')}>
+              onPress={() => navigate(`/${ScreenNames.HomeScreen}`)}>
               <View style={styles.crossIcon}>
                 <BackCrossIcon width={'100%'} height={'100%'} />
               </View>
@@ -42,39 +41,26 @@ function AddRoadmapHeader(props) {
 
 export default AddRoadmapHeader;
 
-const styles = StyleSheet.create({
-  //TODO - check ShadowOffset height in iPhone, already checked in iPad
+const styles = {
   shadowContainer: {
-    blackShadeShadowColor: Colors.blackShadowColor,
-    shadowOffset: {width: 0, height: 5},
-    shadowOpacity: 0.1,
-    backgroundColor: Colors.blackShadowColor,
-    elevation: 12,
-    shadowRadius: 5,
-    zIndex: 1000,
+    backgroundColor: Colors.whiteBackgroundColor,
+    boxShadow: '0 5px 10px rgba(0,0,0,0.1)',
   },
   container: {
-    height: wp('14.4%'),
-    width: wp('100%'),
+    height: wp('16%'),
     backgroundColor: Colors.whiteBackgroundColor,
-    justifyContent: 'center',
-  },
-  crossIcon: {
-    width: wp('6.4'),
-    height: wp('6.4%'),
-    marginLeft: wp('6.4%'),
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   contentContainer: {
+    marginLeft: wp('6.4%'),
+    display: 'flex',
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: wp('100%'),
+    alignItems: 'center',
   },
-  SortIcon: {
+  crossIcon: {
     width: wp('6.4%'),
     height: wp('6.4%'),
-    marginRight: wp('4.267%'),
   },
-  IconsContainer: {
-    flexDirection: 'row',
-  },
-});
+};

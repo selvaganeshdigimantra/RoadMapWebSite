@@ -1,16 +1,17 @@
 import React from 'react';
-import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
-import {useNavigation, useRoute, CommonActions} from '@react-navigation/native';
+import {View, Text, TouchableOpacity} from '../utils/webComponents';
+import {useNavigate, useLocation} from 'react-router-dom';
 import Colors from '../utils/Colors';
 import ScreenNames from '../../Constant/ScreenNames';
+import './ErrorScreen.css';
 
 const ErrorScreen = () => {
-  const navigation = useNavigation();
-  const route = useRoute();
+  const navigate = useNavigate();
+  const location = useLocation();
   const {
     title = 'Something Went Wrong',
     description = "We couldn't complete your request. Please try again later.",
-  } = route.params || {};
+  } = location.state || {};
 
   return (
     <View style={styles.container}>
@@ -19,20 +20,10 @@ const ErrorScreen = () => {
       <TouchableOpacity
         style={styles.button}
         onPress={() => {
-          if (navigation.canGoBack()) {
-            navigation.goBack();
+          if (window.history.length > 1) {
+            navigate(-1);
           } else {
-            navigation.dispatch(
-              CommonActions.reset({
-                index: 0,
-                routes: [
-                  {
-                    name: 'App',
-                    state: {routes: [{name: ScreenNames.HomeScreen}]},
-                  },
-                ],
-              }),
-            );
+            navigate(`/${ScreenNames.HomeScreen}`);
           }
         }}>
         <Text style={styles.buttonText}>Go Back</Text>
@@ -41,38 +32,42 @@ const ErrorScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
-    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: Colors.whiteBackgroundColor,
-    padding: 24,
+    padding: '24px',
+    minHeight: '100vh',
   },
   title: {
-    fontSize: 28,
+    fontSize: '28px',
     fontWeight: 'bold',
     color: Colors.navyBluethemeColor,
-    marginBottom: 16,
+    marginBottom: '16px',
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: '16px',
     color: Colors.greyShadeFontColor,
-    marginBottom: 32,
+    marginBottom: '32px',
     textAlign: 'center',
   },
   button: {
     backgroundColor: Colors.navyBluethemeColor,
-    paddingVertical: 12,
-    paddingHorizontal: 32,
-    borderRadius: 8,
+    paddingTop: '12px',
+    paddingBottom: '12px',
+    paddingLeft: '32px',
+    paddingRight: '32px',
+    borderRadius: '8px',
   },
   buttonText: {
     color: Colors.whiteBackgroundColor,
-    fontSize: 16,
+    fontSize: '16px',
     fontWeight: 'bold',
   },
-});
+};
 
 export default ErrorScreen;

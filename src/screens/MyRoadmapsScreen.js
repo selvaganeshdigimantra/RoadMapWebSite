@@ -1,12 +1,11 @@
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import {
   SafeAreaView,
-  StyleSheet,
   View,
   Text,
   ScrollView,
-} from 'react-native';
-import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+} from '../utils/webComponents';
+import { wp, hp } from '../utils/responsive';
 import MainLogoHeader from '../components/Headers/MainLogoHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
@@ -19,9 +18,11 @@ import {
   getDayLabel,
   getTimeInTwelveHourFormat,
 } from '../utils/TimeFormatter';
-import { useFocusEffect } from '@react-navigation/native';
+import { useLocation } from 'react-router-dom';
+import './MyRoadmapsScreen.css';
 
-function MyRoadmapsScreen(props) {
+function MyRoadmapsScreen() {
+  const location = useLocation();
   const userId = currentUser()?.uid;
   const {
     data: userData,
@@ -31,11 +32,11 @@ function MyRoadmapsScreen(props) {
   } = useGetUserProfile(userId);
   const [myRoadmapsState, setMyRoadmapsState] = useState([]);
 
-  useFocusEffect(
-    useCallback(() => {
+  useEffect(() => {
+    if (location.pathname === '/my-roadmaps') {
       refetch?.();
-    }, [refetch]),
-  );
+    }
+  }, [location.pathname, refetch]);
 
   // Format created roadmaps with date, time, and duration (same format as topMaps)
   const formattedRoadmaps = useMemo(() => {
@@ -118,7 +119,7 @@ function MyRoadmapsScreen(props) {
   if (isError) {
     return (
       <SafeAreaView style={styles.container}>
-        <MainLogoHeader backArrowVisible screenName={'My Roadmaps'} navigation={props.navigation} />
+        <MainLogoHeader backArrowVisible screenName={'My Roadmaps'} />
         <HorizontalThickRoad
           width={'100%'}
           height={wp('10%')}
@@ -133,7 +134,7 @@ function MyRoadmapsScreen(props) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <MainLogoHeader backArrowVisible screenName={'My Roadmaps'} navigation={props.navigation} />
+      <MainLogoHeader backArrowVisible screenName={'My Roadmaps'} />
       <HorizontalThickRoad
         width={'100%'}
         height={wp('10%')}
@@ -154,13 +155,11 @@ function MyRoadmapsScreen(props) {
           </View>
         ) : (
           <ScrollView
-            style={styles.scrollView}
-            showsVerticalScrollIndicator={false}>
+            style={styles.scrollView}>
             {myRoadmapsState.map(roadmap => (
               <RoadmapPreviewBox
                 key={roadmap.id}
                 roadmap={roadmap}
-                navigation={props.navigation}
                 onLikeChange={handleLikeChange}
                 onSaveChange={handleSaveChange}
               />
@@ -174,8 +173,9 @@ function MyRoadmapsScreen(props) {
 
 export default MyRoadmapsScreen;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
+    display: 'flex',
     flex: 1,
     backgroundColor: Colors.whiteBackgroundColor,
   },
@@ -183,6 +183,7 @@ const styles = StyleSheet.create({
     marginTop: wp('2.134%'),
   },
   contentContainer: {
+    display: 'flex',
     flex: 1,
     paddingTop: hp('2%'),
     marginBottom: wp('26%'),
@@ -192,12 +193,15 @@ const styles = StyleSheet.create({
     fontSize: wp('6%'),
     color: Colors.blackShadeFontColor,
     marginBottom: hp('2%'),
-    paddingHorizontal: wp('6%'),
+    paddingLeft: wp('6%'),
+    paddingRight: wp('6%'),
   },
   scrollView: {
+    display: 'flex',
     flex: 1,
   },
   emptyContainer: {
+    display: 'flex',
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
@@ -217,6 +221,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   errorContainer: {
+    display: 'flex',
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
@@ -227,5 +232,4 @@ const styles = StyleSheet.create({
     color: Colors.redColor,
     textAlign: 'center',
   },
-});
-
+};

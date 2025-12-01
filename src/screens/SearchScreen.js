@@ -1,13 +1,12 @@
 import React, {useState, useCallback, useMemo, useEffect, useRef} from 'react';
 import {
   SafeAreaView,
-  StyleSheet,
   View,
   Text,
   ScrollView,
-} from 'react-native';
-import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
-import {useRoute} from '@react-navigation/native';
+} from '../utils/webComponents';
+import {wp, hp} from '../utils/responsive';
+import {useLocation, useNavigate} from 'react-router-dom';
 import SearchHeader from '../components/Headers/SearchHeader';
 import SearchResult from '../components/SearchResultComponent';
 import CategoryChip from '../components/CategoryChip';
@@ -15,11 +14,13 @@ import Colors from '../utils/Colors';
 import {useGetTopics, useGetRecommendedMaps, useSearchRoadmaps, useGetTopMaps, fetchSubtopicsByTopic} from '../../apis/apis';
 import Loader from '../components/Loader';
 import ScreenNames from '../../Constant/ScreenNames';
+import './SearchScreen.css';
 
-function SearchScreen(props) {
-  const route = useRoute();
-  const isSelectRoadmapMode = route.params?.mode === 'selectRoadmap';
-  const stepNo = route.params?.stepNo;
+function SearchScreen() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isSelectRoadmapMode = location.state?.mode === 'selectRoadmap';
+  const stepNo = location.state?.stepNo;
   
   const [searchedText, setSearchedText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState('');
@@ -98,9 +99,11 @@ function SearchScreen(props) {
     setSelectedCategory(category);
     setSearchedText(category.name || category);
     // Optionally navigate to topic screen
-    // props.navigation.navigate(ScreenNames.TopicScreen, {
-    //   topicName: category.name,
-    //   topicId: category.id,
+    // navigate(`/${ScreenNames.TopicScreen}`, {
+    //   state: {
+    //     topicName: category.name,
+    //     topicId: category.id,
+    //   },
     // });
   }, []);
 
@@ -108,33 +111,41 @@ function SearchScreen(props) {
     // If in roadmap selection mode, return selected roadmap
     if (isSelectRoadmapMode && result.type === 'roadmap' && result.data) {
       // Navigate back to AddRoadmapScreen with selected roadmap
-      props.navigation.navigate(ScreenNames.AddRoadmapScreen, {
-        selectedRoadmap: result.data,
-        stepNo: stepNo,
+      navigate(`/${ScreenNames.AddRoadmapScreen}`, {
+        state: {
+          selectedRoadmap: result.data,
+          stepNo: stepNo,
+        },
       });
       return;
     }
     
     if (result.type === 'roadmap' && result.data) {
       // Navigate to roadmap view
-      props.navigation.navigate('ViewRoadmapScreen', {
-        showPublishButton: false,
-        roadmap: result.data,
+      navigate('/view-roadmap/' + result.data.id, {
+        state: {
+          showPublishButton: false,
+          roadmap: result.data,
+        },
       });
     } else if (result.type === 'category' && result.data) {
       // Navigate to topic screen
-      props.navigation.navigate(ScreenNames.TopicScreen, {
-        topicName: result.data.name,
-        topicId: result.data.id,
+      navigate(`/topic/${result.data.id}`, {
+        state: {
+          topicName: result.data.name,
+          topicId: result.data.id,
+        },
       });
     } else if (result.type === 'sub-category' && result.data) {
       // Navigate to subtopic screen if available
-      // props.navigation.navigate('SubtopicScreen', {
-      //   subtopicName: result.data.name,
-      //   subtopicId: result.data.id,
+      // navigate('/subtopic/' + result.data.id, {
+      //   state: {
+      //     subtopicName: result.data.name,
+      //     subtopicId: result.data.id,
+      //   },
       // });
     }
-  }, [props.navigation, isSelectRoadmapMode, stepNo]);
+  }, [navigate, isSelectRoadmapMode, stepNo]);
 
   const handleSuggestedRoadmapPress = useCallback(result => {
     if (!result) {
@@ -144,9 +155,11 @@ function SearchScreen(props) {
     // If in roadmap selection mode, return selected roadmap
     if (isSelectRoadmapMode && result.type === 'roadmap' && result.data) {
       // Navigate back to AddRoadmapScreen with selected roadmap
-      props.navigation.navigate(ScreenNames.AddRoadmapScreen, {
-        selectedRoadmap: result.data,
-        stepNo: stepNo,
+      navigate(`/${ScreenNames.AddRoadmapScreen}`, {
+        state: {
+          selectedRoadmap: result.data,
+          stepNo: stepNo,
+        },
       });
       return;
     }
@@ -159,7 +172,7 @@ function SearchScreen(props) {
       setSelectedCategory(null);
       setSearchedText(titleToSearch);
     }
-  }, [setSelectedCategory, setSearchedText, isSelectRoadmapMode, props.navigation, stepNo]);
+  }, [setSelectedCategory, setSearchedText, isSelectRoadmapMode, navigate, stepNo]);
 
   useEffect(() => {
     if (!debouncedSearchText) {
@@ -324,7 +337,6 @@ function SearchScreen(props) {
     return (
       <SafeAreaView style={styles.container}>
         <SearchHeader
-          navigation={props.navigation}
           onSearchedTextChange={handleSearchedTextChange}
           initialValue={searchedText}
         />
@@ -336,7 +348,6 @@ function SearchScreen(props) {
   return (
     <SafeAreaView style={styles.container}>
       <SearchHeader
-        navigation={props.navigation}
         onSearchedTextChange={handleSearchedTextChange}
         initialValue={searchedText}
         placeholder={isSelectRoadmapMode ? 'Search for existing roadmaps' : 'Search for roadmaps or topics'}
@@ -344,8 +355,7 @@ function SearchScreen(props) {
       
       <ScrollView
         style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}>
+        contentContainerStyle={styles.scrollContent}>
         
         {/* Initial State: Show Categories and Suggested Roadmaps */}
         {shouldShowInitialState && (
@@ -422,8 +432,8 @@ function SearchScreen(props) {
         {searchedText && !debouncedSearchText && (
           <View style={styles.searchResultsContainer}>
             <Loader />
-        </View>
-      )}
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -431,12 +441,14 @@ function SearchScreen(props) {
 
 export default SearchScreen;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
+    display: 'flex',
     flex: 1,
     backgroundColor: Colors.whiteBackgroundColor,
   },
   scrollView: {
+    display: 'flex',
     flex: 1,
   },
   scrollContent: {
@@ -465,6 +477,7 @@ const styles = StyleSheet.create({
     paddingRight: wp('6.4%'), // 24px right padding
     paddingTop: wp('0.5%'),
     paddingBottom: wp('1%'),
+    display: 'flex',
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'flex-start',
@@ -474,11 +487,13 @@ const styles = StyleSheet.create({
     paddingTop: wp('1%'),
   },
   emptyState: {
+    display: 'flex',
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingTop: hp('10%'),
-    paddingHorizontal: wp('6.4%'),
+    paddingLeft: wp('6.4%'),
+    paddingRight: wp('6.4%'),
   },
   emptyStateText: {
     fontFamily: 'BeVietnamProRegular',
@@ -487,11 +502,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   noSuggestionsContainer: {
+    display: 'flex',
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingTop: hp('10%'),
-    paddingHorizontal: wp('6.4%'),
+    paddingLeft: wp('6.4%'),
+    paddingRight: wp('6.4%'),
   },
   noSuggestionsText: {
     fontFamily: 'BeVietnamProRegular',
@@ -499,4 +516,4 @@ const styles = StyleSheet.create({
     color: Colors.greyShadeFontColor,
     textAlign: 'center',
   },
-});
+};

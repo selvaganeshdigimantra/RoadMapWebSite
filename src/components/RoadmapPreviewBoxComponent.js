@@ -1,6 +1,7 @@
 import React, {useState, useEffect, useCallback} from 'react';
-import {View, Text, StyleSheet, Platform, TouchableOpacity} from 'react-native';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {View, Text, Platform, TouchableOpacity} from '../utils/webComponents';
+import {useNavigate} from 'react-router-dom';
+import {wp} from '../utils/responsive';
 import Colors from '../utils/Colors';
 import HeaderProfileComponent from './HeaderProfileCompoenent';
 import IconAndInfoButton from './Buttons/IconAndInfoButton';
@@ -12,22 +13,22 @@ import BookmarkUnfilledIcon from '../../assets/Icons/BookmarkUnfilledIcon.svg';
 import CommentBottomSheet from './Modals/CommentBottomSheet';
 import InsightfulBottomSheet from './Modals/InsightfulBottomSheet';
 import ProfileIcon from '../Icons/ProfileIcon';
+import ScreenNames from '../../Constant/ScreenNames';
 import {
   likeRoadmapRequest,
   unlikeRoadmapRequest,
   saveRoadmapRequest,
   unsaveRoadmapRequest,
 } from '../../apis/apis';
-import {useNavigation} from '@react-navigation/native';
+import './RoadmapPreviewBox.css';
 
-//TODO : bullet point used in below code should be centered aligned
 function RoadmapPreviewBox(props) {
   const {
     roadmap,
-    navigation: navigationProp,
     onLikeChange,
     onSaveChange,
   } = props;
+  const navigate = useNavigate();
   const [isCommentModalVisible, setIsCommentModalVisible] = useState(false);
   const [isInsightfulModalVisible, setIsInsightfulModalVisible] = useState(false);
 
@@ -46,9 +47,6 @@ function RoadmapPreviewBox(props) {
   const handleCloseInsightfulModal = useCallback(() => {
     setIsInsightfulModalVisible(false);
   }, []);
-
-  const navigation = useNavigation();
-  const navigationToUse = navigationProp ?? navigation;
 
   const roadmapId = roadmap?.id;
 
@@ -92,7 +90,7 @@ function RoadmapPreviewBox(props) {
       setLikesCount(increasedLikes);
       onLikeChange?.(roadmapId, {isLiked: true, likesCount: increasedLikes});
       try {
-        await likeRoadmapRequest(roadmapId, navigationToUse);
+        await likeRoadmapRequest(roadmapId, navigate);
       } catch (error) {
         console.error('Error liking roadmap:', error);
         const revertedLikes = Math.max(0, increasedLikes - 1);
@@ -108,7 +106,7 @@ function RoadmapPreviewBox(props) {
       setLikesCount(decreasedLikes);
       onLikeChange?.(roadmapId, {isLiked: false, likesCount: decreasedLikes});
       try {
-        await unlikeRoadmapRequest(roadmapId, navigationToUse);
+        await unlikeRoadmapRequest(roadmapId, navigate);
       } catch (error) {
         console.error('Error unliking roadmap:', error);
         const revertedLikes = decreasedLikes + 1;
@@ -119,14 +117,12 @@ function RoadmapPreviewBox(props) {
         setIsProcessingLike(false);
       }
     }
-  }, [isLiked, isProcessingLike, navigationToUse, roadmapId, likesCount, onLikeChange]);
+  }, [isLiked, isProcessingLike, navigate, roadmapId, likesCount, onLikeChange]);
 
   const handleInsightfulNumberPress = useCallback(() => {
-    // Open insightful modal when clicking on the number
     handleInsightfulPress();
   }, [handleInsightfulPress]);
 
-  // Format number for display (e.g., 1900 -> "1.9k")
   const formatInsightfulCount = useCallback((count) => {
     if (count >= 1000) {
       return `${(count / 1000).toFixed(1)}k`;
@@ -134,7 +130,6 @@ function RoadmapPreviewBox(props) {
     return count.toString();
   }, []);
 
-  // Hardcoded profile pictures for stacked display (matching Figma)
   const insightfulUsers = [
     {id: 1},
     {id: 2},
@@ -153,7 +148,7 @@ function RoadmapPreviewBox(props) {
       setIsSaved(true);
       onSaveChange?.(roadmapId, {isSaved: true});
       try {
-        await saveRoadmapRequest(roadmapId, navigationToUse);
+        await saveRoadmapRequest(roadmapId, navigate);
       } catch (error) {
         console.error('Error saving roadmap:', error);
         setIsSaved(false);
@@ -165,7 +160,7 @@ function RoadmapPreviewBox(props) {
       setIsSaved(false);
       onSaveChange?.(roadmapId, {isSaved: false});
       try {
-        await unsaveRoadmapRequest(roadmapId, navigationToUse);
+        await unsaveRoadmapRequest(roadmapId, navigate);
       } catch (error) {
         console.error('Error unsaving roadmap:', error);
         setIsSaved(true);
@@ -174,41 +169,40 @@ function RoadmapPreviewBox(props) {
         setIsProcessingSave(false);
       }
     }
-  }, [isSaved, isProcessingSave, navigationToUse, roadmapId, onSaveChange]);
+  }, [isSaved, isProcessingSave, navigate, roadmapId, onSaveChange]);
 
   return (
     <>
       <View style={styles.outsideContainer}>
         <TouchableOpacity
-          activeOpacity={1.0}
           onPress={() =>
-            navigationToUse?.navigate?.('ViewRoadmapScreen', {
-              showPublishButton: false,
-              roadmap,
+            navigate(`/${ScreenNames.ViewRoadmapScreen}`, {
+              state: {
+                showPublishButton: false,
+                roadmap,
+              },
             })
           }>
           <View style={styles.container}>
             <View style={styles.insideContainer}>
               <HeaderProfileComponent userDetails={roadmap?.author} />
-              <Text numberOfLines={2} style={styles.headingTextStyle}>
+              <Text style={styles.headingTextStyle}>
                 {roadmap?.heading}
               </Text>
-              <Text numberOfLines={2} style={styles.descriptionTextStyle}>
+              <Text style={styles.descriptionTextStyle}>
                 {roadmap?.description}
               </Text>
-              <Text numberOfLines={1} style={styles.dateAndTimeTextStyle}>
+              <Text style={styles.dateAndTimeTextStyle}>
                 {roadmap?.creation_date}{' '}
                 <Text style={styles.bulletPointTextStyle}> {'\u2B24'}</Text>{' '}
                 {roadmap?.creation_time}{' '}
                 <Text style={styles.bulletPointTextStyle}> {'\u2B24'} </Text>{' '}
                 {roadmap?.duration} duration
               </Text>
-              {/* Insightful Box - Matching Figma Design */}
               {likesCount > 0 && (
                 <TouchableOpacity
                   style={styles.insightfulBox}
-                  onPress={handleInsightfulNumberPress}
-                  activeOpacity={0.7}>
+                  onPress={handleInsightfulNumberPress}>
                   <View style={styles.profilePicturesContainer}>
                     {insightfulUsers.map((user, index) => (
                       <View
@@ -238,7 +232,6 @@ function RoadmapPreviewBox(props) {
 
               <View style={styles.buttonConatiner}>
                 <View style={styles.leftSieButtonContainer}>
-                  {/* Insightful Icon Button (Toggle) */}
                   <IconAndInfoButton
                     number={''}
                     UnfilledIcon={
@@ -253,7 +246,6 @@ function RoadmapPreviewBox(props) {
                     disabled={isProcessingLike}
                   />
                   
-                  {/* Comment Icon Button */}
                   <IconAndInfoButton
                     number={roadmap?.number_of_comments}
                     filledIcon={<CommentIcon width={'100%'} height={'100%'} />}
@@ -298,26 +290,19 @@ function RoadmapPreviewBox(props) {
 
 export default RoadmapPreviewBox;
 
-const styles = StyleSheet.create({
+const styles = {
   outsideContainer: {
     backgroundColor: Colors.whiteBackgroundColor,
     zIndex: 20,
   },
-  //add top border shadow in ios , done for android
   container: {
     marginRight: wp('6.4%'),
     marginLeft: wp('6.4%'),
     marginBottom: wp('4.267%'),
     borderRadius: wp('2.67%'),
-    shadowOffset: {width: 0, height: wp('1.9%')},
-    shadowOpacity: 0.1,
-    blackShadeShadowColor: Colors.blackShadowColor,
-    shadowRadius: wp('1%'),
-    elevation: wp('1.8%'),
+    boxShadow: `0 ${wp('1.9%')} ${wp('1%')} rgba(0,0,0,0.1)`,
     backgroundColor: Colors.whiteBackgroundColor,
     marginTop: wp('0.5%'),
-    borderTopColor: Colors.blackShadowColor,
-    // borderTopWidth: Platform.OS === 'ios' ? 1 : 0,
   },
   insideContainer: {
     marginRight: wp('4.267%'),
@@ -332,12 +317,22 @@ const styles = StyleSheet.create({
     color: Colors.navyBluethemeColor,
     fontWeight: '600',
     marginTop: wp('4.267%'),
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
   },
   descriptionTextStyle: {
     fontSize: wp('3.734%'),
     textAlign: 'justify',
     fontFamily: 'BeVietnamProRegular',
     color: Colors.blackShadeFontColor,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
   },
   dateAndTimeTextStyle: {
     marginTop: wp('2.134%'),
@@ -345,33 +340,34 @@ const styles = StyleSheet.create({
     textAlign: 'justify',
     color: Colors.greyShadeFontColor,
     fontFamily: 'BeVietnamProRegular',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
   bulletPointTextStyle: {
-    fontSize: Platform.OS === 'android' ? wp('1.8%') : wp('1.23'),
+    fontSize: Platform.OS === 'web' ? wp('1.8%') : wp('1.23'),
     color: Colors.greyShadeFontColor,
-  },
-  profileInfo: {
-    marginLeft: wp('2.133%'),
   },
   buttonConatiner: {
     marginTop: wp('4.267%'),
+    display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   leftSieButtonContainer: {
+    display: 'flex',
     flexDirection: 'row',
     gap: wp('3.2%'),
   },
-  leftSieSecondButtonContainer: {
-    marginLeft: wp('3.2%'),
-  },
   insightfulBox: {
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: wp('1.0%'),
     marginTop: wp('3.6%'),
   },
   profilePicturesContainer: {
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     marginRight: wp('2.134%'),
@@ -381,15 +377,18 @@ const styles = StyleSheet.create({
   stackedProfilePicture: {
     width: wp('5.33%'),
     height: wp('5.33%'),
+    position: 'relative',
   },
   stackedAvatar: {
     width: wp('5.33%'),
     height: wp('5.33%'),
     borderRadius: wp('2.67%'),
     backgroundColor: Colors.lightGreyBackgroundColor,
+    display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: wp('0.4%'),
+    borderStyle: 'solid',
     borderColor: Colors.whiteBackgroundColor,
     overflow: 'hidden',
   },
@@ -399,4 +398,4 @@ const styles = StyleSheet.create({
     color: Colors.blackishGreyShadeButtonColor,
     fontWeight: '500',
   },
-});
+};

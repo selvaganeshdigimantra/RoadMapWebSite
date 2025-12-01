@@ -1,7 +1,8 @@
 import React, {useState} from 'react';
-import {View, StyleSheet, Text, TouchableOpacity} from 'react-native';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {View, Text, TouchableOpacity} from '../../utils/webComponents';
+import {wp} from '../../utils/responsive';
 import Colors from '../../utils/Colors';
+import './IconAndInfoButton.css';
 
 function IconAndInfoButton(props) {
   const [pressed, setPressed] = useState(false);
@@ -38,7 +39,6 @@ function IconAndInfoButton(props) {
   return (
     <View style={[styles.container, props.disabled && styles.disabledContainer]}>
       <TouchableOpacity 
-        activeOpacity={props.disabled ? 1 : 1.0} 
         onPress={handlePress}
         style={styles.iconTouchable}>
         {isFilled ? (
@@ -52,7 +52,6 @@ function IconAndInfoButton(props) {
         props.onNumberPress ? (
           <TouchableOpacity 
             onPress={handleNumberPress}
-            activeOpacity={0.7}
             style={styles.numberTouchable}>
             <Text style={styles.numberStyle}>{displayNumber}</Text>
           </TouchableOpacity>
@@ -68,16 +67,19 @@ function IconAndInfoButton(props) {
 
 export default IconAndInfoButton;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
     borderColor: Colors.greyBorderColor,
     borderWidth: wp('0.267%'),
+    borderStyle: 'solid',
     borderRadius: wp('1.34%'),
     height: wp('10.67%'),
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
   },
   iconTouchable: {
+    display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -87,8 +89,10 @@ const styles = StyleSheet.create({
     marginLeft: wp('2.134%'),
   },
   numberTouchable: {
-    paddingHorizontal: wp('2.134%'),
-    paddingVertical: wp('1%'),
+    paddingLeft: wp('2.134%'),
+    paddingRight: wp('2.134%'),
+    paddingTop: wp('1%'),
+    paddingBottom: wp('1%'),
   },
   numberStyle: {
     fontSize: wp('3.734%'),
@@ -98,16 +102,10 @@ const styles = StyleSheet.create({
     marginRight: wp('2.134%'),
     marginLeft: wp('2.134%'),
   },
-  numberStyleContainer: {
-    marginLeft: wp('2.134%'),
-    width: wp('%'),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   emptyView: {
     marginLeft: wp('2.134%'),
   },
   disabledContainer: {
     opacity: 0.6,
   },
-});
+};

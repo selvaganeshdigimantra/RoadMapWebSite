@@ -1,56 +1,36 @@
 /**
- * Apple Authentication Wrapper
- * This wrapper safely handles Apple Sign-In for iOS only
- * On Android, it returns mock functions to prevent crashes
+ * Apple Authentication Wrapper for Web
+ * Apple Sign In for web requires additional OAuth setup
+ * This provides a web-compatible interface
  */
 
-import { Platform } from 'react-native';
-
-let AppleAuth = null;
-
-// Try to import Apple Authentication only on iOS
-if (Platform.OS === 'ios') {
-  try {
-    // Note: This will only work on iOS with react-native-apple-authentication installed
-    // For Android testing, this will gracefully fail and use mock functions
-    AppleAuth = require('react-native-apple-authentication');
-  } catch (error) {
-    console.log('Apple Authentication not available:', error.message);
-  }
-}
-
-// Mock functions for Android (always available)
+// Mock functions for web (Apple Sign In web requires OAuth setup)
 const mockAppleAuth = {
   isSupportedAsync: async () => false,
   signIn: async () => {
-    throw new Error('Apple Sign In is only available on iOS devices');
+    throw new Error('Apple Sign In for web requires OAuth setup');
   },
   getCredentialStateForUser: async () => {
-    throw new Error('Apple Sign In is only available on iOS devices');
+    throw new Error('Apple Sign In for web requires OAuth setup');
   },
-  // Add mock scope constants
   AppleAuthenticationScope: {
     EMAIL: 'EMAIL',
     FULL_NAME: 'FULL_NAME',
   },
 };
 
-// Export the real module or mock
-export default AppleAuth || mockAppleAuth;
+// Export mock for web
+export default mockAppleAuth;
 
-// Export specific functions for convenience
+// Export specific functions
 export const isSupported = async () => {
-  const module = AppleAuth || mockAppleAuth;
-  return module.isSupportedAsync();
+  return false; // Apple Sign In web requires OAuth configuration
 };
 
 export const signIn = async (options) => {
-  const module = AppleAuth || mockAppleAuth;
-  return module.signIn(options);
+  throw new Error('Apple Sign In for web requires OAuth setup. Please use email or Google sign in.');
 };
 
 export const getCredentialState = async (userId) => {
-  const module = AppleAuth || mockAppleAuth;
-  return module.getCredentialStateForUser(userId);
+  throw new Error('Apple Sign In for web requires OAuth setup');
 };
-

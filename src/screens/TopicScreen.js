@@ -1,14 +1,14 @@
 import React, {useEffect, useState, useMemo, useCallback} from 'react';
 import {
   View,
-  StyleSheet,
   ScrollView,
   Text,
   SafeAreaView,
   TouchableOpacity,
-} from 'react-native';
+} from '../utils/webComponents';
 import {useDispatch, useSelector} from 'react-redux';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {wp} from '../utils/responsive';
+import {useParams} from 'react-router-dom';
 import FilterModal from '../components/Modals/FilterModal';
 import Colors from '../utils/Colors';
 import TopicScreenHeader from '../components/Headers/TopicScreenHeader';
@@ -21,9 +21,12 @@ import {
 } from '../Redux/Actions/HomeScreen-Actions';
 import {useGetSubtopics} from '../../apis/apis';
 import Loader from '../components/Loader';
+import './TopicScreen.css';
 
-function TopicScreen(props) {
-  const {topicName, topicId} = props.route.params;
+function TopicScreen() {
+  const {topicId} = useParams();
+  const location = window.location;
+  const topicName = new URLSearchParams(location.search).get('topicName') || 'Topic';
   const dispatch = useDispatch();
   const selectedFilters = useSelector(
     state => state.selectedFiltersReducer.filters,
@@ -132,7 +135,7 @@ function TopicScreen(props) {
 
   if (subtopicList && subtopicList?.length === 0) {
     //TODO show No subtopics found message screen here
-    return;
+    return null;
   }
 
   if (isLoading) {
@@ -142,27 +145,20 @@ function TopicScreen(props) {
   return (
     <SafeAreaView style={styles.container}>
       <TopicScreenHeader
-        navigation={props.navigation}
         handleParentFn={handleFilterTagPress}
       />
       <ScrollView
-        style={styles.mainScrollView}
-        showsVerticalScrollIndicator={false}>
+        style={styles.mainScrollView}>
         <Text style={styles.topicName}>{topicName}</Text>
 
         <ScrollView
           horizontal
-          alwaysBounceHorizontal={false}
-          bounces={false}
-          alwaysBounceVertical={false}
-          showsHorizontalScrollIndicator={false}
-          overScrollMode="never">
+          style={styles.horizontalScrollView}>
           <View style={styles.subtopicsView}>
             <View style={styles.emptySubtopicTagView} />
             {showFilterTag ? (
               <TouchableOpacity
-                onPress={handleFilterTagPress}
-                activeOpacity={1.0}>
+                onPress={handleFilterTagPress}>
                 <FilterTag title={`Filters (${filterNo})`} />
               </TouchableOpacity>
             ) : null}
@@ -181,27 +177,22 @@ function TopicScreen(props) {
           <RoadmapPreviewBox
             numberOfInsightfuls="1.9k"
             numberOfComments="987"
-            navigation={props.navigation}
           />
           <RoadmapPreviewBox
             numberOfInsightfuls="2.1k"
             numberOfComments="945"
-            navigation={props.navigation}
           />
           <RoadmapPreviewBox
             numberOfInsightfuls="5.9k"
             numberOfComments="847"
-            navigation={props.navigation}
           />
           <RoadmapPreviewBox
             numberOfInsightfuls="2.8k"
             numberOfComments="461"
-            navigation={props.navigation}
           />
           <RoadmapPreviewBox
             numberOfInsightfuls="3.7k"
             numberOfComments="618"
-            navigation={props.navigation}
           />
         </View>
         <View style={styles.emptyContainer} />
@@ -217,8 +208,9 @@ function TopicScreen(props) {
 
 export default TopicScreen;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
+    display: 'flex',
     flex: 1,
     backgroundColor: Colors.whiteBackgroundColor,
   },
@@ -231,6 +223,7 @@ const styles = StyleSheet.create({
   },
   subtopicsView: {
     marginTop: wp('4.2667%'),
+    display: 'flex',
     justifyContent: 'flex-start',
     flexDirection: 'row',
   },
@@ -246,4 +239,8 @@ const styles = StyleSheet.create({
   emptyContainer: {
     marginTop: wp('20%'),
   },
-});
+  horizontalScrollView: {
+    overflowX: 'auto',
+    overflowY: 'hidden',
+  },
+};

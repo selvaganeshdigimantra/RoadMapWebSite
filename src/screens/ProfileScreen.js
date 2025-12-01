@@ -1,14 +1,14 @@
 import React from 'react';
 import {
   SafeAreaView,
-  StyleSheet,
   View,
   Text,
   Platform,
   ScrollView,
   TouchableOpacity,
-} from 'react-native';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+} from '../utils/webComponents';
+import {wp} from '../utils/responsive';
+import {useNavigate} from 'react-router-dom';
 import LogoAndSideBarMenuHeader from '../components/Headers/LogoAndSideBarMenuHeader';
 import Colors from '../utils/Colors';
 import UserProfileIcon from '../../assets/Icons/UserProfileIcon.svg';
@@ -25,18 +25,19 @@ import RoadmapPreviewBox from '../components/RoadmapPreviewBoxComponent';
 import ScreenNames from '../../Constant/ScreenNames';
 import {currentUser} from '../utils/AuthListener';
 import {useGetUserProfile} from '../../apis/apis';
+import './ProfileScreen.css';
 
-function ProfileScreen(props) {
+function ProfileScreen() {
+  const navigate = useNavigate();
   const userId = currentUser()?.uid;
   const queryGetUserProfile = useGetUserProfile(userId);
   const userData = queryGetUserProfile.data;
 
   return (
     <SafeAreaView style={styles.container}>
-      <LogoAndSideBarMenuHeader navigation={props.navigation} />
+      <LogoAndSideBarMenuHeader />
       <ScrollView
-        style={styles.scrollView}
-        showsHorizontalScrollIndicator={false}>
+        style={styles.scrollView}>
         <View style={styles.insideContainer}>
           <View style={styles.topContactBackgroundcard}>
             <View style={styles.userProfileIcon}>
@@ -59,11 +60,12 @@ function ProfileScreen(props) {
           <TouchableOpacity
             style={styles.editProfileButton}
             onPress={() =>
-              props?.navigation?.navigate(ScreenNames?.EditProfileScreen, {
-                userData: userData,
+              navigate(`/${ScreenNames.EditProfileScreen}`, {
+                state: {
+                  userData: userData,
+                },
               })
-            }
-            activeOpacity={0.7}>
+            }>
             <Text style={styles.editProfileButtonText}>Edit Profile</Text>
           </TouchableOpacity>
 
@@ -175,12 +177,10 @@ function ProfileScreen(props) {
             <RoadmapPreviewBox
               numberOfInsightfuls="1.9k"
               numberOfComments="987"
-              navigation={props.navigation}
             />
             <RoadmapPreviewBox
               numberOfInsightfuls="1.6k"
               numberOfComments="560"
-              navigation={props.navigation}
             />
           </View>
         </View>
@@ -194,12 +194,10 @@ function ProfileScreen(props) {
             <RoadmapPreviewBox
               numberOfInsightfuls="200"
               numberOfComments="98"
-              navigation={props.navigation}
             />
             <RoadmapPreviewBox
               numberOfInsightfuls="123"
               numberOfComments="43"
-              navigation={props.navigation}
             />
           </View>
         </View>
@@ -210,19 +208,22 @@ function ProfileScreen(props) {
 
 export default ProfileScreen;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
+    display: 'flex',
     flex: 1,
     backgroundColor: Colors.whiteBackgroundColor,
   },
   insideContainer: {
-    marginHorizontal: wp('6.4%'),
+    marginLeft: wp('6.4%'),
+    marginRight: wp('6.4%'),
     marginTop: wp('6.4%'),
   },
   topContactBackgroundcard: {
     backgroundColor: Colors.lightGreyBackgroundColor,
     width: wp('87.2%'),
     borderRadius: wp('2.67%'),
+    display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -241,6 +242,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   socialMediaIcons: {
+    display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: wp('40.534%'),
@@ -252,6 +254,7 @@ const styles = StyleSheet.create({
     height: wp('16%'),
     backgroundColor: Colors.lightBlueButtonColor,
     marginTop: wp('6.4%'),
+    display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: wp('1.3334%'),
@@ -263,14 +266,11 @@ const styles = StyleSheet.create({
   },
   aboutMeOuterContainer: {
     borderRadius: wp('2.667%'),
-    shadowOffset: {width: 0, height: wp('1.9%')},
-    shadowOpacity: 0.1,
-    blackShadeShadowColor: Colors.blackShadowColor,
-    shadowRadius: wp('1%'),
-    elevation: wp('-1.8%'),
+    boxShadow: `0 ${wp('1.9%')} ${wp('1%')} rgba(0, 0, 0, 0.1)`,
   },
   aboutMeInnerContainer: {
-    marginHorizontal: wp('4.267%'),
+    marginLeft: wp('4.267%'),
+    marginRight: wp('4.267%'),
     marginTop: wp('4.267%'),
     marginBottom: wp('4.267%'),
   },
@@ -279,6 +279,7 @@ const styles = StyleSheet.create({
     width: wp('6.4%'),
   },
   aboutMeTopHeader: {
+    display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',
   },
@@ -308,15 +309,10 @@ const styles = StyleSheet.create({
   shadowContainer: {
     marginTop: wp('8.267%'),
     borderRadius: wp('2.67%'),
-    shadowOffset: {width: 0, height: wp('1.9%')},
-    shadowOpacity: 0.1,
-    blackShadeShadowColor: Colors.blackShadowColor,
-    shadowRadius: wp('1%'),
-    elevation: wp('1.8%'),
+    boxShadow: `0 ${wp('1.9%')} ${wp('1%')} rgba(0, 0, 0, 0.1)`,
     backgroundColor: Colors.whiteBackgroundColor,
     paddingTop: wp('-3%'),
-    borderTopColor: Colors.blackShadowColor,
-    borderTopWidth: Platform.OS === 'ios' ? 1 : 0,
+    borderTop: Platform.OS === 'web' ? `1px solid ${Colors.blackShadowColor}` : 'none',
   },
   myRoadmapsContainer: {
     marginTop: wp('10.667%'),
@@ -326,9 +322,11 @@ const styles = StyleSheet.create({
     marginBottom: wp('10%'),
   },
   bottomRoadmapsTopContainer: {
+    display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginHorizontal: wp('6.4%'),
+    marginLeft: wp('6.4%'),
+    marginRight: wp('6.4%'),
   },
   roadmapsHeadingText: {
     fontFamily: 'BeVietnamProSemiBold',
@@ -340,6 +338,7 @@ const styles = StyleSheet.create({
     fontSize: wp('3.734%'),
     color: Colors.blueLinkButtonColor,
     marginTop: wp('1%'),
+    cursor: 'pointer',
   },
   roadmapsList: {
     marginTop: wp('4.267%'),
@@ -349,4 +348,4 @@ const styles = StyleSheet.create({
     height: wp('18.4%'),
     marginTop: wp('4.267%'),
   },
-});
+};

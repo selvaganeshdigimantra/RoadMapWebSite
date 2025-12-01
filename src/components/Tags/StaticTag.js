@@ -1,7 +1,8 @@
 import React from 'react';
-import {View, StyleSheet, Text} from 'react-native';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {View, Text} from '../../utils/webComponents';
+import {wp} from '../../utils/responsive';
 import Colors from '../../utils/Colors';
+import './Tag.css';
 
 function StaticTag({type}) {
   return (
@@ -27,40 +28,46 @@ function StaticTag({type}) {
 
 export default StaticTag;
 
-const styles = StyleSheet.create({
-  // makes sure the background of tag text adjusts according to length of text
+const styles = {
   container: {
+    display: 'flex',
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
-    marginBottom: wp('1.067%'), // 4px spacing below tag
+    marginBottom: wp('1.067%'),
   },
   roadmapTagConatiner: {
     backgroundColor: Colors.greyRoadmapBackgroundColor,
-    borderRadius: wp('1.334%'), // 5px
-    paddingHorizontal: wp('2.134%'), // 8px
-    paddingVertical: wp('1.067%'), // 4px
+    borderRadius: wp('1.334%'),
+    paddingLeft: wp('2.134%'),
+    paddingRight: wp('2.134%'),
+    paddingTop: wp('1.067%'),
+    paddingBottom: wp('1.067%'),
     alignSelf: 'flex-start',
   },
   topicTagConatiner: {
     backgroundColor: Colors.blueTopicBackgroundColor,
-    borderRadius: wp('1.334%'), // 5px
-    paddingHorizontal: wp('2.134%'), // 8px
-    paddingVertical: wp('1.067%'), // 4px
+    borderRadius: wp('1.334%'),
+    paddingLeft: wp('2.134%'),
+    paddingRight: wp('2.134%'),
+    paddingTop: wp('1.067%'),
+    paddingBottom: wp('1.067%'),
     alignSelf: 'flex-start',
   },
   subTopicTagConatiner: {
     backgroundColor: Colors.pinkSubTopicBackgroundColor,
-    borderRadius: wp('1.334%'), // 5px
-    paddingHorizontal: wp('2.134%'), // 8px
-    paddingVertical: wp('1.067%'), // 4px
+    borderRadius: wp('1.334%'),
+    paddingLeft: wp('2.134%'),
+    paddingRight: wp('2.134%'),
+    paddingTop: wp('1.067%'),
+    paddingBottom: wp('1.067%'),
     alignSelf: 'flex-start',
   },
   tagTextStyle: {
     fontFamily: 'BeVietnamProRegular',
-    fontSize: wp('3.2%'), // 12px
+    fontSize: wp('3.2%'),
     color: Colors.blackShadeFontColor,
     fontWeight: '400',
-    lineHeight: wp('3.2%'), // 12px line height (100%)
+    lineHeight: wp('3.2%'),
     letterSpacing: -0.24,
   },
-});
+};

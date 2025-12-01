@@ -1,17 +1,10 @@
 import React, { useState, forwardRef } from 'react';
-import {
-  View,
-  TextInput,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Platform,
-} from 'react-native';
-import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { View, TextInput, Text, TouchableOpacity } from '../../utils/webComponents';
+import { wp, hp } from '../../utils/responsive';
 import Colors from '../../utils/Colors';
 import { validateField } from '../../utils/ValidationUtils';
+import './ValidatedInput.css';
 
-// ✅ Wrapped in forwardRef so parent can call .focus()
 const ValidatedInput = forwardRef(({
   label,
   value,
@@ -31,8 +24,8 @@ const ValidatedInput = forwardRef(({
   onBlur,
   onFocus,
   rightComponent,
-  error = '', // external error
-  touched = false, // ✅ NEW prop from parent to control when to show error
+  error = '',
+  touched = false,
   ...props
 }, ref) => {
   const [isFocused, setIsFocused] = useState(false);
@@ -44,7 +37,6 @@ const ValidatedInput = forwardRef(({
   const handleBlur = () => {
     setIsFocused(false);
 
-    // Validate on blur if parent didn’t already provide error
     if (validationRules && !error) {
       const errors = validateField(value, validationRules);
       setInternalError(errors.length > 0 ? errors[0] : '');
@@ -58,7 +50,8 @@ const ValidatedInput = forwardRef(({
     onFocus?.();
   };
 
-  const handleTextChange = (text) => {
+  const handleTextChange = (e) => {
+    const text = e.target.value;
     onChangeText(text);
     if (internalError) setInternalError('');
   };
@@ -77,12 +70,20 @@ const ValidatedInput = forwardRef(({
       : Colors.lightGreyBackgroundColor || '#FAFAFA';
   };
 
+  // Convert keyboardType to HTML input type
+  const getInputType = () => {
+    if (secureTextEntry) return 'password';
+    if (keyboardType === 'email-address') return 'email';
+    if (keyboardType === 'numeric' || keyboardType === 'number-pad') return 'number';
+    if (keyboardType === 'phone-pad') return 'tel';
+    return 'text';
+  };
+
   return (
-    <View style={[styles.container, style]}>
-      {/* Label */}
+    <View style={{...styles.container, ...style}}>
       {label && (
         <View style={styles.labelContainer}>
-          <Text style={[styles.label, labelStyle]}>
+          <Text style={{...styles.label, ...labelStyle}}>
             {label}
             {isRequired && showRequiredIndicator && (
               <Text style={styles.requiredIndicator}> *</Text>
@@ -91,31 +92,25 @@ const ValidatedInput = forwardRef(({
         </View>
       )}
 
-      {/* Input container */}
       <View
-        style={[
-          styles.inputContainer,
-          {
-            borderColor: getBorderColor(),
-            backgroundColor: getBackgroundColor(),
-          },
-        ]}
+        style={{
+          ...styles.inputContainer,
+          borderColor: getBorderColor(),
+          backgroundColor: getBackgroundColor(),
+        }}
       >
         <TextInput
-          ref={ref} // ✅ forwardRef connected here
-          style={[styles.input, inputStyle]}
+          ref={ref}
+          type={getInputType()}
+          style={{...styles.input, ...inputStyle}}
           value={value}
-          onChangeText={handleTextChange}
+          onChange={handleTextChange}
           placeholder={placeholder}
-          placeholderTextColor={Colors.greyShadeFontColor || '#9292A0'}
-          secureTextEntry={secureTextEntry}
-          keyboardType={keyboardType}
-          editable={editable}
+          disabled={!editable}
           autoCapitalize={autoCapitalize}
-          autoCorrect={autoCorrect}
+          autoCorrect={autoCorrect ? 'on' : 'off'}
           onBlur={handleBlur}
           onFocus={handleFocus}
-          selectionColor={Colors.greyShadeFontColor}
           {...props}
         />
         {rightComponent && (
@@ -123,17 +118,18 @@ const ValidatedInput = forwardRef(({
         )}
       </View>
 
-      {/* Error */}
       {displayError && (touched || value === '') && (
-        <Text style={[styles.errorText, errorStyle]}>{displayError}</Text>
+        <Text style={{...styles.errorText, ...errorStyle}}>{displayError}</Text>
       )}
     </View>
   );
 });
 
+ValidatedInput.displayName = 'ValidatedInput';
+
 export default ValidatedInput;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
     marginBottom: hp('2%'),
   },
@@ -152,21 +148,28 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   inputContainer: {
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: '1px',
+    borderStyle: 'solid',
     borderRadius: wp('1.334%'),
-    paddingHorizontal: wp('4.8%'),
-    paddingVertical: hp('1.5%'),
+    paddingLeft: wp('4.8%'),
+    paddingRight: wp('4.8%'),
+    paddingTop: hp('1.5%'),
+    paddingBottom: hp('1.5%'),
     minHeight: wp('14.934%'),
   },
   input: {
     flex: 1,
     fontSize: wp('4.2667%'),
-    color: Colors.greyShadeFontColor || '#9292A0',
+    color: Colors.blackShadeFontColor || '#18181B',
     fontFamily: 'BeVietnamProRegular',
     padding: 0,
     margin: 0,
+    border: 'none',
+    outline: 'none',
+    background: 'transparent',
   },
   rightComponent: {
     marginLeft: wp('2%'),
@@ -178,4 +181,4 @@ const styles = StyleSheet.create({
     marginTop: hp('0.5%'),
     marginLeft: wp('1%'),
   },
-});
+};

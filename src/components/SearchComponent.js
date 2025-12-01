@@ -1,14 +1,16 @@
 import React, {useState} from 'react';
-import {View, StyleSheet, TextInput} from 'react-native';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {View, TextInput} from '../utils/webComponents';
+import {wp} from '../utils/responsive';
 import SearchIcon from '../../assets/Icons/SearchIcon.svg';
 import Colors from '../utils/Colors';
 import ScreenNames from '../../Constant/ScreenNames';
+import './SearchComponent.css';
 
 function Search(props) {
   const [text, setText] = useState('');
 
-  const handleOnChange = inputText => {
+  const handleOnChange = (e) => {
+    const inputText = e.target.value;
     setText(inputText);
     if (typeof props.handleParentFn === 'function') {
       props.handleParentFn(inputText);
@@ -16,27 +18,24 @@ function Search(props) {
   };
 
   return (
-    <View style={styles.searchTextInputView} pointerEvents={props.editable === false ? 'box-none' : 'auto'}>
+    <View style={styles.searchTextInputView}>
       <View
-        style={[
-          styles.searchTextInputInnerView,
-          {
-            marginLeft: wp(`${props.marginLeft}`),
-            marginRight: wp(`${props.marginRight}`),
-            marginTop: wp(`${props.marginTop}`),
-          },
-        ]}>
+        style={{
+          ...styles.searchTextInputInnerView,
+          marginLeft: props.marginLeft ? wp(props.marginLeft) : 0,
+          marginRight: props.marginRight ? wp(props.marginRight) : 0,
+          marginTop: props.marginTop ? wp(props.marginTop) : 0,
+        }}>
         <View style={styles.searchIcon}>
           <SearchIcon width="100%" height="100%" />
         </View>
         <TextInput
+          type="text"
           style={styles.searchTextInput}
-          selectionColor={Colors.greyShadeFontColor}
           placeholder={props.placeholder}
           value={text}
-          onChangeText={handleOnChange}
-          editable={props.editable !== false}
-          pointerEvents={props.editable === false ? 'none' : 'auto'}
+          onChange={handleOnChange}
+          disabled={props.editable === false}
           onFocus={() => {
             if (props?.disableOnFocusNavigation) {
               return;
@@ -54,14 +53,16 @@ function Search(props) {
 
 export default Search;
 
-const styles = StyleSheet.create({
+const styles = {
   searchTextInputView: {
+    display: 'flex',
     justifyContent: 'center',
   },
   searchTextInputInnerView: {
     height: wp('14.934%'),
     backgroundColor: Colors.lightGreyBackgroundColor,
     borderRadius: wp('1.334%'),
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -76,5 +77,8 @@ const styles = StyleSheet.create({
     fontFamily: 'BeVietnamProRegular',
     color: Colors.greyShadeFontColor,
     width: wp('70%'),
+    border: 'none',
+    outline: 'none',
+    background: 'transparent',
   },
-});
+};

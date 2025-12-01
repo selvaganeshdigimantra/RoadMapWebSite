@@ -1,8 +1,9 @@
 import React, {useState, useEffect} from 'react';
-import {View, StyleSheet, Text, TouchableOpacity} from 'react-native';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {View, Text, TouchableOpacity} from '../../utils/webComponents';
+import {wp} from '../../utils/responsive';
 import Colors from '../../utils/Colors';
 import CrossIcon from '../../../assets/Icons/CrossIcon.svg';
+import './Tag.css';
 
 function SubtopicTag(props) {
   const [pressed, setPressed] = useState(props.isChecked);
@@ -17,7 +18,7 @@ function SubtopicTag(props) {
   };
 
   return (
-    <TouchableOpacity onPress={handleOnPress} activeOpacity={1.0}>
+    <TouchableOpacity onPress={handleOnPress}>
       <View
         style={[
           styles.container,
@@ -54,28 +55,28 @@ function SubtopicTag(props) {
 
 export default SubtopicTag;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
     borderRadius: wp('5.3334%'),
     borderWidth: wp('0.266%'),
+    borderStyle: 'solid',
     borderColor: Colors.greyTagBorderColor,
     alignSelf: 'flex-start',
     padding: wp('2.134%'),
     marginRight: wp('2.134%'),
     height: wp('8.3%'),
+    display: 'flex',
     flexDirection: 'row',
   },
-
   tagTextStyle: {
     fontSize: wp('3.2%'),
     marginLeft: wp('1.5%'),
     marginRight: wp('1.5%'),
     marginTop: -wp('1%'),
   },
-
   crossIcon: {
     height: wp('3.2%'),
     width: wp('3.2%'),
     marginTop: wp('0.2%'),
   },
-});
+};

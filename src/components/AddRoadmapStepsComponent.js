@@ -2,12 +2,12 @@ import React, {useState, useRef, useCallback} from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   SafeAreaView,
   TextInput,
   TouchableOpacity,
-} from 'react-native';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+} from '../utils/webComponents';
+import {useNavigate} from 'react-router-dom';
+import {wp} from '../utils/responsive';
 import {useSelector, useDispatch} from 'react-redux';
 import Colors from '../utils/Colors';
 import Search from './SearchComponent';
@@ -20,10 +20,11 @@ import {
 } from '../utils/AddRoadmapStepsDataUtils';
 import CrossIcon from '../../assets/Icons/CrossIcon.svg';
 import MarkdownToolbar from './MarkdownToolbar';
-import {useNavigation} from '@react-navigation/native';
 import ScreenNames from '../../Constant/ScreenNames';
+import './AddRoadmapSteps.css';
 
 function AddRoadmapSteps(props) {
+  const navigate = useNavigate();
   const [stepTitle, setStepTitle] = useState(props.stepTitle);
   const [stepDurationNumber, setStepDurationNumber] = useState(
     props.stepDurationNumber,
@@ -36,8 +37,6 @@ function AddRoadmapSteps(props) {
   );
   const [descriptionSelection, setDescriptionSelection] = useState({start: 0, end: 0});
   const stepDescriptionInputRef = useRef(null);
-
-  const navigation = useNavigation();
 
   const titlePlaceholderForStep = `Start typing title for step ${props.stepNo}`;
   const descriptionPlaceholderForStep = `Start typing description for step ${props.stepNo}`;
@@ -128,7 +127,6 @@ function AddRoadmapSteps(props) {
     setStepDescription(newDescriptionText);
   };
 
-  // Markdown formatting functions for step description
   const insertMarkdownAtCursor = useCallback((markdownSyntax, wrapText = false) => {
     const currentText = changeStepDescription || '';
     const {start, end} = descriptionSelection;
@@ -137,46 +135,39 @@ function AddRoadmapSteps(props) {
     let newCursorPosition = start;
     
     if (wrapText && start !== end) {
-      // Wrap selected text with markdown syntax
       const selectedText = currentText.substring(start, end);
       const beforeText = currentText.substring(0, start);
       const afterText = currentText.substring(end);
       
       if (markdownSyntax === '**') {
-        // Bold: wrap with **
         newText = beforeText + `**${selectedText}**` + afterText;
-        newCursorPosition = start + selectedText.length + 4; // After closing **
+        newCursorPosition = start + selectedText.length + 4;
       } else if (markdownSyntax === '*') {
-        // Italic: wrap with *
         newText = beforeText + `*${selectedText}*` + afterText;
-        newCursorPosition = start + selectedText.length + 2; // After closing *
+        newCursorPosition = start + selectedText.length + 2;
       }
     } else {
-      // Insert markdown syntax at cursor position
       const beforeText = currentText.substring(0, start);
       const afterText = currentText.substring(start);
       
       if (markdownSyntax === '**bold text**') {
         newText = beforeText + '**bold text**' + afterText;
-        newCursorPosition = start + 4; // Position cursor after **
+        newCursorPosition = start + 4;
       } else if (markdownSyntax === '*italic text*') {
         newText = beforeText + '*italic text*' + afterText;
-        newCursorPosition = start + 1; // Position cursor after *
+        newCursorPosition = start + 1;
       } else if (markdownSyntax === '[link text](https://example.com)') {
         newText = beforeText + '[link text](https://example.com)' + afterText;
-        newCursorPosition = start + 10; // Position cursor after [link text
+        newCursorPosition = start + 10;
       }
     }
     
     onChangeDescriptionHandler(newText, roadmapStepsDataArray);
     
-    // Set cursor position after insertion
     setTimeout(() => {
       if (stepDescriptionInputRef.current) {
         stepDescriptionInputRef.current.focus();
-        stepDescriptionInputRef.current.setNativeProps({
-          selection: {start: newCursorPosition, end: newCursorPosition},
-        });
+        stepDescriptionInputRef.current.setSelectionRange(newCursorPosition, newCursorPosition);
         setDescriptionSelection({start: newCursorPosition, end: newCursorPosition});
       }
     }, 100);
@@ -185,10 +176,8 @@ function AddRoadmapSteps(props) {
   const handleBoldPress = useCallback(() => {
     const {start, end} = descriptionSelection;
     if (start !== end) {
-      // Wrap selected text
       insertMarkdownAtCursor('**', true);
     } else {
-      // Insert template
       insertMarkdownAtCursor('**bold text**', false);
     }
   }, [insertMarkdownAtCursor, descriptionSelection]);
@@ -196,10 +185,8 @@ function AddRoadmapSteps(props) {
   const handleItalicPress = useCallback(() => {
     const {start, end} = descriptionSelection;
     if (start !== end) {
-      // Wrap selected text
       insertMarkdownAtCursor('*', true);
     } else {
-      // Insert template
       insertMarkdownAtCursor('*italic text*', false);
     }
   }, [insertMarkdownAtCursor, descriptionSelection]);
@@ -276,9 +263,11 @@ function AddRoadmapSteps(props) {
         ) : (
           <TouchableOpacity
             onPress={() =>
-              navigation?.navigate(ScreenNames.SearchScreen, {
-                mode: 'selectRoadmap',
-                stepNo: props.stepNo,
+              navigate(`/${ScreenNames.SearchScreen}`, {
+                state: {
+                  mode: 'selectRoadmap',
+                  stepNo: props.stepNo,
+                },
               })
             }>
             <Search
@@ -286,7 +275,6 @@ function AddRoadmapSteps(props) {
               marginRight={0}
               marginTop={6.4}
               placeholder={'Search for existing roadmaps'}
-              navigation={navigation}
               disableOnFocusNavigation
               editable={false}
             />
@@ -297,13 +285,12 @@ function AddRoadmapSteps(props) {
           <Text style={styles.headlineText}>Title</Text>
           <View style={styles.titleTextInputInnerView}>
             <TextInput
+              type="text"
               style={styles.titleTextInput}
-              selectionColor={Colors.greyShadeFontColor}
               placeholder={titlePlaceholderForStep}
-              placeholderTextColor={Colors.greyShadeFontColor}
               value={stepTitle}
-              onChangeText={value =>
-                onChangeStepTitleHandler(value, roadmapStepsDataArray)
+              onChange={(e) =>
+                onChangeStepTitleHandler(e.target.value, roadmapStepsDataArray)
               }
             />
           </View>
@@ -312,8 +299,7 @@ function AddRoadmapSteps(props) {
           <Text style={styles.headlineText}>Duration</Text>
           <View style={styles.durationConatiner}>
             <TouchableOpacity
-              onPress={handleDurationDyaMonthOnPress}
-              activeOpacity={1.0}>
+              onPress={handleDurationDyaMonthOnPress}>
               <View style={styles.durationDayMonth}>
                 <View style={styles.durationDayMonthTextView}>
                   <Text
@@ -338,19 +324,17 @@ function AddRoadmapSteps(props) {
             <View style={styles.durationNumber}>
               <View style={styles.durationNumberOuterTextInput}>
                 <TextInput
+                  type="number"
                   style={styles.durationNumberTextInput}
-                  selectionColor={Colors.greyShadeFontColor}
                   placeholder="00"
-                  placeholderTextColor={Colors.greyShadeFontColor}
-                  keyboardType="numeric"
                   maxLength={4}
                   value={
                     stepDurationNumber === null || stepDurationNumber === 0
-                      ? null
+                      ? ''
                       : `${stepDurationNumber}`
                   }
-                  onChangeText={value =>
-                    onChangeDurationNumberHandler(value, roadmapStepsDataArray)
+                  onChange={(e) =>
+                    onChangeDurationNumberHandler(e.target.value, roadmapStepsDataArray)
                   }
                 />
               </View>
@@ -389,19 +373,17 @@ function AddRoadmapSteps(props) {
               onItalic={handleItalicPress}
               onLink={handleLinkPress}
             />
-            <TextInput
+            <textarea
               ref={stepDescriptionInputRef}
               style={styles.discriptionTextInput}
-              selectionColor={Colors.greyShadeFontColor}
               placeholder={`${descriptionPlaceholderForStep}. Use markdown: **bold**, *italic*, [link](url)`}
-              placeholderTextColor={Colors.greyShadeFontColor}
-              multiline
               value={changeStepDescription}
-              onChangeText={value =>
-                onChangeDescriptionHandler(value, roadmapStepsDataArray)
+              onChange={(e) =>
+                onChangeDescriptionHandler(e.target.value, roadmapStepsDataArray)
               }
-              onSelectionChange={(event) => {
-                const {start, end} = event.nativeEvent.selection;
+              onSelect={(e) => {
+                const start = e.target.selectionStart;
+                const end = e.target.selectionEnd;
                 setDescriptionSelection({start, end});
               }}
               maxLength={2000}
@@ -415,7 +397,7 @@ function AddRoadmapSteps(props) {
 
 export default AddRoadmapSteps;
 
-const styles = StyleSheet.create({
+const styles = {
   stepContainer: {
     marginLeft: wp('6.4%'),
     marginRight: wp('6.4%'),
@@ -431,17 +413,18 @@ const styles = StyleSheet.create({
   },
   headlineText: {
     fontFamily: 'BeVietnamProSemiBold',
-    fontSize: wp('3.2%'), // 12px
+    fontSize: wp('3.2%'),
     fontWeight: '600',
-    lineHeight: wp('3.2%'), // 100% of fontSize
-    letterSpacing: -0.24, // -2% of 12px
-    color: Colors.blackShadeFontColor, // #18181B - Exact color from Figma
+    lineHeight: wp('3.2%'),
+    letterSpacing: -0.24,
+    color: Colors.blackShadeFontColor,
   },
   titleTextInputInnerView: {
     marginTop: wp('2.1334%'),
     width: wp('87.2%'),
     height: wp('14.9334%'),
     backgroundColor: Colors.lightGreyBackgroundColor,
+    display: 'flex',
     justifyContent: 'center',
     borderRadius: wp('1.334%'),
   },
@@ -451,8 +434,12 @@ const styles = StyleSheet.create({
     color: Colors.blackShadeFontColor,
     marginLeft: wp('4.8%'),
     marginRight: wp('4.8%'),
+    border: 'none',
+    outline: 'none',
+    background: 'transparent',
   },
   durationConatiner: {
+    display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
@@ -462,6 +449,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.lightGreyBackgroundColor,
     borderRadius: wp('1.334%'),
     width: wp('62.4%'),
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -486,6 +474,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.lightGreyBackgroundColor,
     borderRadius: wp('1.334%'),
     width: wp('22.6667%'),
+    display: 'flex',
     flexDirection: 'row',
   },
   durationNumberTextInput: {
@@ -494,13 +483,18 @@ const styles = StyleSheet.create({
     color: Colors.blackShadeFontColor,
     width: wp('8%'),
     paddingLeft: wp('1.5%'),
+    border: 'none',
+    outline: 'none',
+    background: 'transparent',
   },
   durationNumberOuterTextInput: {
     width: wp('13.0666%'),
+    display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
   },
   durationUpDownArrowContainer: {
+    display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     width: wp('9.6%'),
@@ -512,7 +506,7 @@ const styles = StyleSheet.create({
   arrowIconUpCounter: {
     width: wp('6.4%'),
     height: wp('6.4%'),
-    transform: [{rotate: '180deg'}],
+    transform: 'rotate(180deg)',
   },
   descriptionContainer: {
     marginTop: wp('6.4%'),
@@ -524,6 +518,7 @@ const styles = StyleSheet.create({
     color: Colors.greyShadeFontColor,
   },
   headlineContainer: {
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -539,29 +534,25 @@ const styles = StyleSheet.create({
     minHeight: wp('65.0667%'),
     margin: wp('4.8%'),
     marginTop: wp('2%'),
-    textAlignVertical: 'top',
     fontSize: wp('4.2667%'),
     fontFamily: 'BeVietnamProRegular',
     color: Colors.blackShadeFontColor,
+    border: 'none',
+    outline: 'none',
+    background: 'transparent',
+    resize: 'vertical',
+    width: 'calc(100% - ' + wp('9.6%') + ')',
   },
   crossIcon: {
     width: wp('6%'),
     height: wp('6%'),
   },
   stepHeaderContainer: {
+    display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
   },
-  deleteStepText: {
-    margin: wp('1.06666%'),
-    fontFamily: 'BeVietnamProSemiBold',
-    fontSize: wp('3.2%'),
-    Color: Colors.blackShadeFontColor,
-    marginLeft: wp('1.8%'),
-    marginRight: wp('1.8%'),
-  },
-
   existingRoadmapLinkContainer: {
     backgroundColor: Colors.lightBlueButtonColor,
     width: '100%',
@@ -570,6 +561,7 @@ const styles = StyleSheet.create({
     paddingLeft: wp('3.2%'),
     paddingTop: wp('3.2%'),
     paddingBottom: wp('3.2%'),
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -586,4 +578,4 @@ const styles = StyleSheet.create({
     height: wp('4.267%'),
     marginLeft: wp('3%'),
   },
-});
+};

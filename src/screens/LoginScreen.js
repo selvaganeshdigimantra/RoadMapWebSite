@@ -1,20 +1,15 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   SafeAreaView,
-  StyleSheet,
   View,
   Text,
   TouchableOpacity,
-  Modal,
   Platform,
-} from 'react-native';
-import auth from '@react-native-firebase/auth';
-import {
-  GoogleSignin,
-  statusCodes,
-} from '@react-native-google-signin/google-signin';
-import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+} from '../utils/webComponents';
+import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signOut, signInWithPopup } from 'firebase/auth';
+import { wp, hp } from '../utils/responsive';
 import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import MainLogoHeader from '../components/Headers/MainLogoHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
@@ -24,12 +19,40 @@ import { authReducerAction } from '../Redux/Actions/AppJS-Actions';
 import Loader from '../components/Loader';
 import ValidatedInput from '../components/common/ValidatedInput';
 import { FormValidationSchemas, validateFields } from '../utils/ValidationUtils';
-import { useFocusEffect } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import AppleAuth, { isSupported as isAppleAuthSupported, signIn as appleSignIn } from '../utils/AppleAuthWrapper';
+import ScreenNames from '../../Constant/ScreenNames';
+import './LoginScreen.css';
 
-function LoginScreen(props) {
+// Web Modal Component
+const Modal = ({ transparent, visible, animationType, onRequestClose, children }) => {
+  if (!visible) return null;
+  
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        backgroundColor: transparent ? 'rgba(0, 0, 0, 0.5)' : 'rgba(0, 0, 0, 0.8)',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        zIndex: 1000,
+      }}
+      onClick={onRequestClose}
+    >
+      <div onClick={(e) => e.stopPropagation()}>
+        {children}
+      </div>
+    </div>
+  );
+};
+
+function LoginScreen() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const auth = getAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,11 +62,9 @@ function LoginScreen(props) {
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
-  // ✅ Create refs for focusing invalid fields
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
 
-  // Clear errors while typing
   const handleEmailChange = (text) => {
     setEmail(text);
     if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
@@ -54,34 +75,12 @@ function LoginScreen(props) {
     if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
   };
 
-  // Configure Google Sign-in
+  // Reset validation when component mounts
   useEffect(() => {
-    GoogleSignin.configure({
-      offlineAccess: true,
-      androidClientId:
-        '947241293509-962jjvoq7efin8fd0hao0c401aokpu27.apps.googleusercontent.com',
-      webClientId:
-        '947241293509-qniefpo2s35mvc9g863ou5vfcbn2tf49.apps.googleusercontent.com',
-      iosClientId:
-        '947241293509-0ga5kivija89kq1gm10sm8qr55dve8tp.apps.googleusercontent.com',
-      scopes: ['email', 'profile'], // Only request email and profile
-      hostedDomain: '', // Optional: specify hosted domain
-    });
+    setErrors({});
+    setTouched({});
   }, []);
 
-  // Reset validation and inputs when the screen is focused again
-  useFocusEffect(
-    useCallback(() => {
-      setErrors({});
-      setTouched({});
-      // Optionally clear inputs as well; uncomment if you want blank fields on return
-      // setEmail('');
-      // setPassword('');
-      return () => {};
-    }, [])
-  );
-
-  // ✅ Final Validation + Login Logic
   const handleLoginButtonClick = async (argEmail, argPassword) => {
     const formData = {
       email: argEmail?.trim() || '',
@@ -93,10 +92,8 @@ function LoginScreen(props) {
       FormValidationSchemas.login
     );
 
-    // Mark both fields as touched immediately
     setTouched({ email: true, password: true });
 
-    // If invalid → show errors instantly
     if (!isValid) {
       setErrors(validationErrors);
 
@@ -108,21 +105,18 @@ function LoginScreen(props) {
       return;
     }
 
-    // If valid → proceed to login
     setErrors({});
     setLoading(true);
 
     try {
-      const usercredentials = await auth().signInWithEmailAndPassword(argEmail, argPassword);
-      const user = usercredentials.user;
+      const userCredential = await signInWithEmailAndPassword(auth, argEmail, argPassword);
+      const user = userCredential.user;
       
       if (user) {
-        // Check if email is verified
-        await user.reload(); // Reload to get latest email verification status
+        await user.reload();
         
         if (user.emailVerified) {
-          // Clear verification timer after successful login
-          await AsyncStorage.removeItem(`verification_timer_${argEmail}`);
+          localStorage.removeItem(`verification_timer_${argEmail}`);
           
           setEmail('');
           setPassword('');
@@ -131,31 +125,27 @@ function LoginScreen(props) {
           const idToken = await user.getIdToken();
           console.log('ID Token: ', idToken);
           dispatch(authReducerAction(true));
+          navigate(`/${ScreenNames.HomeScreen}`);
         } else {
-          // Sign out the user since email is not verified
-          await auth().signOut();
+          await signOut(auth);
           
-          // Check if verification link has expired (5 minutes)
           const verificationTimerKey = `verification_timer_${argEmail}`;
-          const storedTimestamp = await AsyncStorage.getItem(verificationTimerKey);
+          const storedTimestamp = localStorage.getItem(verificationTimerKey);
           
           if (storedTimestamp) {
             const expirationTime = parseInt(storedTimestamp);
             const currentTime = Date.now();
             
             if (currentTime > expirationTime) {
-              // Verification link expired - user needs to sign up again
               setToastMessage('Email verification link has expired. Please sign up again to receive a new verification email.');
               setToastVisible(true);
               setTimeout(() => setToastVisible(false), 5000);
             } else {
-              // Verification link still valid
               setToastMessage('Please verify your email address before signing in. Check your email for the verification link. The link expires in 5 minutes.');
               setToastVisible(true);
               setTimeout(() => setToastVisible(false), 5000);
             }
           } else {
-            // No timer found - show generic message
             setToastMessage('Please verify your email address before signing in. Check your email for the verification link.');
             setToastVisible(true);
             setTimeout(() => setToastVisible(false), 5000);
@@ -193,16 +183,21 @@ function LoginScreen(props) {
     }
   };
 
-  // ✅ Google Login
+  // Google Login for Web
   const handleLoginWithGoogleSign = async () => {
     try {
       setLoading(true);
-      const { idToken } = await GoogleSignin.signIn();
-      const googleCredential = auth.GoogleAuthProvider.credential(idToken);
-      const { user } = await auth().signInWithCredential(googleCredential);
+      const { signInWithPopup } = await import('firebase/auth');
+      const provider = new GoogleAuthProvider();
+      provider.addScope('email');
+      provider.addScope('profile');
+      
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
       const firebaseIdToken = await user.getIdToken();
       console.log('Firebase ID Token:', firebaseIdToken);
       dispatch(authReducerAction(true));
+      navigate(`/${ScreenNames.HomeScreen}`);
       setLoading(false);
     } catch (error) {
       console.log('Google Sign-In Error:', error);
@@ -210,48 +205,18 @@ function LoginScreen(props) {
     }
   };
 
-  // ✅ Apple Login
+  // Apple Login for Web (limited support)
   const handleLoginWithAppleSign = async () => {
     try {
       setLoading(true);
-      
-      // Check if Apple Sign In is available
-      const supported = await isAppleAuthSupported();
-      if (!supported) {
-        console.log('Apple Sign In is not supported on this device');
-        setLoading(false);
-        return;
-      }
-
-      // Request Apple authentication
-      const appleCredential = await appleSignIn({
-        requestedScopes: [
-          AppleAuth.AppleAuthenticationScope?.EMAIL,
-          AppleAuth.AppleAuthenticationScope?.FULL_NAME,
-        ].filter(Boolean), // Filter out undefined values
-      });
-
-      // Create Firebase credential with Apple ID token
-      const { identityToken, nonce } = appleCredential;
-      
-      if (!identityToken) {
-        console.log('Apple Sign In failed: No identity token');
-        setLoading(false);
-        return;
-      }
-
-      const appleCredentialObj = auth.AppleAuthProvider.credential(identityToken, nonce);
-      const { user } = await auth().signInWithCredential(appleCredentialObj);
-      const firebaseIdToken = await user.getIdToken();
-      console.log('Firebase ID Token (Apple):', firebaseIdToken);
-      dispatch(authReducerAction(true));
+      // Note: Apple Sign In for web requires additional setup
+      // This is a placeholder - implement Apple Sign In web flow
+      setToastMessage('Apple Sign In is not yet available on web. Please use email or Google sign in.');
+      setToastVisible(true);
+      setTimeout(() => setToastVisible(false), 5000);
       setLoading(false);
     } catch (error) {
-      if (error.code === 'E_SIGNIN_CANCELLED' || error.code === 'E_SIGNIN_FAILED') {
-        console.log('Apple Sign In cancelled by user');
-      } else {
-        console.log('Apple Sign-In Error:', error);
-      }
+      console.log('Apple Sign-In Error:', error);
       setLoading(false);
     }
   };
@@ -299,7 +264,7 @@ function LoginScreen(props) {
            touched={touched.password || false}
            rightComponent={
              <TouchableOpacity 
-               onPress={() => props.navigation.navigate('ForgotPasswordScreen')}
+               onPress={() => navigate('/ForgotPasswordScreen')}
              >
                <Text style={styles.forgotText}>Forgot?</Text>
              </TouchableOpacity>
@@ -332,22 +297,17 @@ function LoginScreen(props) {
           <GoogleCard width={wp('25.6%')} height={wp('14.9334%')} />
         </TouchableOpacity>
         <View style={styles.emptyView} />
-        {Platform.OS === 'ios' && AppleAuth ? (
-          <TouchableOpacity onPress={handleLoginWithAppleSign}>
-            <AppleCard width={wp('25.6%')} height={wp('14.9334%')} />
-          </TouchableOpacity>
-        ) : (
+        <TouchableOpacity onPress={handleLoginWithAppleSign}>
           <AppleCard width={wp('25.6%')} height={wp('14.9334%')} />
-        )}
+        </TouchableOpacity>
       </View>
 
       <View style={[
         styles.termsConditionsContainer,
         (errors.email || errors.password) && styles.termsConditionsContainerCondensed,
       ]}>
-         {/* <Text style={styles.noAccountText}>Don't have an account?</Text> */}
          <TouchableOpacity
-           onPress={() => props.navigation.navigate('TermsAndConditionsScreen')}>
+           onPress={() => navigate('/TermsAndConditionsScreen')}>
            <Text style={[styles.forgotText, { marginLeft: 0 }]}> Terms & conditions</Text>
          </TouchableOpacity>
        </View>
@@ -355,14 +315,13 @@ function LoginScreen(props) {
       <View style={styles.noAccountFixedFooter}>
          <Text style={styles.noAccountText}>Don't have an account?</Text>
          <TouchableOpacity
-           onPress={() => props.navigation.navigate('SignupScreen')}>
+           onPress={() => navigate(`/${ScreenNames.SignupScreen}`)}>
            <Text style={[styles.forgotText, { marginLeft: 0 }]}> Register.</Text>
          </TouchableOpacity>
        </View>
 
       {loader ? <Loader /> : <View />}
       
-      {/* Toast Message Modal */}
       <Modal
         transparent
         visible={toastVisible}
@@ -370,11 +329,10 @@ function LoginScreen(props) {
         onRequestClose={() => setToastVisible(false)}
       >
         <TouchableOpacity
-          activeOpacity={1}
-          style={styles.toastOverlay}
           onPress={() => setToastVisible(false)}
+          style={styles.toastOverlay}
         >
-          <View style={styles.toastContainer} pointerEvents="box-none">
+          <View style={styles.toastContainer}>
             <Text style={styles.toastText}>{toastMessage}</Text>
           </View>
         </TouchableOpacity>
@@ -385,15 +343,18 @@ function LoginScreen(props) {
 
 export default LoginScreen;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
     flex: 1,
     backgroundColor: Colors.whiteBackgroundColor,
+    display: 'flex',
+    flexDirection: 'column',
   },
   horizontalThickRoadIcon: {
     marginTop: wp('2.134%'),
   },
   signInContainer: {
+    display: 'flex',
     alignItems: 'center',
     marginTop: wp('4.267%'),
   },
@@ -415,6 +376,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.navyBluethemeColor,
     height: wp('16%'),
     borderRadius: wp('1.334%'),
+    display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -433,6 +395,7 @@ const styles = StyleSheet.create({
     color: Colors.navyBluethemeColor,
   },
   continueWithContainer: {
+    display: 'flex',
     alignItems: 'center',
     marginTop: wp('12.8%'),
   },
@@ -446,6 +409,7 @@ const styles = StyleSheet.create({
   },
   socialCardsContainer: {
     marginTop: wp('4.2667%'),
+    display: 'flex',
     flexDirection: 'row',
     justifyContent: 'center',
   },
@@ -461,6 +425,7 @@ const styles = StyleSheet.create({
     color: Colors.greyShadeFontColor,
   },
   termsConditionsContainer: {
+    display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: wp('5.8%'),
@@ -470,6 +435,7 @@ const styles = StyleSheet.create({
     marginTop: wp('3.6%'),
   },
   noAccountFixedFooter: {
+    display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: wp('4%'),
@@ -478,15 +444,19 @@ const styles = StyleSheet.create({
   toastOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
   },
   toastContainer: {
     backgroundColor: Colors.navyBluethemeColor,
-    paddingHorizontal: wp('6%'),
-    paddingVertical: hp('2%'),
+    paddingLeft: wp('6%'),
+    paddingRight: wp('6%'),
+    paddingTop: hp('2%'),
+    paddingBottom: hp('2%'),
     borderRadius: wp('2%'),
     maxWidth: wp('80%'),
+    display: 'flex',
     alignItems: 'center',
   },
   toastText: {
@@ -495,4 +465,4 @@ const styles = StyleSheet.create({
     color: Colors.whiteBackgroundColor,
     textAlign: 'center',
   },
-});
+};

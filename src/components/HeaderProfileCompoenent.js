@@ -1,9 +1,9 @@
 import React from 'react';
-import {View, Text, StyleSheet} from 'react-native';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {View, Text} from '../utils/webComponents';
+import {wp} from '../utils/responsive';
 import UserProfileIcon from '../../assets/Icons/UserProfileIcon.svg';
-
 import Colors from '../utils/Colors';
+import './HeaderProfile.css';
 
 function HeaderProfileComponent(props) {
   return (
@@ -12,10 +12,10 @@ function HeaderProfileComponent(props) {
         <UserProfileIcon width={'100%'} height={'100%'} />
       </View>
       <View style={styles.profileInfo}>
-        <Text numberOfLines={1} style={styles.profileNameTextStyle}>
+        <Text style={styles.profileNameTextStyle}>
           {props?.userDetails?.full_name}
         </Text>
-        <Text numberOfLines={1} style={styles.profileHeadlineTextStyle}>
+        <Text style={styles.profileHeadlineTextStyle}>
           {props?.userDetails?.headline}
         </Text>
       </View>
@@ -25,9 +25,10 @@ function HeaderProfileComponent(props) {
 
 export default HeaderProfileComponent;
 
-const styles = StyleSheet.create({
+const styles = {
   profileContainer: {
     height: wp('8.534%'),
+    display: 'flex',
     flexDirection: 'row',
   },
   userProfileIcon: {
@@ -40,6 +41,9 @@ const styles = StyleSheet.create({
     color: Colors.blackShadeFontColor,
     fontWeight: '600',
     marginTop: wp('-0.7%'),
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
   profileHeadlineTextStyle: {
     fontSize: wp('3.2%'),
@@ -47,8 +51,11 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: Colors.greyShadeFontColor,
     marginTop: wp('-0.4%'),
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
   profileInfo: {
     marginLeft: wp('2.133%'),
   },
-});
+};

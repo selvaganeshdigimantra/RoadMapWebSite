@@ -1,12 +1,11 @@
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import {
   SafeAreaView,
-  StyleSheet,
   View,
   Text,
   ScrollView,
-} from 'react-native';
-import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+} from '../utils/webComponents';
+import { wp, hp } from '../utils/responsive';
 import MainLogoHeader from '../components/Headers/MainLogoHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
@@ -19,9 +18,11 @@ import {
   getDayLabel,
   getTimeInTwelveHourFormat,
 } from '../utils/TimeFormatter';
-import { useFocusEffect } from '@react-navigation/native';
+import { useLocation } from 'react-router-dom';
+import './SavedRoadmapsScreen.css';
 
-function SavedRoadmapsScreen(props) {
+function SavedRoadmapsScreen() {
+  const location = useLocation();
   const userId = currentUser()?.uid;
   const {
     data: queryGetUserData,
@@ -45,11 +46,11 @@ function SavedRoadmapsScreen(props) {
     };
   }, [queryGetUserData]);
 
-  useFocusEffect(
-    useCallback(() => {
+  useEffect(() => {
+    if (location.pathname === '/saved-roadmaps') {
       refetch?.();
-    }, [refetch]),
-  );
+    }
+  }, [location.pathname, refetch]);
 
   // Filter and format roadmaps where is_saved: true (same format as topMaps)
   const savedRoadmaps = useMemo(() => {
@@ -168,7 +169,7 @@ function SavedRoadmapsScreen(props) {
   if (isError) {
     return (
       <SafeAreaView style={styles.container}>
-        <MainLogoHeader backArrowVisible screenName={'Saved Roadmaps'} navigation={props.navigation} />
+        <MainLogoHeader backArrowVisible screenName={'Saved Roadmaps'} />
         <HorizontalThickRoad
           width={'100%'}
           height={wp('10%')}
@@ -183,7 +184,7 @@ function SavedRoadmapsScreen(props) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <MainLogoHeader backArrowVisible screenName={'Saved Roadmaps'} navigation={props.navigation} />
+      <MainLogoHeader backArrowVisible screenName={'Saved Roadmaps'} />
       <HorizontalThickRoad
         width={'100%'}
         height={wp('10%')}
@@ -204,13 +205,11 @@ function SavedRoadmapsScreen(props) {
           </View>
         ) : (
           <ScrollView
-            style={styles.scrollView}
-            showsVerticalScrollIndicator={false}>
+            style={styles.scrollView}>
             {savedRoadmapsState.map(roadmap => (
               <RoadmapPreviewBox
                 key={roadmap.id}
                 roadmap={roadmap}
-                navigation={props.navigation}
                 onLikeChange={handleLikeChange}
                 onSaveChange={handleSaveChange}
               />
@@ -224,8 +223,9 @@ function SavedRoadmapsScreen(props) {
 
 export default SavedRoadmapsScreen;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
+    display: 'flex',
     flex: 1,
     backgroundColor: Colors.whiteBackgroundColor,
   },
@@ -233,6 +233,7 @@ const styles = StyleSheet.create({
     marginTop: wp('2.134%'),
   },
   contentContainer: {
+    display: 'flex',
     flex: 1,
     paddingTop: hp('2%'),
     marginBottom: wp('26%'),
@@ -242,12 +243,15 @@ const styles = StyleSheet.create({
     fontSize: wp('6%'),
     color: Colors.blackShadeFontColor,
     marginBottom: hp('2%'),
-    paddingHorizontal: wp('6%'),
+    paddingLeft: wp('6%'),
+    paddingRight: wp('6%'),
   },
   scrollView: {
+    display: 'flex',
     flex: 1,
   },
   emptyContainer: {
+    display: 'flex',
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
@@ -267,6 +271,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   errorContainer: {
+    display: 'flex',
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
@@ -277,5 +282,4 @@ const styles = StyleSheet.create({
     color: Colors.redColor,
     textAlign: 'center',
   },
-});
-
+};

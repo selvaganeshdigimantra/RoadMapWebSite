@@ -1,8 +1,9 @@
 import React from 'react';
-import {View, StyleSheet, Text, TouchableOpacity, Image} from 'react-native';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {View, Text, TouchableOpacity} from '../utils/webComponents';
+import {wp} from '../utils/responsive';
 import CategoriesFrame from '../../assets/Icons/CategoriesFrame.png';
 import Colors from '../utils/Colors';
+import './CategoryChip.css';
 
 function CategoryChip(props) {
   const {category, isSelected = false, onPress} = props;
@@ -16,25 +17,23 @@ function CategoryChip(props) {
   return (
     <TouchableOpacity
       onPress={handlePress}
-      activeOpacity={0.7}
       style={[
         styles.container,
         isSelected && styles.selectedContainer,
       ]}>
-      <Image
-        source={CategoriesFrame}
+      <img
+        src={CategoriesFrame}
+        alt="Category"
         style={[
           styles.icon,
           isSelected && styles.selectedIcon,
         ]}
-        resizeMode="contain"
       />
       <Text
         style={[
           styles.text,
           isSelected && styles.selectedText,
-        ]}
-        numberOfLines={1}>
+        ]}>
         {category?.name || category}
       </Text>
     </TouchableOpacity>
@@ -43,43 +42,49 @@ function CategoryChip(props) {
 
 export default CategoryChip;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: wp('3.2%'), // 12px
-    paddingVertical: wp('2.134%'), // 8px
-    borderRadius: wp('5.334%'), // 20px border radius
-    borderWidth: wp('0.267%'), // 1px
+    paddingLeft: wp('3.2%'),
+    paddingRight: wp('3.2%'),
+    paddingTop: wp('2.134%'),
+    paddingBottom: wp('2.134%'),
+    borderRadius: wp('5.334%'),
+    borderWidth: wp('0.267%'),
+    borderStyle: 'solid',
     borderColor: Colors.greyTagBorderColor,
     backgroundColor: Colors.whiteBackgroundColor,
-    marginRight: wp('2.134%'), // 8px right margin
-    marginBottom: wp('2.134%'), // 8px bottom margin for wrapping
-    minHeight: wp('9.067%'), // 34px (Hug height)
-    gap: wp('2.134%'), // 8px gap between icon and text
+    marginRight: wp('2.134%'),
+    marginBottom: wp('2.134%'),
+    minHeight: wp('9.067%'),
+    gap: wp('2.134%'),
   },
   selectedContainer: {
     backgroundColor: Colors.blueLinkButtonColor,
     borderColor: Colors.blueLinkButtonColor,
   },
   icon: {
-    width: wp('4.8%'), // 18px
-    height: wp('4.8%'), // 18px
-    // No tintColor to preserve blue color from CategoriesFrame.png
+    width: wp('4.8%'),
+    height: wp('4.8%'),
+    objectFit: 'contain',
   },
   selectedIcon: {
-    tintColor: Colors.whiteBackgroundColor, // Only apply tint when selected
+    filter: 'brightness(0) invert(1)',
   },
   text: {
     fontFamily: 'BeVietnamProRegular',
-    fontSize: wp('3.734%'), // 14px
+    fontSize: wp('3.734%'),
     color: Colors.blackishGreyShadeButtonColor,
     fontWeight: '400',
     letterSpacing: wp('-0.2%'),
-    lineHeight: wp('4.267%'), // ~16px line height
+    lineHeight: wp('4.267%'),
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
   selectedText: {
     color: Colors.whiteBackgroundColor,
   },
-});
-
+};

@@ -1,17 +1,16 @@
-import React, {useState, useEffect, useCallback, useRef, useLayoutEffect} from 'react';
-import {useFocusEffect} from '@react-navigation/native';
+import React, {useState, useEffect, useCallback, useRef} from 'react';
+import {useNavigate, useLocation} from 'react-router-dom';
 import {
   View,
   Text,
   SafeAreaView,
-  StyleSheet,
   TextInput,
   ScrollView,
   TouchableOpacity,
   Alert,
-} from 'react-native';
+} from '../utils/webComponents';
 import {useSelector, useDispatch} from 'react-redux';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {wp} from '../utils/responsive';
 import Colors from '../utils/Colors';
 import AddRoadmapHeader from '../components/Headers/AddRoadmapHeader';
 import AddRoadmapSteps from '../components/AddRoadmapStepsComponent';
@@ -26,15 +25,19 @@ import {roadmapStepsDataLiveUpdaterFunction} from '../utils/AddRoadmapStepsDataU
 import {useGetUserProfile} from '../../apis/apis';
 import {currentUser} from '../utils/AuthListener';
 import MarkdownToolbar from '../components/MarkdownToolbar';
+import ScreenNames from '../../Constant/ScreenNames';
+import './AddRoadmapScreen.css';
 
-function AddRoadmapScreen(props) {
+function AddRoadmapScreen() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [saveAttempted, setSaveAttempted] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [descriptionCharLength, setDescriptionCharLength] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('');
-  const [selectedSubtopic, setSelectedSubtopic] = useState(null); // Store full object with id
+  const [selectedSubtopic, setSelectedSubtopic] = useState(null);
   const addRoadmapStepsArray = useSelector(
     state => state.addRoadmapStepsDataReducer.roadmapStepsComponentArray,
   );
@@ -49,62 +52,22 @@ function AddRoadmapScreen(props) {
   const [isCategoryModalVisible, setCategoryModalVisible] = useState(false);
   const descriptionInputRef = useRef(null);
   const [descriptionSelection, setDescriptionSelection] = useState({start: 0, end: 0});
-  const userId = currentUser().uid;
+  const userId = currentUser()?.uid;
   const queryGetUserDetails = useGetUserProfile(userId);
   const user = queryGetUserDetails.data;
 
-  // Function to hide bottom navigation
-  const hideBottomNavigation = useCallback(() => {
-    if (props.navigation) {
-      // Get the parent navigator (HomeStackScreens)
-      const parentNavigator = props.navigation.getParent();
-      
-      // Always hide bottom navigation on AddRoadmapScreen
-      const tabBarStyle = {display: 'none'};
-      
-      // Set on parent navigator (HomeStackScreens) which controls the tab bar
-      if (parentNavigator && parentNavigator.setOptions) {
-        parentNavigator.setOptions({tabBarStyle});
-      }
-      
-      // Also try to get the tab navigator (parent's parent)
-      if (parentNavigator && parentNavigator.getParent) {
-        const tabNavigator = parentNavigator.getParent();
-        if (tabNavigator && tabNavigator.setOptions) {
-          tabNavigator.setOptions({tabBarStyle});
-        }
-      }
-    }
-  }, [props.navigation]);
-
-  // Always hide bottom navigation on AddRoadmapScreen
-  useLayoutEffect(() => {
-    hideBottomNavigation();
-  }, [hideBottomNavigation]);
-
-  // Also hide when screen comes into focus
-  useFocusEffect(
-    useCallback(() => {
-      hideBottomNavigation();
-    }, [hideBottomNavigation])
-  );
-
+  // Get route params from location state
   useEffect(() => {
-    if (props.route && props.route.params) {
-      if (props.route.params.selectedCategory) {
-        setSelectedCategory(props.route.params.selectedCategory);
+    if (location.state) {
+      if (location.state.selectedCategory) {
+        setSelectedCategory(location.state.selectedCategory);
       }
-      // Safely check and set selectedSubtopic - handle both object and undefined cases
-      if (props.route.params.selectedSubtopic) {
-        // Store the full subtopic object (with id) instead of just the name
-        setSelectedSubtopic(props.route.params.selectedSubtopic);
+      if (location.state.selectedSubtopic) {
+        setSelectedSubtopic(location.state.selectedSubtopic);
       }
-      // Handle selected roadmap from SearchScreen
-      if (props.route.params.selectedRoadmap && props.route.params.stepNo) {
-        const roadmap = props.route.params.selectedRoadmap;
-        const stepNo = props.route.params.stepNo;
-        
-        // Find the step in the data array (stepNo 1 is at index 1, stepNo 2 is at index 2, etc.)
+      if (location.state.selectedRoadmap && location.state.stepNo) {
+        const roadmap = location.state.selectedRoadmap;
+        const stepNo = location.state.stepNo;
         const stepIndex = stepNo;
         if (roadmapStepsDataArray && roadmapStepsDataArray[stepIndex]) {
           roadmapStepsDataLiveUpdaterFunction(
@@ -119,14 +82,9 @@ function AddRoadmapScreen(props) {
             dispatch,
           );
         }
-        
-        // Clear the params to avoid re-triggering
-        if (props.navigation && props.navigation.setParams) {
-          props.navigation.setParams({selectedRoadmap: undefined, stepNo: undefined});
-        }
       }
     }
-  }, [props.route, props.navigation, roadmapStepsDataArray, dispatch]);
+  }, [location.state, roadmapStepsDataArray, dispatch]);
 
   const handleTitleTextInput = (titleText, roadmapStepDataArrayProp) => {
     const stepNo = 0;
@@ -159,7 +117,6 @@ function AddRoadmapScreen(props) {
     );
   };
 
-  // Markdown formatting functions
   const insertMarkdownAtCursor = useCallback((markdownSyntax, wrapText = false) => {
     const roadmapData = roadmapStepsDataArray[0];
     const currentText = roadmapData?.roadmapDescription || '';
@@ -169,58 +126,49 @@ function AddRoadmapScreen(props) {
     let newCursorPosition = start;
     
     if (wrapText && start !== end) {
-      // Wrap selected text with markdown syntax
       const selectedText = currentText.substring(start, end);
       const beforeText = currentText.substring(0, start);
       const afterText = currentText.substring(end);
       
       if (markdownSyntax === '**') {
-        // Bold: wrap with **
         newText = beforeText + `**${selectedText}**` + afterText;
-        newCursorPosition = start + selectedText.length + 4; // After closing **
+        newCursorPosition = start + selectedText.length + 4;
       } else if (markdownSyntax === '*') {
-        // Italic: wrap with *
         newText = beforeText + `*${selectedText}*` + afterText;
-        newCursorPosition = start + selectedText.length + 2; // After closing *
+        newCursorPosition = start + selectedText.length + 2;
       }
     } else {
-      // Insert markdown syntax at cursor position
       const beforeText = currentText.substring(0, start);
       const afterText = currentText.substring(start);
       
       if (markdownSyntax === '**bold text**') {
         newText = beforeText + '**bold text**' + afterText;
-        newCursorPosition = start + 4; // Position cursor after **
+        newCursorPosition = start + 4;
       } else if (markdownSyntax === '*italic text*') {
         newText = beforeText + '*italic text*' + afterText;
-        newCursorPosition = start + 1; // Position cursor after *
+        newCursorPosition = start + 1;
       } else if (markdownSyntax === '[link text](https://example.com)') {
         newText = beforeText + '[link text](https://example.com)' + afterText;
-        newCursorPosition = start + 10; // Position cursor after [link text
+        newCursorPosition = start + 10;
       }
     }
     
     handleDescriptionTextInput(newText, roadmapStepsDataArray);
     
-    // Set cursor position after insertion
     setTimeout(() => {
       if (descriptionInputRef.current) {
         descriptionInputRef.current.focus();
-        descriptionInputRef.current.setNativeProps({
-          selection: {start: newCursorPosition, end: newCursorPosition},
-        });
+        descriptionInputRef.current.setSelectionRange(newCursorPosition, newCursorPosition);
         setDescriptionSelection({start: newCursorPosition, end: newCursorPosition});
       }
     }, 100);
-  }, [roadmapStepsDataArray, descriptionSelection, handleDescriptionTextInput]);
+  }, [roadmapStepsDataArray, descriptionSelection]);
 
   const handleBoldPress = useCallback(() => {
     const {start, end} = descriptionSelection;
     if (start !== end) {
-      // Wrap selected text
       insertMarkdownAtCursor('**', true);
     } else {
-      // Insert template
       insertMarkdownAtCursor('**bold text**', false);
     }
   }, [insertMarkdownAtCursor, descriptionSelection]);
@@ -228,10 +176,8 @@ function AddRoadmapScreen(props) {
   const handleItalicPress = useCallback(() => {
     const {start, end} = descriptionSelection;
     if (start !== end) {
-      // Wrap selected text
       insertMarkdownAtCursor('*', true);
     } else {
-      // Insert template
       insertMarkdownAtCursor('*italic text*', false);
     }
   }, [insertMarkdownAtCursor, descriptionSelection]);
@@ -285,7 +231,6 @@ function AddRoadmapScreen(props) {
     const {roadmapTitle, roadmapDescription} = roadmapStepsDataArray[0];
     const roadmapSteps = roadmapStepsDataArray.slice(1);
 
-    // TODO: Solve this properly and move to helper method
     const durationToSeconds = (num, unit) => {
       switch (unit.toLowerCase()) {
         case 'hour':
@@ -295,9 +240,9 @@ function AddRoadmapScreen(props) {
         case 'week':
           return num * 604800;
         case 'month':
-          return num * 2592000; // approx 30 days
+          return num * 2592000;
         default:
-          return num; // fallback (raw value)
+          return num;
       }
     };
 
@@ -326,15 +271,12 @@ function AddRoadmapScreen(props) {
     };
 
     return roadmap;
-  }, [roadmapStepsDataArray, selectedCategory, selectedSubtopic]);
+  }, [roadmapStepsDataArray, selectedCategory, selectedSubtopic, user]);
 
   const validateRoadmapData = useCallback(() => {
-    //TODO there is no reason we need Array[0] as description and not object, this is just poor code.
-    //  We need to store it as object in state.
-    const roadmapData = roadmapStepsDataArray[0]; // First object contains title and description
-    const roadmapSteps = roadmapStepsDataArray.slice(1); //index 0 contains title and description
+    const roadmapData = roadmapStepsDataArray[0];
+    const roadmapSteps = roadmapStepsDataArray.slice(1);
 
-    // Replace alerts with toast and inline flags
     let firstError = '';
     const newFieldErrors = {};
 
@@ -392,26 +334,21 @@ function AddRoadmapScreen(props) {
   const handleReviewAndPublish = useCallback(() => {
     setSaveAttempted(true);
     if (validateRoadmapData()) {
-      props.navigation.navigate('ViewRoadmapScreen', {
-        showPublishButton: true,
-        selectedCategory,
-        selectedSubtopic: selectedSubtopic || props?.route?.params?.selectedSubtopic,
-        roadmap: transformToRoadmap(),
+      navigate(`/${ScreenNames.ViewRoadmapScreen}`, {
+        state: {
+          showPublishButton: true,
+          selectedCategory,
+          selectedSubtopic: selectedSubtopic || location.state?.selectedSubtopic,
+          roadmap: transformToRoadmap(),
+        },
       });
     }
-  }, [
-    validateRoadmapData,
-    props.navigation,
-    selectedCategory,
-    props?.route?.params?.selectedSubtopic,
-  ]);
-
-  //TODO do not show Review and Publish button when keyboard is visible
+  }, [validateRoadmapData, navigate, selectedCategory, selectedSubtopic, location.state, transformToRoadmap]);
 
   return (
     <SafeAreaView style={styles.container}>
-      <AddRoadmapHeader navigation={props.navigation} />
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <AddRoadmapHeader />
+      <ScrollView style={styles.scrollView}>
         <Text style={styles.createNewRoadmap}>Create New Roadmap</Text>
 
         <View style={styles.titleContainer}>
@@ -419,18 +356,17 @@ function AddRoadmapScreen(props) {
 
           <View style={styles.titleTextInputInnerView}>
             <TextInput
+              type="text"
               style={styles.titleTextInput}
-              selectionColor={Colors.greyShadeFontColor}
               placeholder="Ex: How I Landed A Job At Google"
-              placeholderTextColor={Colors.greyShadeFontColor}
               value={roadmapStepsDataArray[0]?.roadmapTitle || ''}
-              onChangeText={value =>
-                handleTitleTextInput(value, roadmapStepsDataArray)
+              onChange={(e) =>
+                handleTitleTextInput(e.target.value, roadmapStepsDataArray)
               }
             />
           </View>
           {saveAttempted && fieldErrors.title ? (
-            <Text style={{color: Colors.redColor, marginTop: wp('1.5%'), fontFamily: 'BeVietnamProRegular', fontSize: wp('3.2%')}}>
+            <Text style={styles.errorText}>
               {fieldErrors.title}
             </Text>
           ) : null}
@@ -457,7 +393,7 @@ function AddRoadmapScreen(props) {
             </TouchableOpacity>
           )}
           {saveAttempted && fieldErrors.category ? (
-            <Text style={{color: Colors.redColor, marginTop: wp('1.5%'), fontFamily: 'BeVietnamProRegular', fontSize: wp('3.2%')}}>
+            <Text style={styles.errorText}>
               {fieldErrors.category}
             </Text>
           ) : null}
@@ -477,32 +413,29 @@ function AddRoadmapScreen(props) {
               onItalic={handleItalicPress}
               onLink={handleLinkPress}
             />
-            <TextInput
+            <textarea
               ref={descriptionInputRef}
               style={styles.discriptionTextInput}
-              selectionColor={Colors.greyShadeFontColor}
               placeholder="Start typing your description here. Use markdown: **bold**, *italic*, [link](url)"
-              placeholderTextColor={Colors.greyShadeFontColor}
-              multiline
               value={roadmapStepsDataArray[0]?.roadmapDescription || ''}
-              onChangeText={value =>
-                handleDescriptionTextInput(value, roadmapStepsDataArray)
+              onChange={(e) =>
+                handleDescriptionTextInput(e.target.value, roadmapStepsDataArray)
               }
-              onSelectionChange={(event) => {
-                const {start, end} = event.nativeEvent.selection;
+              onSelect={(e) => {
+                const start = e.target.selectionStart;
+                const end = e.target.selectionEnd;
                 setDescriptionSelection({start, end});
               }}
             />
           </View>
           {saveAttempted && fieldErrors.description ? (
-            <Text style={{color: Colors.redColor, marginTop: wp('1.5%'), fontFamily: 'BeVietnamProRegular', fontSize: wp('3.2%')}}>
+            <Text style={styles.errorText}>
               {fieldErrors.description}
             </Text>
           ) : null}
         </View>
 
         {addRoadmapStepsArray.map((item, index) => {
-          // Use stepNo from roadmapStepsDataArray for unique key
           const stepNo = roadmapStepsDataArray[index + 1]?.stepNo || index + 1;
           return (
             <View key={`step-${stepNo}`}>{item}</View>
@@ -529,11 +462,10 @@ function AddRoadmapScreen(props) {
         </View>
       </TouchableOpacity>
 
-      {/* Center Toast for validation errors */}
       {toastVisible && (
-        <TouchableOpacity activeOpacity={1} onPress={() => setToastVisible(false)} style={styles.toastOverlay}>
-          <View pointerEvents="none" style={styles.toastContainer}>
-            <Text style={styles.toastText} numberOfLines={3}>
+        <TouchableOpacity onPress={() => setToastVisible(false)} style={styles.toastOverlay}>
+          <View style={styles.toastContainer}>
+            <Text style={styles.toastText}>
               {toastMessage}
             </Text>
             <View style={styles.toastCloseArea}>
@@ -549,7 +481,6 @@ function AddRoadmapScreen(props) {
         <CategoryModal
           visible={isCategoryModalVisible}
           onClose={handleCategoryModalClose}
-          navigation={props.navigation}
           makeCategoryModalVisible={makeCategoryModalVisible}
         />
       )}
@@ -559,7 +490,7 @@ function AddRoadmapScreen(props) {
 
 export default AddRoadmapScreen;
 
-const styles = StyleSheet.create({
+const styles = {
   createNewRoadmap: {
     marginTop: wp('6.4%'),
     marginLeft: wp('6.4%'),
@@ -570,17 +501,24 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.whiteBackgroundColor,
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  scrollView: {
+    flex: 1,
   },
   toastOverlay: {
-    position: 'absolute',
+    position: 'fixed',
     left: 0,
     right: 0,
     top: 0,
     bottom: 0,
+    display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'rgba(0,0,0,0.25)',
-    paddingHorizontal: wp('6%'),
+    paddingLeft: wp('6%'),
+    paddingRight: wp('6%'),
     zIndex: 999,
   },
   toastContainer: {
@@ -588,13 +526,12 @@ const styles = StyleSheet.create({
     maxWidth: 720,
     backgroundColor: Colors.whiteBackgroundColor,
     borderRadius: wp('3.2%'),
-    paddingVertical: wp('3.6%'),
-    paddingHorizontal: wp('4.8%'),
-    shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 8,
-    elevation: 6,
+    paddingTop: wp('3.6%'),
+    paddingBottom: wp('3.6%'),
+    paddingLeft: wp('4.8%'),
+    paddingRight: wp('4.8%'),
+    boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -624,17 +561,18 @@ const styles = StyleSheet.create({
   },
   headlineText: {
     fontFamily: 'BeVietnamProSemiBold',
-    fontSize: wp('3.2%'), // 12px
+    fontSize: wp('3.2%'),
     fontWeight: '600',
-    lineHeight: wp('3.2%'), // 100% of fontSize
-    letterSpacing: -0.24, // -2% of 12px
-    color: Colors.blackShadeFontColor, // #18181B - Exact color from Figma
+    lineHeight: wp('3.2%'),
+    letterSpacing: -0.24,
+    color: Colors.blackShadeFontColor,
   },
   titleTextInputInnerView: {
     marginTop: wp('2.1334%'),
     width: wp('87.2%'),
     height: wp('14.9334%'),
     backgroundColor: Colors.lightGreyBackgroundColor,
+    display: 'flex',
     justifyContent: 'center',
     borderRadius: wp('1.334%'),
   },
@@ -644,6 +582,15 @@ const styles = StyleSheet.create({
     color: Colors.blackShadeFontColor,
     marginLeft: wp('4.8%'),
     marginRight: wp('4.8%'),
+    border: 'none',
+    outline: 'none',
+    background: 'transparent',
+  },
+  errorText: {
+    color: Colors.redColor,
+    marginTop: wp('1.5%'),
+    fontFamily: 'BeVietnamProRegular',
+    fontSize: wp('3.2%'),
   },
   descriptionContainer: {
     marginTop: wp('6.4%'),
@@ -657,6 +604,7 @@ const styles = StyleSheet.create({
     color: Colors.greyShadeFontColor,
   },
   headlineContainer: {
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -672,13 +620,14 @@ const styles = StyleSheet.create({
     minHeight: wp('65.0667%'),
     margin: wp('4.8%'),
     marginTop: wp('2%'),
-    textAlignVertical: 'top',
     fontSize: wp('4.2667%'),
     fontFamily: 'BeVietnamProRegular',
     color: Colors.blackShadeFontColor,
-  },
-  emptyView: {
-    marginBottom: wp('20%'),
+    border: 'none',
+    outline: 'none',
+    background: 'transparent',
+    resize: 'vertical',
+    width: 'calc(100% - ' + wp('9.6%') + ')',
   },
   reviewAndPublishContainer: {
     marginTop: wp('6.4%'),
@@ -686,6 +635,7 @@ const styles = StyleSheet.create({
     marginLeft: wp('6.4%'),
     height: wp('16%'),
     backgroundColor: Colors.navyBluethemeColor,
+    display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: wp('1.3334%'),
@@ -702,6 +652,7 @@ const styles = StyleSheet.create({
     height: wp('16%'),
     backgroundColor: Colors.lightBlueButtonColor,
     marginTop: wp('14.9334%'),
+    display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: wp('1.3334%'),
@@ -721,6 +672,7 @@ const styles = StyleSheet.create({
     width: wp('87.2%'),
     height: wp('16%'),
     marginTop: wp('2.1334%'),
+    display: 'flex',
     alignItems: 'center',
     borderRadius: wp('1.3334%'),
     flexDirection: 'row',
@@ -739,6 +691,7 @@ const styles = StyleSheet.create({
     height: wp('16%'),
     backgroundColor: Colors.lightBlueButtonColor,
     marginTop: wp('2.1334%'),
+    display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: wp('1.3334%'),
@@ -753,4 +706,4 @@ const styles = StyleSheet.create({
     fontSize: wp('3.733%'),
     color: Colors.blackShadeFontColor,
   },
-});
+};

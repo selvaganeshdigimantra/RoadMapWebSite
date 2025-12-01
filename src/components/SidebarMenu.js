@@ -1,109 +1,120 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   TouchableOpacity,
-  Dimensions,
-  Animated,
-  Easing,
-  Modal,
-  TouchableWithoutFeedback,
   Platform,
-  BackHandler,
   Image,
-} from 'react-native';
+} from '../utils/webComponents';
 import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+  wp,
+  hp,
+} from '../utils/responsive';
+import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import Colors from '../utils/Colors';
 import SignOutFirebase from '../utils/AuthSignOutFirebase';
+import ScreenNames from '../../Constant/ScreenNames';
+import './SidebarMenu.css';
 
-// ✅ PNG imports (used as images)
-import RoadmapLogo from '../../assets/Icons/Frame.png';
-import CrossIcon from '../../assets/Icons/Bookmark.png';
-import BookmarkFilledIcon from '../../assets/Icons/User.png';
-import UserProfileIcon from '../../assets/Icons/Document.png';
-import ThreeDots from '../../assets/Icons/Logout.png';
-import Close from '../../assets/Icons/Close.png';
+// Web Modal Component
+const Modal = ({ transparent, visible, animationType, onRequestClose, children }) => {
+  if (!visible) return null;
+  
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        backgroundColor: transparent ? 'rgba(0, 0, 0, 0.5)' : 'rgba(0, 0, 0, 0.8)',
+        zIndex: 1000,
+      }}
+      onClick={onRequestClose}
+    >
+      <div onClick={(e) => e.stopPropagation()}>
+        {children}
+      </div>
+    </div>
+  );
+};
 
-const { width: screenWidth } = Dimensions.get('window');
+const screenWidth = typeof window !== 'undefined' ? window.innerWidth : 375;
 const PANEL_WIDTH = Math.round(screenWidth * 0.7);
 const RADIUS = 0;
 
-function SidebarMenu({ isVisible, onClose, navigation }) {
+function SidebarMenu({ isVisible, onClose }) {
   const dispatch = useDispatch();
-  const insets = useSafeAreaInsets();
+  const navigate = useNavigate();
+  const [slidePosition, setSlidePosition] = useState(PANEL_WIDTH);
+  const [fadeOpacity, setFadeOpacity] = useState(0);
 
-  const slideAnim = useRef(new Animated.Value(PANEL_WIDTH)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-
-  // Slide and fade animations
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(slideAnim, {
-        toValue: isVisible ? 0 : PANEL_WIDTH,
-        duration: 300,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-      Animated.timing(fadeAnim, {
-        toValue: isVisible ? 0.5 : 0,
-        duration: 250,
-        useNativeDriver: true,
-      }),
-    ]).start();
+    if (isVisible) {
+      setSlidePosition(0);
+      setFadeOpacity(0.5);
+    } else {
+      setSlidePosition(PANEL_WIDTH);
+      setFadeOpacity(0);
+    }
   }, [isVisible]);
 
-  // Handle Android back button to close sidebar
   useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (isVisible) {
+    const handleEscape = (e) => {
+      if (e.key === 'Escape' && isVisible) {
         onClose?.();
-        return true;
       }
-      return false;
-    });
-    return () => sub.remove();
-  }, [isVisible]);
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [isVisible, onClose]);
 
   const handleLogout = () => {
     SignOutFirebase(dispatch);
     onClose?.();
+    navigate(`/${ScreenNames.LoginScreen}`);
   };
 
   const handleMenuPress = (screenName) => {
-    if (screenName) navigation?.navigate?.(screenName);
+    if (screenName) {
+      if (screenName === 'MyRoadmapsScreen') {
+        navigate('/MyRoadmapsScreen');
+      } else if (screenName === 'SavedRoadmapsScreen') {
+        navigate('/SavedRoadmapsScreen');
+      } else if (screenName === 'HelpCenterScreen') {
+        navigate('/HelpCenterScreen');
+      } else if (screenName === 'PrivacyPolicyScreen') {
+        navigate('/PrivacyPolicyScreen');
+      }
+    }
     onClose?.();
   };
 
-  // ✅ Use <Image /> for PNG icons
   const menuItems = [
     {
       id: 1,
       title: 'My Roadmaps',
-      icon: RoadmapLogo,
+      icon: require('../../assets/Icons/Frame.png'),
       screenName: 'MyRoadmapsScreen',
     },
     {
       id: 2,
       title: 'Saved Roadmaps',
-      icon: CrossIcon,
+      icon: require('../../assets/Icons/Bookmark.png'),
       screenName: 'SavedRoadmapsScreen',
     },
     {
       id: 3,
       title: 'Help Center',
-      icon: BookmarkFilledIcon,
+      icon: require('../../assets/Icons/User.png'),
       screenName: 'HelpCenterScreen',
     },
     {
       id: 4,
       title: 'Privacy Policy',
-      icon: UserProfileIcon,
+      icon: require('../../assets/Icons/Document.png'),
       screenName: 'PrivacyPolicyScreen',
     },
   ];
@@ -112,71 +123,85 @@ function SidebarMenu({ isVisible, onClose, navigation }) {
     <Modal
       visible={isVisible}
       transparent
-      statusBarTranslucent
       animationType="none"
-      presentationStyle="overFullScreen"
       onRequestClose={onClose}>
-      {/* Dim background */}
-      <TouchableWithoutFeedback onPress={onClose}>
-        <Animated.View style={[styles.backdrop, { opacity: fadeAnim }]} />
-      </TouchableWithoutFeedback>
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0)',
+          opacity: fadeOpacity,
+          transition: 'opacity 0.25s',
+        }}
+        onClick={onClose}
+      />
 
-      {/* Sidebar sliding panel */}
-      <Animated.View
-        style={[
-          styles.sidebar,
-          { transform: [{ translateX: slideAnim }], width: PANEL_WIDTH },
-        ]}>
-        {/* Header */}
-        <View style={[styles.header, { paddingTop: insets.top + hp('3%') }]}>
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          right: 0,
+          bottom: 0,
+          width: PANEL_WIDTH,
+          backgroundColor: Colors.whiteBackgroundColor,
+          borderTopLeftRadius: RADIUS,
+          borderBottomLeftRadius: RADIUS,
+          paddingLeft: wp('7%'),
+          paddingRight: wp('7%'),
+          boxShadow: '-4px 0 12px rgba(0,0,0,0.12)',
+          transform: `translateX(${slidePosition}px)`,
+          transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+          display: 'flex',
+          flexDirection: 'column',
+        }}>
+        <View style={[styles.header, { paddingTop: hp('3%') }]}>
           <Text style={styles.menuTitle}>Menu</Text>
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-             <Image
-               source={Close}
-               style={{ width: 24, height: 24 }}
-               resizeMode="contain"
-             />
+            <img
+              src={require('../../assets/Icons/Close.png')}
+              alt="Close"
+              style={{ width: 24, height: 24 }}
+            />
           </TouchableOpacity>
         </View>
 
-        {/* Menu items */}
         <View style={styles.menuItems}>
           {menuItems.map((item) => (
             <TouchableOpacity
               key={item.id}
               style={styles.menuItem}
-              onPress={() => handleMenuPress(item.screenName)}
-              activeOpacity={0.7}>
+              onPress={() => handleMenuPress(item.screenName)}>
               <View style={styles.menuItemContent}>
-                 <Image
-                   source={item.icon}
-                   style={{
-                     width: 20,
-                     height: 20,
-                     marginRight: wp('4%'),
-                   }}
-                   resizeMode="contain"
-                 />
+                <img
+                  src={item.icon}
+                  alt={item.title}
+                  style={{
+                    width: 20,
+                    height: 20,
+                    marginRight: wp('4%'),
+                  }}
+                />
                 <Text style={styles.menuItemText}>{item.title}</Text>
               </View>
             </TouchableOpacity>
           ))}
 
-          {/* Logout */}
           <TouchableOpacity
             style={[styles.menuItem]}
-            onPress={handleLogout}
-            activeOpacity={0.7}>
+            onPress={handleLogout}>
             <View style={styles.menuItemContent}>
-               <Image
-                 source={ThreeDots}
-                 style={{
-                   width: 20, 
-                   height: 20,
-                   marginRight: wp('4%'),
-                 }}
-                 resizeMode="contain"
-               />
+              <img
+                src={require('../../assets/Icons/Logout.png')}
+                alt="Logout"
+                style={{
+                  width: 20,
+                  height: 20,
+                  marginRight: wp('4%'),
+                }}
+              />
               <Text style={[styles.menuItemText, styles.logoutText]}>
                 Logout
               </Text>
@@ -184,59 +209,54 @@ function SidebarMenu({ isVisible, onClose, navigation }) {
           </TouchableOpacity>
         </View>
 
-        {/* Bottom safe area spacing */}
-        <View style={{ height: insets.bottom + hp('2%') }} />
-      </Animated.View>
+        <View style={{ height: hp('2%') }} />
+      </div>
     </Modal>
   );
 }
 
 export default SidebarMenu;
 
-const styles = StyleSheet.create({
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#000',
-  },
-  sidebar: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0, 
-    backgroundColor: Colors.whiteBackgroundColor,
-    borderTopLeftRadius: RADIUS,
-    borderBottomLeftRadius: RADIUS,
-    paddingHorizontal: wp('7%'),
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    shadowOffset: { width: -4, height: 0 },
-    elevation: 16,
-  },
+const styles = {
   header: {
+    display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingBottom: hp('2%'),
   },
   menuTitle: {
-    paddingTop: hp("5%"),
+    paddingTop: hp('5%'),
     fontSize: 20,
-    fontWeight: '600', 
-    color: Colors.blackShadeFontColor, 
-    fontFamily: 'BeVietnamProSemiBold', 
+    fontWeight: '600',
+    color: Colors.blackShadeFontColor,
+    fontFamily: 'BeVietnamProSemiBold',
   },
-  closeButton: { paddingTop: hp("5%"), paddingRight: wp("2%") },
-  menuItems: { marginTop: hp('2%') },
-  menuItem: { paddingVertical: hp('1.5%') },
-  menuItemContent: { flexDirection: 'row', alignItems: 'center' },
+  closeButton: {
+    paddingTop: hp('5%'),
+    paddingRight: wp('2%'),
+  },
+  menuItems: {
+    marginTop: hp('2%'),
+  },
+  menuItem: {
+    paddingTop: hp('1.5%'),
+    paddingBottom: hp('1.5%'),
+  },
+  menuItemContent: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   menuItemText: {
     fontSize: 16,
-    color: Colors.blackShadeFontColor, 
-    fontWeight: '400', 
-    fontFamily: 'BeVietnamProRegular', 
+    color: Colors.blackShadeFontColor,
+    fontWeight: '400',
+    fontFamily: 'BeVietnamProRegular',
     letterSpacing: -0.32,
     lineHeight: 22,
   },
-  logoutText: { color: Colors.blackShadeFontColor },
-});
+  logoutText: {
+    color: Colors.blackShadeFontColor,
+  },
+};

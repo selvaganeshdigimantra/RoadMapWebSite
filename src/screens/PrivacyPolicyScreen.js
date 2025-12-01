@@ -1,20 +1,20 @@
 import React from 'react';
 import {
   SafeAreaView,
-  StyleSheet,
   View,
   Text,
   ScrollView,
-} from 'react-native';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+} from '../utils/webComponents';
+import { wp } from '../utils/responsive';
 import MainLogoHeader from '../components/Headers/MainLogoHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
+import './PrivacyPolicyScreen.css';
 
-function PrivacyPolicyScreen(props) {
+function PrivacyPolicyScreen() {
   return (
     <SafeAreaView style={styles.container}>
-      <MainLogoHeader backArrowVisible screenName={'Privacy Policy'} navigation={props.navigation} />
+      <MainLogoHeader backArrowVisible screenName={'Privacy Policy'} />
       <HorizontalThickRoad
         width={'100%'}
         height={wp('10%')}
@@ -23,8 +23,7 @@ function PrivacyPolicyScreen(props) {
 
       <ScrollView
         style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}>
+        contentContainerStyle={styles.scrollContent}>
         <View style={styles.contentContainer}>
           <Text style={styles.title}>Privacy Policy</Text>
           <Text style={styles.lastUpdated}>Last updated: {new Date().toLocaleDateString()}</Text>
@@ -115,23 +114,26 @@ function PrivacyPolicyScreen(props) {
 
 export default PrivacyPolicyScreen;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
+    display: 'flex',
     flex: 1,
     backgroundColor: Colors.whiteBackgroundColor,
-    marginBottom: wp('20%')
+    marginBottom: wp('20%'),
   },
   horizontalThickRoadIcon: {
     marginTop: wp('2.134%'),
   },
   scrollView: {
+    display: 'flex',
     flex: 1,
   },
   scrollContent: {
     paddingBottom: wp('10%'),
   },
   contentContainer: {
-    paddingHorizontal: wp('6.4%'),
+    paddingLeft: wp('6.4%'),
+    paddingRight: wp('6.4%'),
     paddingTop: wp('4%'),
   },
   title: {
@@ -162,6 +164,6 @@ const styles = StyleSheet.create({
     lineHeight: wp('6%'),
     marginBottom: wp('2%'),
     textAlign: 'justify',
+    whiteSpace: 'pre-line',
   },
-});
-
+};

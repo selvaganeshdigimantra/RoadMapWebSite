@@ -1,7 +1,8 @@
 import React from 'react';
-import {View, StyleSheet, Text, TouchableOpacity} from 'react-native';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {View, Text, TouchableOpacity} from '../../utils/webComponents';
+import {wp} from '../../utils/responsive';
 import Colors from '../../utils/Colors';
+import './Tag.css';
 
 function TopicTag(props) {
   const handleOnPress = () => {
@@ -9,7 +10,7 @@ function TopicTag(props) {
   };
 
   return (
-    <TouchableOpacity onPress={handleOnPress} activeOpacity={1.0}>
+    <TouchableOpacity onPress={handleOnPress}>
       <View style={styles.container}>
         <Text style={styles.tagTextStyle}>{props.topicItem.name}</Text>
       </View>
@@ -19,17 +20,17 @@ function TopicTag(props) {
 
 export default TopicTag;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
     borderRadius: wp('1.334%'),
     borderWidth: wp('0.266%'),
+    borderStyle: 'solid',
     borderColor: Colors.greyTagBorderColor,
     alignSelf: 'flex-start',
     padding: wp('2.134%'),
     marginRight: wp('2.134%'),
     height: wp('10%'),
   },
-
   tagTextStyle: {
     fontFamily: 'BeVietnamProRegular',
     fontSize: wp('3.2%'),
@@ -37,4 +38,4 @@ const styles = StyleSheet.create({
     marginLeft: wp('2.134%'),
     marginRight: wp('2.134%'),
   },
-});
+};

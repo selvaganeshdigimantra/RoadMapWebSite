@@ -1,38 +1,33 @@
 import React from 'react';
-import {StyleSheet, View, ActivityIndicator} from 'react-native';
-
-// custom imports
+import {View} from '../utils/webComponents';
 import Colors from '../utils/Colors';
+import './Loader.css';
 
 const Loader = React.memo(() => (
-  <View style={[styles.container]}>
-    <ActivityIndicator
-      size={60}
-      color={Colors.lightBlueButtonColor}
-      style={styles.activityIndicatorStyle}
-    />
+  <View style={styles.container}>
+    <div className="spinner" style={styles.spinner}></div>
   </View>
 ));
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
     top: 0,
     flex: 1,
     left: 0,
     right: 0,
     bottom: 0,
-    elevation: 11,
+    display: 'flex',
     alignItems: 'center',
-    position: 'absolute',
+    position: 'fixed',
     justifyContent: 'center',
     zIndex: 99,
     opacity: 0.5,
     backgroundColor: 'black',
   },
-  activityIndicatorStyle: {
+  spinner: {
     zIndex: 102,
-    opacity: 100,
+    opacity: 1,
   },
-});
+};
 
 export default Loader;

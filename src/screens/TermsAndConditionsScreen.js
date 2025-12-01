@@ -2,30 +2,20 @@ import React from 'react';
 import {
   SafeAreaView,
   ScrollView,
-  StyleSheet,
   View,
   Text,
   TouchableOpacity,
-} from 'react-native';
-import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+} from '../utils/webComponents';
+import { wp, hp } from '../utils/responsive';
 import MainLogoHeader from '../components/Headers/MainLogoHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
 import Colors from '../utils/Colors';
+import './TermsAndConditionsScreen.css';
 
-function TermsAndConditionsScreen(props) {
-  // const handleAccept = () => {
-  //   // Navigate to SignupScreen after accepting terms
-  //   props.navigation.navigate('SignupScreen');
-  // };
-
-  // const handleDecline = () => {
-  //   // Navigate back to LoginScreen if user declines
-  //   props.navigation.navigate('LoginScreen');
-  // };
-
+function TermsAndConditionsScreen() {
   return (
     <SafeAreaView style={styles.container}>
-      <MainLogoHeader backArrowVisible screenName={'Terms & Conditions'} navigation={props.navigation} />
+      <MainLogoHeader backArrowVisible screenName={'Terms & Conditions'} />
       <HorizontalThickRoad
         width={'100%'}
         height={wp('10%')}
@@ -41,9 +31,7 @@ function TermsAndConditionsScreen(props) {
 
       <ScrollView 
         style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={true}
-      >
+        contentContainerStyle={styles.scrollContent}>
         <View style={styles.contentContainer}>
           {/* Section 1: Introduction */}
           <Text style={styles.sectionTitle}>1. Introduction</Text>
@@ -129,33 +117,15 @@ function TermsAndConditionsScreen(props) {
           </Text>
         </View>
       </ScrollView>
-
-      {/* Accept and Decline Buttons */}
-      {/* <View style={styles.buttonContainer}>
-        <TouchableOpacity 
-          style={styles.declineButton}
-          onPress={handleDecline}
-        >
-          <Text style={styles.declineButtonText}>Decline</Text>
-        </TouchableOpacity>
-
-        <View style={styles.buttonSpacer} />
-
-        <TouchableOpacity 
-          style={styles.acceptButton}
-          onPress={handleAccept}
-        >
-          <Text style={styles.acceptButtonText}>Accept & Continue</Text>
-        </TouchableOpacity>
-      </View> */}
     </SafeAreaView>
   );
 }
 
 export default TermsAndConditionsScreen;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
+    display: 'flex',
     flex: 1,
     backgroundColor: Colors.whiteBackgroundColor,
   },
@@ -163,9 +133,11 @@ const styles = StyleSheet.create({
     marginTop: wp('2.134%'),
   },
   titleContainer: {
+    display: 'flex',
     alignItems: 'center',
     marginTop: hp('2%'),
-    paddingHorizontal: wp('6.4%'),
+    paddingLeft: wp('6.4%'),
+    paddingRight: wp('6.4%'),
   },
   titleText: {
     fontFamily: 'BeVietnamProBold',
@@ -180,6 +152,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   scrollView: {
+    display: 'flex',
     flex: 1,
     marginTop: hp('2%'),
   },
@@ -187,7 +160,8 @@ const styles = StyleSheet.create({
     paddingBottom: hp('2%'),
   },
   contentContainer: {
-    paddingHorizontal: wp('6.4%'),
+    paddingLeft: wp('6.4%'),
+    paddingRight: wp('6.4%'),
   },
   sectionTitle: {
     fontFamily: 'BeVietnamProBold',
@@ -202,6 +176,7 @@ const styles = StyleSheet.create({
     color: Colors.blackShadeFontColor,
     lineHeight: wp('5.5%'),
     textAlign: 'justify',
+    whiteSpace: 'pre-line',
   },
   lastUpdated: {
     fontFamily: 'BeVietnamProRegular',
@@ -211,43 +186,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontStyle: 'italic',
   },
-  buttonContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: wp('6.4%'),
-    paddingVertical: hp('2%'),
-    backgroundColor: Colors.whiteBackgroundColor,
-    borderTopWidth: 1,
-    borderTopColor: Colors.lightGreyColor,
-  },
-  declineButton: {
-    flex: 1,
-    backgroundColor: Colors.lightGreyBackgroundColor,
-    height: wp('14%'),
-    borderRadius: wp('1.334%'),
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: Colors.greyShadeFontColor,
-  },
-  declineButtonText: {
-    fontFamily: 'BeVietnamProBold',
-    fontSize: wp('4%'),
-    color: Colors.greyShadeFontColor,
-  },
-  buttonSpacer: {
-    width: wp('3%'),
-  },
-  acceptButton: {
-    flex: 1,
-    backgroundColor: Colors.navyBluethemeColor,
-    height: wp('14%'),
-    borderRadius: wp('1.334%'),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  acceptButtonText: {
-    fontFamily: 'BeVietnamProBold',
-    fontSize: wp('4%'),
-    color: Colors.whiteBackgroundColor,
-  },
-});
+};

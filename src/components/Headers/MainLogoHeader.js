@@ -1,18 +1,21 @@
 import React from 'react';
-import {View, StyleSheet, StatusBar, TouchableOpacity} from 'react-native';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {View, TouchableOpacity} from '../../utils/webComponents';
+import {useNavigate} from 'react-router-dom';
+import {wp} from '../../utils/responsive';
 import Colors from '../../utils/Colors';
 import BackArrow from '../../../assets/Icons/BlueBackArrowIcon.svg';
 import RoadmapLogo from '../../../assets/Icons/RoadmapLogoIcon.svg';
+import ScreenNames from '../../../Constant/ScreenNames';
+import './Header.css';
 
 function MainLogoHeader(props) {
+  const navigate = useNavigate();
+  
   const handleBackPress = () => {
     if (props.screenName === 'Terms & Conditions') {
-      // Navigate to LoginScreen when on Terms & Conditions
-      props.navigation?.navigate?.('LoginScreen');
+      navigate(`/${ScreenNames.LoginScreen}`);
     } else {
-      // Default back behavior
-      props.navigation?.goBack?.();
+      navigate(-1);
     }
   };
 
@@ -24,10 +27,6 @@ function MainLogoHeader(props) {
           ? {height: wp('32%')}
           : {height: wp('22.40%')},
       ]}>
-      <StatusBar
-        backgroundColor={Colors.lightBlueButtonColor}
-        barStyle="dark-content"
-      />
       {props.backArrowVisible ? (
         <View style={styles.contentContainer}>
           <TouchableOpacity onPress={handleBackPress}>
@@ -47,29 +46,23 @@ function MainLogoHeader(props) {
 
 export default MainLogoHeader;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
     height: wp('32%'),
     backgroundColor: Colors.lightBlueButtonColor,
+    display: 'flex',
     justifyContent: 'center',
   },
   contentContainer: {
+    display: 'flex',
     flexDirection: 'row',
     marginLeft: wp('6.4%'),
     marginRight: wp('6.4%'),
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  backArrowIcon: {
-    width: wp('6.4%'),
-    height: wp('6.4%'),
-  },
-  roadmapLogoIcon: {
-    width: wp('41.6%'),
-    height: wp('9.6%'),
-  },
   emptyView: {
     width: wp('6.4%'),
     height: wp('6.4%'),
   },
-});
+};

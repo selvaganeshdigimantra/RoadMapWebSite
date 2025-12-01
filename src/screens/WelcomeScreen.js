@@ -2,14 +2,13 @@ import React, {useEffect, useState, useCallback} from 'react';
 import {useDispatch} from 'react-redux';
 import {
   SafeAreaView,
-  StyleSheet,
   View,
   Text,
   TextInput,
   TouchableOpacity,
   ScrollView,
-} from 'react-native';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+} from '../utils/webComponents';
+import {wp} from '../utils/responsive';
 import {userWelcomed} from '../Redux/Actions/AppJS-Actions';
 import MainLogoHeader from '../components/Headers/MainLogoHeader';
 import HorizontalThickRoad from '../../assets/Icons/NoGapHorizontalLineRoad.svg';
@@ -17,15 +16,15 @@ import Colors from '../utils/Colors';
 import SubtopicTag from '../components/Tags/SubtopicTag';
 import Loader from '../components/Loader';
 import ScreenNames from '../../Constant/ScreenNames';
-
 import {
   useGetTopics,
   useGetUserProfile,
   useUpdateUserProfile,
 } from '../../apis/apis';
 import {currentUser} from '../utils/AuthListener';
+import './WelcomeScreen.css';
 
-function WelcomeScreen(props) {
+function WelcomeScreen() {
   const [fullName, setFullName] = useState('');
   const [bio, setBio] = useState('');
   const [loader, setLoading] = useState(false);
@@ -59,7 +58,7 @@ function WelcomeScreen(props) {
     if (userData) {
       if (userData.is_new_user) {
         dispatch(userWelcomed());
-        // Navigation will be handled automatically by RootStackScreen re-rendering
+        // Navigation will be handled automatically by AppRouter re-rendering
         // when shouldWelcome state changes to false
       }
       setFullName(userData?.full_name);
@@ -110,7 +109,7 @@ function WelcomeScreen(props) {
     });
 
     dispatch(userWelcomed());
-    // Navigation will be handled automatically by RootStackScreen re-rendering
+    // Navigation will be handled automatically by AppRouter re-rendering
     // when shouldWelcome state changes to false
   }, [
     fullName,
@@ -128,7 +127,7 @@ function WelcomeScreen(props) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView>
         <MainLogoHeader backArrowVisible screenName={'Signup'} />
         <HorizontalThickRoad
           width={'100%'}
@@ -148,11 +147,10 @@ function WelcomeScreen(props) {
               <View style={styles.textInputInnerView}>
                 <TextInput
                   style={styles.textInput}
-                  selectionColor={Colors.greyShadeFontColor}
                   placeholder={'Ex: John Doe'}
                   value={fullName}
-                  onChangeText={value => {
-                    setFullName(value);
+                  onChange={(e) => {
+                    setFullName(e.target.value);
                   }}
                 />
               </View>
@@ -164,11 +162,10 @@ function WelcomeScreen(props) {
               <View style={styles.textInputInnerView}>
                 <TextInput
                   style={styles.textInput}
-                  selectionColor={Colors.greyShadeFontColor}
                   placeholder={'Ex: Product Manager @ Google'}
                   value={bio}
-                  onChangeText={value => {
-                    setBio(value);
+                  onChange={(e) => {
+                    setBio(e.target.value);
                   }}
                 />
               </View>
@@ -184,14 +181,12 @@ function WelcomeScreen(props) {
             </View>
 
             <View style={styles.descriptionTextInputInnerView}>
-              <TextInput
+              <textarea
                 style={styles.discriptionTextInput}
-                selectionColor={Colors.greyShadeFontColor}
                 placeholder="Start typing here"
-                placeholderTextColor={Colors.greyShadeFontColor}
-                multiline
-                onChangeText={value => handleDescriptionTextInput(value)}
+                onChange={(e) => handleDescriptionTextInput(e.target.value)}
                 value={descriptionText}
+                maxLength={maxCharLimitForDescription}
               />
             </View>
           </View>
@@ -230,8 +225,9 @@ function WelcomeScreen(props) {
 }
 export default WelcomeScreen;
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
+    display: 'flex',
     flex: 1,
     backgroundColor: Colors.whiteBackgroundColor,
   },
@@ -267,6 +263,7 @@ const styles = StyleSheet.create({
     color: Colors.greyShadeFontColor,
   },
   headlineContainer: {
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -278,12 +275,16 @@ const styles = StyleSheet.create({
     borderRadius: wp('1.334%'),
   },
   discriptionTextInput: {
-    height: wp('65.0667%'),
+    minHeight: wp('65.0667%'),
     margin: wp('4.8%'),
-    textAlignVertical: 'top',
     fontSize: wp('4.2667%'),
     fontFamily: 'BeVietnamProRegular',
     color: Colors.blackShadeFontColor,
+    border: 'none',
+    outline: 'none',
+    background: 'transparent',
+    resize: 'vertical',
+    width: 'calc(100% - ' + wp('9.6%') + ')',
   },
   welcomeFormContainer: {
     marginLeft: wp('6.4%'),
@@ -296,6 +297,7 @@ const styles = StyleSheet.create({
     color: Colors.blackShadeFontColor,
   },
   textInputView: {
+    display: 'flex',
     justifyContent: 'center',
     marginTop: wp('2.1334%'),
   },
@@ -303,6 +305,7 @@ const styles = StyleSheet.create({
     height: wp('14.934%'),
     backgroundColor: Colors.lightGreyBackgroundColor,
     borderRadius: wp('1.334%'),
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -312,14 +315,17 @@ const styles = StyleSheet.create({
     fontFamily: 'BeVietnamProRegular',
     color: Colors.blackShadeFontColor,
     width: '90%',
+    border: 'none',
+    outline: 'none',
+    background: 'transparent',
   },
   subtopicsView: {
     marginTop: wp('4.2667%'),
+    display: 'flex',
     justifyContent: 'flex-start',
     marginRight: wp('6.4%'),
     flexDirection: 'row',
     flexWrap: 'wrap',
-    lineHeight: wp('45%'),
   },
   subtopicItem: {
     marginBottom: wp('2%'),
@@ -335,6 +341,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.navyBluethemeColor,
     height: wp('16%'),
     borderRadius: wp('1.334%'),
+    display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: wp('20%'),
@@ -356,7 +363,8 @@ const styles = StyleSheet.create({
     color: Colors.navyBluethemeColor,
   },
   continueWithContainer: {
+    display: 'flex',
     alignItems: 'center',
     marginTop: wp('8.534%'),
   },
-});
+};
